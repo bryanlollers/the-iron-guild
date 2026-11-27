@@ -16,6 +16,6 @@ See [The Iron Guild](../player/THE_IRON_GUILD.md) for the playable game. The [Si
 | --- | --- |
 | Gameplay tuning | Start with the documented numbers. Check that opening parties have a viable first quest and that advancement and Hall upgrades have reasonable pacing. |
 | Narrative direction | Quest briefings and deterministic narrative events with named adventurers. Confirm tone and desired text variety. |
-| Account lifecycle | Approve scope for password reset, email verification, deletion and history retention before a public release. |
+| Account lifecycle | Password reset is implemented. Approve scope for email verification, deletion and history retention before a public release. |
 | Toolchain and hosting | Confirm deployment target, mail provider if needed, backups and alert delivery before release. |
 | Operational limits | Confirm expedition processing latency target, recovery alert thresholds and expected load. |

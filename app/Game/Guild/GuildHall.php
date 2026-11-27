@@ -15,11 +15,6 @@ final class GuildHall
 
     private const QUEST_LEVEL_CAPS = [1 => 3, 2 => 6, 3 => 10];
 
-    private const UPGRADES = [
-        2 => ['cost_gold' => 80, 'requirements' => ['recruits' => 3, 'victories' => 3]],
-        3 => ['cost_gold' => 160, 'requirements' => ['recruits' => 6, 'victories' => 8, 'distinct_quests' => 3]],
-    ];
-
     public function __construct(public readonly int $level) {}
 
     public function capacity(): int
@@ -53,7 +48,19 @@ final class GuildHall
         return $this->level <= 3 ? $this->level : self::questCap($this->level - 1) - 2;
     }
 
-    public function nextUpgrade(array $progress, ?array $hardQuest): ?array
+    public function questBandStart(): int
+    {
+        return $this->level === 1 ? 1 : self::questCap($this->level - 1) + 1;
+    }
+
+    public function prerequisiteRaidHallLevel(): ?int
+    {
+        $target = $this->level + 1;
+
+        return $target >= 6 && in_array($target, self::raidUnlockLevels(), true) ? $target - 3 : null;
+    }
+
+    public function nextUpgrade(array $requirements): ?array
     {
         $target = $this->level + 1;
         if ($target > self::MAX_LEVEL) {
@@ -61,33 +68,11 @@ final class GuildHall
         }
 
         $next = new self($target);
-        $upgrade = self::UPGRADES[$target] ?? [
-            'cost_gold' => 100 * $target + 10 * $target ** 2 + 25 * ($target - 4) ** 2,
-            'requirements' => [
-                'recruits' => min(16, $target + 4),
-                'victories' => 8 + 4 * ($target - 3),
-                'distinct_quests' => $target,
-            ],
-        ];
-        $requirements = [];
-        foreach ($upgrade['requirements'] as $code => $required) {
-            $current = $progress[$code];
-
-            $requirements[] = [
-                'code' => $code,
-                'current' => $current,
-                'required' => $required,
-                'met' => $current >= $required,
-            ];
-        }
-        $requirements[] = [
-            'code' => 'hard_quest_win',
-            'current' => $progress['hard_quest_win'],
-            'required' => 1,
-            'met' => $progress['hard_quest_win'] === 1,
-            'quest' => $hardQuest,
-        ];
-
+        $baseCost = match ($target) {
+            2 => 80,
+            3 => 160,
+            default => 100 * $target + 10 * $target ** 2 + 25 * ($target - 4) ** 2,
+        };
         $costProgress = ($target - 2) / (self::MAX_LEVEL - 2);
         $costIncrease = 5 * (int) round(71100 * $costProgress ** 3 / 5);
 
@@ -98,7 +83,7 @@ final class GuildHall
                 6 => 1700,
                 7 => 2750,
                 8 => 3000,
-                default => $upgrade['cost_gold'] + $costIncrease,
+                default => $baseCost + $costIncrease,
             },
             'duration_seconds' => self::constructionDuration($target),
             'roster_capacity' => $next->capacity(),

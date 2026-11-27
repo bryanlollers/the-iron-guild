@@ -32,7 +32,12 @@ The Iron Guild is a single-player, text-rich Adventurer's Guild management RPG. 
 
 ## Guild Hall and research
 
-The Guild Hall is the central progression facility. It starts at level 1 and caps at 30. Upgrades cost gold, take real time, and have tier-specific prerequisites. The Hall screen shows the next upgrade's requirements, progress counts, and unlocks. Once a prerequisite is met, a check marks it complete. Requirements may include roster size and a victory over a specific frontier Hard quest.
+The Guild Hall is the central progression facility. It starts at level 1 and caps at 30. The Hall screen shows the next upgrade’s prerequisites and links to eligible encounters on the Contract Board. Any settled victory over an eligible encounter counts, including victories earned before the prerequisites were introduced.
+
+- Every upgrade requires the highest unlocked Hard quest and any one Normal quest from the levels your current Hall unlocked. At Hall 1, that means the level 3 Hard quest and one Normal quest from levels 1–3.
+- Upgrading to Hall 3 also requires six adventurers on your roster.
+- Upgrading to Hall 10 and beyond also requires one more Hard quest from the current tier when the tier contains at least two quest levels.
+- Upgrading to Hall 6, 9, 12, and every third level through 30 also requires the previous tier’s Normal dungeon. For example, Hall 6 requires the dungeon unlocked at Hall 3.
 
 | Hall level | Highest quest and adventurer level | Base roster capacity | Raid unlock |
 | ---: | ---: | ---: | --- |
@@ -46,7 +51,7 @@ The Guild Hall is the central progression facility. It starts at level 1 and cap
 | 27 | 54 | 62 | Ninth Normal dungeon |
 | 30 | 60 | 68 | Final Normal dungeon and access to earned Hard variants |
 
-From Hall 3 onward, the level cap is `10 + floor(50 × (HallLevel − 3) / 27)`. Base roster capacity is `6 + 4 × min(2, HallLevel − 1) + 2 × max(0, HallLevel − 3)`. Reserve Contracts can add three more slots. Available quest dispatches equal the Hall level. The Hall also gates recipe item level and recruit level. Construction time scales quadratically to seven days at Hall 30, rounded to five-minute intervals. Each upgrade requires a settled win in the highest unlocked Hard quest along with the listed roster and victory milestones. Gold is paid at the start, and the current Hall remains usable while construction runs. See [GuildHall.php](../../app/Game/Guild/GuildHall.php) for exact costs and requirements.
+From Hall 3 onward, the level cap is `10 + floor(50 × (HallLevel − 3) / 27)`. Base roster capacity is `6 + 4 × min(2, HallLevel − 1) + 2 × max(0, HallLevel − 3)`. Reserve Contracts can add three more slots. Available quest dispatches equal the Hall level. The Hall also gates recipe item level and recruit level. Construction time scales quadratically to seven days at Hall 30, rounded to five-minute intervals. Gold is paid at the start, and the current Hall remains usable while construction runs. See [GuildHall.php](../../app/Game/Guild/GuildHall.php) for the exact costs and construction times.
 
 **Research** opens at Hall 5, with another project entering the catalog at each subsequent Hall tier. A guild spends gold and researches one rank at a time. Projects reach rank III. The unlock levels for ranks II and III are generally the project's starting Hall level plus three and six, capped at 30. Effects include attributes and combat bonuses, economic gains, roster and recruitment benefits, and reduced recovery. Field Medicine reduces the default recovery duration by 5, 10, or 15 minutes. Formation Drills rank I, available at Hall 29, opens the three specialized formations.
 

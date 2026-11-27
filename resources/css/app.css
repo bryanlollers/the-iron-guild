@@ -604,6 +604,7 @@ a.guild-action:hover strong, a.guild-action:focus-visible strong { color: #663d1
 
 .guest-layout {
   --guest-gutter: clamp(1rem, 5vw, 3rem);
+  --sign-in-width: 32rem;
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -632,7 +633,21 @@ a.guild-action:hover strong, a.guild-action:focus-visible strong { color: #663d1
   margin-inline: auto;
 }
 .guest-layout > .site-footer { width: calc(100% - 2 * var(--guest-gutter)); }
+.guest-layout:has(.sign-in-layout) > .site-footer { max-width: var(--sign-in-width); }
 .auth-card > .page-parchment { padding: calc(1.25rem + clamp(.5rem, 1.5vw, 1rem)); }
+.sign-in-layout {
+  display: grid;
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+  width: 100%;
+  max-width: var(--sign-in-width);
+  margin-inline: auto;
+}
+.sign-in-layout > .auth-card { width: 100%; min-width: 0; }
+@media (min-width: 800px) {
+  .guest-layout { --sign-in-width: 60rem; }
+  .sign-in-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
 .ui-panel.ui-modal {
   --modal-padding: calc(1.25rem + clamp(.65rem, 1.5vw, 1rem));
   padding: var(--modal-padding);

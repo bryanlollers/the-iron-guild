@@ -24,7 +24,7 @@ class GuildNotificationTest extends TestCase
         $this->actingAs($user);
         $this->getJson($url)->assertOk()->assertJsonCount(0, 'data.items');
 
-        $this->recordQuestOutcomes($guild, 'cellar-sweep', 3);
+        $this->recordQuestOutcomes($guild, 'roadside-watch', 1);
         $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1);
         foreach (['Ari', 'Bryn', 'Cora'] as $name) {
             $guild->adventurers()->create(['name' => $name, 'class_code' => 'warrior']);
