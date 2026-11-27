@@ -1,6 +1,6 @@
 # Changelog
 
-This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/CONTRIBUTING.md) for versioning and release steps.
+This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
 ## v0.1.0 · November 27, 2026
 

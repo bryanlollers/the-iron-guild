@@ -8,12 +8,8 @@ use App\Actions\Guild\UpgradeHall;
 use App\Game\Combat\Combatant;
 use App\Game\Combat\CombatReplay;
 use App\Game\Combat\CombatResult;
-use App\Game\Combat\CombatRulesV2;
 use App\Game\Combat\CombatSimulator;
-use App\Game\Combat\EnemyTargeting;
 use App\Game\Combat\JournalRenderer;
-use App\Game\Combat\OpeningSkills;
-use App\Game\DungeonCatalog;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\QuestLoot;
 use App\Game\Roster\AdventurerClass;
@@ -42,39 +38,27 @@ class SettleExpedition
             return;
         }
         $version = (int) $expedition->ruleset_version;
-        if (! in_array($version, [CombatSimulator::VERSION, CombatRulesV2::VERSION, OpeningSkills::RULESET_VERSION, EnemyTargeting::RULESET_VERSION, CombatSimulator::RAID_SUPPORT_VERSION, CombatSimulator::SHARED_ENCOUNTER_SUPPORT_VERSION, CombatSimulator::SPLIT_ENCOUNTERS_VERSION, CombatSimulator::ROUND_BASED_VERSION, CombatSimulator::TURN_BASED_RAID_VERSION, CombatSimulator::TURN_BASED_SPEED_VERSION, CombatSimulator::INITIATIVE_ACTION_VERSION, CombatSimulator::REPLAY_VERSION, CombatSimulator::MARKED_STRIKE_VERSION], true)) {
+        if (! in_array($version, [CombatSimulator::REPLAY_VERSION, CombatSimulator::MARKED_STRIKE_VERSION], true)) {
             throw new LogicException('Unsupported expedition ruleset version.');
         }
 
         $snapshot = $expedition->input_snapshot;
-        $replay = $version >= CombatSimulator::REPLAY_VERSION ? new CombatReplay : null;
-        $formation = fn (array $sources): array => array_map(fn (array $source): Combatant => $this->combatant($source, $version), $sources);
+        $replay = new CombatReplay;
+        $formation = fn (array $sources): array => array_map($this->combatant(...), $sources);
         $allies = $formation($snapshot['members']);
         $seed = hex2bin($expedition->seed);
         if (isset($snapshot['waves'])) {
-            $waves = array_map($formation, $snapshot['waves']);
-            $result = match ($snapshot['raid_layout'] ?? null) {
-                'lanes-v1' => $this->combat->simulateLanes(
-                    $allies, $waves, $seed, $snapshot['lane_plan'],
-                    openingSkills: $version >= OpeningSkills::RULESET_VERSION, swapped: $snapshot['swapped_lanes'] ?? false,
-                    configurableTargeting: $version >= EnemyTargeting::RULESET_VERSION,
-                    raidSupport: $version >= CombatSimulator::RAID_SUPPORT_VERSION,
-                    supportAcrossLanes: $version === CombatSimulator::RAID_SUPPORT_VERSION,
-                    splitEncounters: $version === CombatSimulator::SPLIT_ENCOUNTERS_VERSION || $version >= CombatSimulator::TURN_BASED_RAID_VERSION,
-                    turnBased: $version >= CombatSimulator::TURN_BASED_RAID_VERSION,
-                    diminishingSpeed: $version >= CombatSimulator::TURN_BASED_SPEED_VERSION,
-                    initiativeActions: $version >= CombatSimulator::INITIATIVE_ACTION_VERSION,
-                    replay: $replay,
-                    markedStrikeDamage: $version >= CombatSimulator::MARKED_STRIKE_VERSION ? $snapshot['lane_plan']['marked_strike_damage'] : null,
-                ),
-                'belfry-v1' => $this->combat->simulateLanes($allies, $waves, $seed, DungeonCatalog::laneLayout('raid-bellkeeper')),
-                default => $this->combat->simulateRaid($allies, $waves, $seed),
-            };
+            $result = $this->combat->simulateLanes(
+                $allies, array_map($formation, $snapshot['waves']), $seed, $snapshot['lane_plan'],
+                swapped: $snapshot['swapped_lanes'] ?? false,
+                replay: $replay,
+                markedStrikeDamage: $version === CombatSimulator::MARKED_STRIKE_VERSION ? $snapshot['lane_plan']['marked_strike_damage'] : null,
+            );
         } else {
-            $result = $this->combat->simulate($allies, $formation($snapshot['enemies']), $seed, $version, $replay);
+            $result = $this->combat->simulate($allies, $formation($snapshot['enemies']), $seed, $replay);
         }
         $entries = $this->journal->render($result, $snapshot['briefing'], $snapshot['victory_text'], $snapshot['defeat_text']);
-        $replayPayload = $replay === null ? null : [
+        $replayPayload = [
             'ruleset_version' => $version,
             'expedition_id' => (string) $expedition->id,
             'encounter' => ['code' => $expedition->quest_code, 'title' => $snapshot['quest_title'], 'difficulty' => $snapshot['difficulty']],
@@ -154,19 +138,12 @@ class SettleExpedition
         return $expedition->status === Expedition::PENDING && $expedition->due_at <= now('UTC');
     }
 
-    private function combatant(array $source, int $version): Combatant
+    private function combatant(array $source): Combatant
     {
         $class = isset($source['class_code']) ? AdventurerClass::from($source['class_code']) : null;
-        if ($version >= CombatRulesV2::VERSION) {
-            $profile = $source['combat'];
+        $profile = $source['combat'];
 
-            return new Combatant($source['name'], $profile['max_hp'], $profile['attack'], $profile['defense'], $profile['speed'], $class, $profile);
-        }
-
-        return new Combatant(
-            $source['name'], $source['max_hp'], $source['power'], $source['armor'], $source['speed'],
-            $class,
-        );
+        return new Combatant($source['name'], $profile['max_hp'], $profile['attack'], $profile['defense'], $profile['speed'], $class, $profile);
     }
 
     private function reward(Guild $guild, array $snapshot, bool $victory, string $seed, array $fallenSlots, CarbonImmutable $recoveringUntil): array

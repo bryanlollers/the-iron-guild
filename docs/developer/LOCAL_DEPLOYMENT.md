@@ -4,7 +4,7 @@ Use Make or the manual PowerShell commands below to deploy the saved files in yo
 
 ## Deploy with Make
 
-Start Docker Desktop and run these commands from the project directory in PowerShell. You’ll need GNU Make on your `PATH`. For a new installation, complete the one-time setup in the [README](../README.md) first.
+Start Docker Desktop and run these commands from the project directory in PowerShell. You’ll need GNU Make on your `PATH`. For a new installation, complete the one-time setup in the [README](../../README.md) first.
 
 Choose one deployment command for your changes.
 
@@ -12,6 +12,8 @@ Choose one deployment command for your changes.
 - `make deploy` rebuilds the application image and recreates the app, worker, and scheduler. Use it for PHP, Laravel routes, or other source changes that require no database migration or seeding.
 - `make deploy-migrate` rebuilds the image and applies pending migrations before recreating the application services.
 - `make deploy-seed` rebuilds the image, applies pending migrations, and runs seeders before recreating the application services. Use it when seeded quest, raid, item, or material definitions change.
+
+When upgrading from the retired combat engines, use `make deploy-migrate`. If the migration reports unfinished legacy expeditions, leave the previous app and worker running until those expeditions settle, then retry.
 
 Each deployment shows container status and checks the `/up` endpoint using `APP_URL` from `.env`. You can also run these checks separately.
 
@@ -24,7 +26,7 @@ make help
 
 ## Deploy source changes
 
-1. Start Docker Desktop and open PowerShell in the project directory. For a new installation, follow the one-time setup in the [README](../README.md) first.
+1. Start Docker Desktop and open PowerShell in the project directory. For a new installation, follow the one-time setup in the [README](../../README.md) first.
 
    ```powershell
    Set-Location 'C:\path\to\the-iron-guild'

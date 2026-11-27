@@ -184,14 +184,16 @@ class QuestCatalogTest extends TestCase
         }
         $this->assertCount($raidDefinitions->count(), $raidItems);
         $this->assertFalse(ItemDefinition::whereNull('raid_code')->where('rarity', 'legendary')->exists());
-        $epicAccessories = Quest::findOrFail('frontier-60-easy')->loot_table;
-        $this->assertSame(2, $epicAccessories['rarity_weights']['epic']);
-        $epicDrops = array_filter($epicAccessories['equipment'], static fn (array $item): bool => $item['rarity'] === 'epic');
-        $this->assertEqualsCanonicalizing(
-            array_map(static fn (EquipmentType $type): string => "gear-60-60-epic-{$type->value}", EquipmentType::accessories()),
-            array_column($epicDrops, 'code'),
-        );
-        $this->assertArrayNotHasKey('epic', Quest::findOrFail('frontier-59-easy')->loot_table['rarity_weights']);
+        foreach (range(20, 60) as $level) {
+            $epicAccessories = Quest::findOrFail("frontier-$level-easy")->loot_table;
+            $this->assertSame(['common' => 73, 'uncommon' => 22, 'rare' => 3, 'epic' => 2], $epicAccessories['rarity_weights']);
+            $epicDrops = array_filter($epicAccessories['equipment'], static fn (array $item): bool => $item['rarity'] === 'epic');
+            $this->assertEqualsCanonicalizing(
+                array_map(static fn (EquipmentType $type): string => "gear-$level-$level-epic-{$type->value}", EquipmentType::accessories()),
+                array_column($epicDrops, 'code'),
+            );
+        }
+        $this->assertArrayNotHasKey('epic', Quest::findOrFail('frontier-19-easy')->loot_table['rarity_weights']);
         $belfrySword = $raidDefinitions['raid-3-rare-sword'];
         $questSword = ItemDefinition::findOrFail('gear-16-16-rare-sword');
         $this->assertSame(16, $belfrySword->itemLevel());

@@ -55,8 +55,8 @@ class EnemyTargetingTest extends TestCase
         $warrior = $this->fighter('Warrior A', MemberClass::Warrior, 4);
         $backup = $this->fighter('Warrior B', MemberClass::Warrior, 5);
         $targets = [$front, $warrior, $backup];
-        $opening = new OpeningSkills($targets);
-        $opening->refresh(1, 1);
+        $opening = new OpeningSkills;
+        $opening->activate($warrior, 1, 1);
         foreach (['RANDOM', 'FRONTLINE', 'LOWEST_HP', 'HEALER', 'CASTER'] as $strategy) {
             $decision = $this->resolve(['targeting' => $strategy], $targets, $opening);
             $this->assertSame($warrior, $decision['target']);
@@ -69,13 +69,14 @@ class EnemyTargetingTest extends TestCase
         $this->assertSame('fixed', $this->resolve(['targeting' => 'FIXED'], $targets, $opening)['targeting_reason']);
         $warrior->hp = 0;
         $opening->refresh(1, 1);
+        $opening->activate($backup, 1, 1);
         $this->assertSame($backup, $this->resolve(['targeting' => 'HEALER'], $targets, $opening)['target']);
         $backup->hp = 0;
         $opening->refresh(1, 1);
         $this->assertSame($front, $this->resolve([], $targets, $opening)['target']);
     }
 
-    public function test_split_raid_attacks_cross_lanes_but_fixed_attacks_and_enrage_keep_their_targets(): void
+    public function test_split_raid_attacks_keep_their_lane_and_enrage_hits_both_parties(): void
     {
         $allies = array_map(fn (int $slot): Combatant => $this->combatant(
             'Member '.$slot,
@@ -88,24 +89,17 @@ class EnemyTargetingTest extends TestCase
         $layout = ['lanes' => ['Left', 'Right'], 'waves' => ['First', 'Second'], 'seed_namespace' => 'targets',
             'objective' => ['lane' => 1, 'deadline' => 20, 'penalty' => 'attack', 'amount' => 20, 'success' => 'Done.', 'failure' => 'Failed.']];
         $simulator = new CombatSimulator;
-        $run = fn () => $simulator->simulateLanes($allies, $waves, $this->seed(), $layout, openingSkills: true, configurableTargeting: true);
+        $run = fn () => $simulator->simulateLanes($allies, $waves, $this->seed(), $layout);
         $result = $run();
         $this->assertSame($result->events, $run()->events);
-        $crossLane = array_find($result->events, fn (array $event): bool => ($event['actor_slot'] ?? 0) === 3 && ($event['actor_ally'] ?? true) === false && ($event['targeting_reason'] ?? '') === 'taunt');
-        $this->assertSame(3, $crossLane['target_slot']);
         $fixedAttack = array_find($result->events, fn (array $event): bool => ($event['actor'] ?? '') === 'Fixed Guard' && ($event['targeting_reason'] ?? '') === 'fixed');
         $this->assertSame(6, $fixedAttack['target_slot']);
         $this->assertNotEmpty(array_filter($result->events, fn (array $event): bool => $event['kind'] === 'enrage_pulse'));
         $pulseTargets = array_column(array_filter($result->events, fn (array $event): bool => $event['kind'] === 'enrage_pulse' && $event['round'] === 1), 'target_slot');
         $this->assertSame(range(1, 8), $pulseTargets);
-        $journal = (new JournalRenderer)->render($result, 'Start', 'Won', 'Lost');
-        $this->assertStringContainsString('Taunt redirects', array_find($journal, fn (array $event): bool => ($event['targeting_reason'] ?? '') === 'taunt')['text']);
-
-        $split = $simulator->simulateLanes($allies, $waves, $this->seed(), $layout, openingSkills: true,
-            configurableTargeting: true, raidSupport: true, splitEncounters: true);
-        $waveTwo = array_find_key($split->events, fn (array $event): bool => ($event['text'] ?? '') === 'Wave 2: Second.');
+        $waveTwo = array_find_key($result->events, fn (array $event): bool => ($event['text'] ?? '') === 'Wave 2: Second.');
         $this->assertNotNull($waveTwo);
-        $rightLaneAttacks = array_filter(array_slice($split->events, 0, $waveTwo), fn (array $event): bool => isset($event['targeting_reason']) && $event['actor_slot'] > 2);
+        $rightLaneAttacks = array_filter(array_slice($result->events, 0, $waveTwo), fn (array $event): bool => isset($event['targeting_reason']) && $event['actor_slot'] > 2);
         $this->assertNotEmpty($rightLaneAttacks);
         foreach ($rightLaneAttacks as $attack) {
             $this->assertGreaterThan(4, $attack['target_slot']);
@@ -122,8 +116,8 @@ class EnemyTargetingTest extends TestCase
             $this->fighter('Mage', MemberClass::Mage, 4),
         ];
         $targets = [...$lane, $this->fighter('Other Lane', MemberClass::Ranger, 5)];
-        $opening = new OpeningSkills($targets);
-        $opening->refresh(1, 1);
+        $opening = new OpeningSkills(0);
+        $opening->activate($lane[0], 1, 1);
         $enemy = new Fighter($this->combatant('Enemy', null, ['targeting' => 'FIXED', 'fixed_rule' => 'random_lane']), 2, false, 'Enemy');
         $resolve = fn (int $index): array => EnemyTargeting::resolve($enemy, $targets, $lane, $this->seed(), $index, 1, $opening);
         $slots = [];
@@ -155,8 +149,7 @@ class EnemyTargetingTest extends TestCase
         $waves = [[$stunner, $guard, $stunner, $guard], array_fill(0, 4, $guard), [$guard]];
         $layout = ['lanes' => ['Lane 1', 'Lane 2'], 'waves' => ['First', 'Second'], 'seed_namespace' => 'cleric-stun',
             'objective' => ['lane' => 1, 'deadline' => 20, 'penalty' => 'attack', 'amount' => 20, 'success' => 'Done.', 'failure' => 'Failed.']];
-        $run = fn () => (new CombatSimulator)->simulateLanes($allies, $waves, $this->seed(), $layout,
-            openingSkills: true, configurableTargeting: true, splitEncounters: true);
+        $run = fn () => (new CombatSimulator)->simulateLanes($allies, $waves, $this->seed(), $layout);
         $result = $run();
         $this->assertSame($result->events, $run()->events);
         $attempts = array_filter($result->events, static fn (array $event): bool => $event['kind'] === 'cleric_stun');

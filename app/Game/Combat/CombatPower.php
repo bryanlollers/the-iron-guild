@@ -151,14 +151,14 @@ final class CombatPower
     {
         $stats = $profile['derived'];
         $magic = $profile['damage_type'] === 'magic';
-        $hit = $magic ? 1 : max(.70, min(.98, .90 + .003 * $profile['attributes']['dex'] - CombatRulesV2::evasion(5 + $level) / 10000));
+        $hit = $magic ? 1 : max(.70, min(.98, .90 + .003 * $profile['attributes']['dex'] - CombatRules::evasion(5 + $level) / 10000));
         $attack = $stats['attack'] * $hit * (1 + $stats['crit'] * $stats['crit_damage'] / 10000) * (1 + ($stats['damage_boost'] ?? 0) / 100);
         if (! $magic) {
             $attack *= 1.3 / (1.3 - .003 * ($stats['armor_penetration'] ?? 0));
         }
         $defenseScale = 24 + $level;
         $physicalDamage = (1 - $stats['evasion'] / 10000) / (1 + $stats['defense'] / $defenseScale);
-        $physicalDamage *= 1 - ($stats['block_chance'] ?? 0) / 10000 * CombatRulesV2::BLOCK_REDUCTION / 100;
+        $physicalDamage *= 1 - ($stats['block_chance'] ?? 0) / 10000 * CombatRules::BLOCK_REDUCTION / 100;
         $magicDamage = 1 / (1 + $stats['magic_defense'] / $defenseScale);
         $survival = $stats['max_hp'] / ((.7 * $physicalDamage + .3 * $magicDamage) * (1 - ($stats['damage_reduction'] ?? 0) / 100));
         $healing = $stats['healing'] ?? 0;

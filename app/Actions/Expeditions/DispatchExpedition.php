@@ -4,7 +4,7 @@ namespace App\Actions\Expeditions;
 
 use App\Actions\Guild\UpgradeHall;
 use App\Game\Combat\CombatResult;
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Combat\CombatSimulator;
 use App\Game\Combat\FormationType;
 use App\Game\DungeonCatalog;
@@ -108,7 +108,7 @@ class DispatchExpedition
                 ]);
             }
 
-            $formation = static fn (array $enemies): array => CombatRulesV2::enemyFormation(
+            $formation = static fn (array $enemies): array => CombatRules::enemyFormation(
                 $enemies,
                 $quest->suggested_level,
                 $raid ? 'normal' : $quest->difficulty,
@@ -158,7 +158,7 @@ class DispatchExpedition
                         ])->all(),
                         ...$member->effectiveStats(),
                         'combat' => ($raid && $member->pivot->slot > 4 ? $secondFormation : $partyFormation)->apply(
-                            CombatRulesV2::ally($member->combatProfile(), $member->level(), withSkills: true),
+                            CombatRules::ally($member->combatProfile(), $member->level(), withSkills: true),
                             $raid ? ($member->pivot->slot - 1) % 4 + 1 : $member->pivot->slot,
                             $raid ? 4 : $party->members->count(),
                         ),
@@ -170,7 +170,7 @@ class DispatchExpedition
                     'defeat_text' => $quest->defeat_text,
                     ...($raid
                         ? ['waves' => $waves]
-                        : ['enemies' => CombatRulesV2::questFormation($quest->enemy_formation, $quest->suggested_level, $quest->difficulty, $quest->code)]),
+                        : ['enemies' => CombatRules::questFormation($quest->enemy_formation, $quest->suggested_level, $quest->difficulty, $quest->code)]),
                     ...$quest->victoryGold($guild),
                     'xp' => ResearchCatalog::adjust($quest->victory_xp_per_member, $guild->researchEffect('xp')),
                     'recovery_minutes' => ResearchCatalog::adjust(60, -$guild->researchEffect('recovery')),

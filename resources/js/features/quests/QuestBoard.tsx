@@ -15,6 +15,7 @@ import { GuildModal, ReadState, buttonClass, fieldClass, panelClass } from '../.
 import { GuildPage } from '../../shared/layouts/GuildPage'
 import { raidPhaseLabel } from '../combat/raidPhaseLabel'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
+import { siegePreviewEnabled } from './siegePreview'
 
 interface Quest {
   code: string
@@ -148,7 +149,7 @@ export function ContractBoardTabs({ tab, hallLevel, raidUnread, logUnread, onRai
         Dungeon Raids {raidUnread && <NotificationDot />}
       </Link>
       : <Tooltip locked description="Unlocks at Guild Hall level 3.">Dungeon Raids</Tooltip>}
-    <Link to="/contract-board?tab=siege" aria-current={tab === 'siege' ? 'page' : undefined}>Siege</Link>
+    {siegePreviewEnabled && <Link to="/contract-board?tab=siege" aria-current={tab === 'siege' ? 'page' : undefined}>Siege</Link>}
     <Link className="relative" to="/contract-board?tab=expeditions" aria-current={tab === 'expeditions' ? 'page' : undefined}
       onClick={onLogOpened}>
       Expedition Logs {logUnread && <NotificationDot />}

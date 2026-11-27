@@ -2,7 +2,7 @@
 
 Veyrland is the continent where The Iron Guild takes place. The guild registers contracts in ten regions, from the trade roads of Lantern March to the remote plateau of Starfall Reach. The Contract Board spans adventurer levels 1–60. The map is available here as a world reference.
 
-![Veyrland Continent, a golden parchment map of the ten regions](../resources/images/veyrland-continent.png)
+![Veyrland Continent, a golden parchment map of the ten regions](../../resources/images/veyrland-continent.png)
 
 ## Regions
 

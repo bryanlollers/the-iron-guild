@@ -3,9 +3,8 @@
 namespace Tests\Feature;
 
 use App\Actions\Expeditions\SettleExpedition;
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Combat\CombatSimulator;
-use App\Game\Combat\EnemyTargeting;
 use App\Jobs\ResolveExpedition;
 use App\Models\Expedition;
 use App\Models\ExpeditionJournal;
@@ -25,7 +24,7 @@ class ExpeditionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_new_quests_use_turn_based_combat_and_saved_timeline_quests_still_settle(): void
+    public function test_new_quests_use_turn_based_combat_and_completed_timeline_journals_remain_readable(): void
     {
         $this->seed();
         $this->freezeTime();
@@ -39,14 +38,22 @@ class ExpeditionTest extends TestCase
         $rounds = $this->dispatch($firstParty, (string) Str::uuid())->assertCreated()->json('data.id');
         $timeline = $this->dispatch($secondParty, (string) Str::uuid(), 'roadside-watch')->assertCreated()->json('data.id');
         $legacyExpedition = Expedition::findOrFail($timeline);
-        $legacySnapshot = $legacyExpedition->input_snapshot;
-        foreach (['members', 'enemies'] as $group) {
-            foreach ($legacySnapshot[$group] as &$combatant) {
-                $combatant['combat']['action_speed'] = CombatRulesV2::actionRate($combatant['combat']['speed']);
-            }
-            unset($combatant);
+        $legacyExpedition->forceFill(['ruleset_version' => 4])->save();
+        $migration = require database_path('migrations/2026_11_27_052349_require_completed_legacy_expeditions.php');
+        try {
+            $migration->up();
+            $this->fail('The migration must reject unresolved legacy expeditions.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('Wait for 1 legacy expedition', $exception->getMessage());
         }
-        $legacyExpedition->forceFill(['ruleset_version' => EnemyTargeting::RULESET_VERSION, 'input_snapshot' => $legacySnapshot])->save();
+
+        $legacyExpedition->forceFill([
+            'status' => Expedition::COMPLETED,
+            'outcome' => 'victory', 'completed_at' => now('UTC'),
+            'reward_summary' => ['gold' => 0, 'xp_awards' => [], 'loot' => null, 'materials' => []],
+        ])->save();
+        $legacyExpedition->journal()->create(['schema_version' => 1, 'events' => []]);
+        $migration->up();
         $this->getJson("/api/v1/expeditions/$rounds")->assertOk()->assertJsonPath('data.combat_model', 'turn-based');
         $this->getJson("/api/v1/expeditions/$timeline")->assertOk()->assertJsonPath('data.combat_model', 'timeline');
 
@@ -59,7 +66,6 @@ class ExpeditionTest extends TestCase
         $this->assertSame(CombatSimulator::REPLAY_VERSION, (int) $turnExpedition->ruleset_version);
         $this->assertArrayNotHasKey('action_speed', $turnExpedition->input_snapshot['members'][0]['combat']);
         $this->assertArrayNotHasKey('attack_speed', $turnExpedition->input_snapshot['enemies'][0]['combat']);
-        $this->assertSame(EnemyTargeting::RULESET_VERSION, (int) Expedition::findOrFail($timeline)->ruleset_version);
         $this->getJson("/api/v1/expeditions/$rounds/journal")->assertOk()
             ->assertJsonPath('data.combat_model', 'turn-based')->assertJsonPath('data.replay_available', true)
             ->assertJsonCount(1, 'data.battle_waves')
@@ -430,41 +436,6 @@ class ExpeditionTest extends TestCase
         $this->dispatch($party, (string) Str::uuid(), 'ashen-keep')->assertCreated();
     }
 
-    public function test_hard_quests_preserve_legacy_rewards(): void
-    {
-        $this->seed();
-        Bus::fake();
-        [$guild, $party, $member] = $this->createParty(0);
-        $guild->forceFill(['hall_level' => 2])->save();
-
-        $members = [$member];
-        foreach (['ranger', 'mage', 'cleric'] as $class) {
-            $recruit = $guild->adventurers()->create(['name' => $class, 'class_code' => $class]);
-            $recruit->forceFill(['xp' => 1800])->save();
-            $members[] = (string) $recruit->id;
-        }
-        $this->putJson("/api/v1/parties/$party", ['name' => 'Wardens', 'member_ids' => $members])->assertOk();
-        $guild->adventurers()->findOrFail($member)->forceFill(['xp' => 1800])->save();
-        $id = $this->dispatch($party, (string) Str::uuid(), 'ashen-keep')->assertCreated()->json('data.id');
-
-        $expedition = Expedition::findOrFail($id);
-        $snapshot = $expedition->input_snapshot;
-        unset($snapshot['loot_table']);
-        foreach (['members', 'enemies'] as $side) {
-            foreach ($snapshot[$side] as &$participant) {
-                unset($participant['combat']);
-            }
-            unset($participant);
-        }
-        $expedition->forceFill(['ruleset_version' => 1, 'input_snapshot' => $snapshot])->save();
-
-        $this->travel(15)->minutes();
-        app(SettleExpedition::class)->handle((int) $id);
-        $this->getJson("/api/v1/expeditions/$id")->assertJsonPath('data.rewards.loot.item_code', 'tempered-sidearm')
-            ->assertJsonPath('data.rewards.materials', []);
-        $this->assertDatabaseHas('inventory_items', ['item_code' => 'tempered-sidearm', 'legacy_eligibility' => true]);
-    }
-
     public function test_dispatch_snapshots_flat_and_quest_specific_attack_modifiers(): void
     {
         $this->seed();
@@ -491,7 +462,7 @@ class ExpeditionTest extends TestCase
             $snapshot = Expedition::findOrFail($id)->input_snapshot;
             $expected = [];
             foreach ($quest->enemy_formation as $index => $enemy) {
-                $combat = CombatRulesV2::enemy($enemy, $quest->suggested_level, $quest->difficulty, turnBased: true);
+                $combat = CombatRules::enemy($enemy, $quest->suggested_level, $quest->difficulty, turnBased: true);
                 $combat['attack'] = (int) round($combat['attack'] * $attackPercentages[$index] / 100)
                     + ($quest->suggested_level <= 5 ? 1 : 2);
                 $expected[] = [...$enemy, 'combat' => $combat];

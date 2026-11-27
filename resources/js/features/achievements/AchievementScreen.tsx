@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { request, messageFor } from '../../shared/api/api'
 import { buttonClass, fieldClass, panelClass, ReadState } from '../../shared/components/guildUi'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
+import { siegePreviewEnabled } from '../quests/siegePreview'
 
 const categories = ['Hall', 'Roster', 'Workshop', 'Research', 'Quests', 'Raids'] as const
 type Category = typeof categories[number]
@@ -103,7 +104,7 @@ export function AchievementPanel({ onGuildChanged }: { onGuildChanged: () => voi
           </ul>
         </section>
       })}
-      <section aria-labelledby="achievements-endgame">
+      {siegePreviewEnabled && <section aria-labelledby="achievements-endgame">
         <div className="achievement-section-header mb-3 pb-2">
           <h2 id="achievements-endgame" className="panel-heading">Endgame</h2>
         </div>
@@ -112,7 +113,7 @@ export function AchievementPanel({ onGuildChanged }: { onGuildChanged: () => voi
             <AchievementEntry achievement={siegePreview} />
           </li>
         </ul>
-      </section>
+      </section>}
     </>}
   </>
 }

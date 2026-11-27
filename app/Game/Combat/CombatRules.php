@@ -4,10 +4,8 @@ namespace App\Game\Combat;
 
 use App\Game\Roster\AdventurerClass;
 
-final class CombatRulesV2
+final class CombatRules
 {
-    public const VERSION = 2;
-
     public const BLOCK_REDUCTION = 30;
 
     public const MAX_ACTION_SPEED = 13_500;
@@ -161,27 +159,11 @@ final class CombatRulesV2
         return (int) round(1_000_000 / (100 - min(20, intdiv($agility, 5))));
     }
 
-    public static function initiativeInterval(int $speed, bool $diminishingReturns): int
+    public static function initiativeInterval(int $speed): int
     {
-        $reduction = intdiv(min(100, $speed), 5);
-        if ($diminishingReturns) {
-            $reduction += intdiv(max(0, $speed - 100), 10);
-        }
+        $reduction = intdiv(min(100, $speed), 5) + intdiv(max(0, $speed - 100), 10);
 
         return 100 - min(30, $reduction);
-    }
-
-    public static function ticksBetweenActions(Combatant $combatant): int
-    {
-        $profile = $combatant->profile;
-        if (isset($profile['action_delay'])) {
-            return $profile['action_delay'];
-        }
-
-        $stat = in_array($combatant->class, [AdventurerClass::Mage, AdventurerClass::Cleric], true) ? 'cast_speed' : 'attack_speed';
-        $rate = $profile['action_speed'] ?? $profile[$stat] ?? 0;
-
-        return $rate > 0 ? (int) round(1_000_000 / $rate) : 0;
     }
 
     public static function evasion(int $agility): int
@@ -204,7 +186,6 @@ final class CombatRulesV2
             ?? (in_array($class, [AdventurerClass::Mage, AdventurerClass::Cleric], true) ? 'magic' : 'physical')) === 'magic';
         $raw = $source->power;
         $aim = 0;
-        $depleted = false;
         $markedStrike = ($skill['code'] ?? null) === 'marked_strike';
         $move = match ($class) {
             AdventurerClass::Ranger => 'shot',
@@ -218,22 +199,6 @@ final class CombatRulesV2
         if ($skill !== null) {
             $raw = max(1, intdiv($raw * $skill['effect'] * ($skill['damage_factor'] ?? 100), 10000));
             $aim = $skill['code'] === 'aimed' ? 1000 : 0;
-        } elseif (isset($attacker['stamina']) && (
-            ($class === AdventurerClass::Warrior && ! isset($attacker['skills']['heavy']))
-            || ($class === AdventurerClass::Ranger && ! isset($attacker['skills']['aimed']))
-        )) {
-            // Resume the saved stamina rules for expeditions already in flight.
-            $cost = 8 + intdiv($attacker['level'], 4);
-            if ($actor->legacyStamina >= $cost) {
-                $actor->legacyStamina -= $cost;
-                $raw = $class === AdventurerClass::Warrior ? intdiv($raw * 115, 100) : $raw;
-                $aim = $class === AdventurerClass::Ranger ? 800 : 0;
-                if (! array_key_exists('skills', $attacker)) {
-                    $move = $class === AdventurerClass::Warrior ? 'heavy_strike' : 'aimed_shot';
-                }
-            } else {
-                $depleted = true;
-            }
         }
 
         $roll = hash('sha256', $seed."\0combat:v2\0".pack('N', $index), true);
@@ -241,7 +206,7 @@ final class CombatRulesV2
         $hit = $markedStrike || $magic || unpack('N', $roll)[1] % 10000 < $accuracy;
         $protection = $target->ally ? null : ($defender['attack_protection'] ?? null);
         if ($hit && $protection === ($magic ? 'magic_immunity' : 'physical_immunity')) {
-            return ['damage' => 0, 'critical' => false, 'move' => $move, 'depleted' => $depleted, 'blockedDamage' => 0, 'immune' => true];
+            return ['damage' => 0, 'critical' => false, 'move' => $move, 'blockedDamage' => 0, 'immune' => true];
         }
         $crit = $attacker['crit'] ?? 0;
         if ($actor->ally && ! $magic && $opening !== null) {
@@ -294,7 +259,7 @@ final class CombatRulesV2
         }
 
         return [
-            ...compact('damage', 'critical', 'move', 'depleted', 'blockedDamage'),
+            ...compact('damage', 'critical', 'move', 'blockedDamage'),
             ...($passive !== 0 ? ['damage_passive' => $passive] : []),
             ...($critical && isset($attacker['skills']['deadly_precision'])
                 ? ['passive_crit_damage' => $attacker['skills']['deadly_precision']['effect']] : []),

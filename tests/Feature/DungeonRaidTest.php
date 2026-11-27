@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\Expeditions\SettleExpedition;
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Combat\CombatSimulator;
 use App\Game\DungeonCatalog;
 use App\Game\Roster\AdventurerClass;
@@ -98,7 +98,7 @@ class DungeonRaidTest extends TestCase
             $this->assertSame([[true, false], [false, false]], $layout['pressure']);
             $this->assertSame(1, $layout['objective']['lane'], $raid->code);
             $waves = array_map(
-                fn (array $wave): array => CombatRulesV2::enemyFormation($wave, $raid->suggested_level, 'normal', $raid->code),
+                fn (array $wave): array => CombatRules::enemyFormation($wave, $raid->suggested_level, 'normal', $raid->code),
                 $raid->enemy_formation,
             );
             $laneWaves = DungeonCatalog::laneWaves($waves, $layout, str_ends_with($raid->code, '-hard'));
@@ -124,15 +124,15 @@ class DungeonRaidTest extends TestCase
                 )), $raid->code);
             }
             foreach ($raid->enemy_formation as $waveIndex => $wave) {
-                $baseline = CombatRulesV2::enemyFormation($wave, $raid->suggested_level, 'normal');
-                $snapshot = CombatRulesV2::enemyFormation($wave, $raid->suggested_level, 'normal', $raid->code);
+                $baseline = CombatRules::enemyFormation($wave, $raid->suggested_level, 'normal');
+                $snapshot = CombatRules::enemyFormation($wave, $raid->suggested_level, 'normal', $raid->code);
                 $pulse = $snapshot[0]['combat']['enrage_pulse'] ?? null;
                 if ($pulse !== null) {
                     $this->assertSame(2, $waveIndex);
                     $this->assertSame(6, $snapshot[0]['combat']['enrage_round']);
                     $this->assertSame(25, $snapshot[0]['combat']['enrage_initial_healing']);
                     $this->assertSame([6, 12, 24, 38, 65, 85, 110, 130, 150], array_map(
-                        fn (int $offset): int => CombatRulesV2::enragePulsePercent($snapshot[0]['combat'], $offset),
+                        fn (int $offset): int => CombatRules::enragePulsePercent($snapshot[0]['combat'], $offset),
                         range(0, 8),
                     ));
                     $affected[] = $raid->code;
@@ -150,7 +150,7 @@ class DungeonRaidTest extends TestCase
             'raid-veil-duelist-hard', 'raid-copper-justice-hard', 'raid-graft-prince-hard',
             'raid-spindle-queen-hard', 'raid-basalt-judge-hard', 'raid-hollow-sovereign-hard',
         ], $affected);
-        $this->assertSame(102, CombatRulesV2::enragePulsePercent(['enrage_round' => 6], 8));
+        $this->assertSame(102, CombatRules::enragePulsePercent(['enrage_round' => 6], 8));
     }
 
     public function test_raid_validates_the_formation_and_awards_a_rare_item_after_all_three_waves(): void
@@ -240,22 +240,7 @@ class DungeonRaidTest extends TestCase
         $this->assertSame($members[4], $expedition->input_snapshot['members'][0]['id']);
         $this->assertSame($members[0], $expedition->input_snapshot['members'][4]['id']);
         $this->assertRaidAttackBonus('raid-bellkeeper', $expedition->input_snapshot, 2);
-        $legacySnapshot = $expedition->input_snapshot;
-        $legacySnapshot['lane_plan'] = DungeonCatalog::laneLayout('raid-bellkeeper');
-        $legacySnapshot['waves'][2][0]['combat']['enrage_round']--;
-        foreach ($legacySnapshot['members'] as &$member) {
-            $member['combat']['action_speed'] = CombatRulesV2::actionRate($member['combat']['speed']);
-        }
-        unset($member);
-        foreach ($legacySnapshot['waves'] as &$wave) {
-            foreach ($wave as &$enemy) {
-                $enemy['combat']['attack'] -= 2;
-                $enemy['combat']['attack_speed'] = CombatRulesV2::actionRate($enemy['combat']['speed']);
-            }
-            unset($enemy);
-        }
-        unset($wave);
-        $expedition->forceFill(['seed' => hash('sha256', 'battle'), 'ruleset_version' => 2, 'input_snapshot' => $legacySnapshot])->save();
+        $expedition->forceFill(['seed' => hash('sha256', 'battle')])->save();
         $this->travel(Quest::findOrFail('raid-bellkeeper')->duration_seconds)->seconds();
         $settlement = app(SettleExpedition::class);
         $settlement->handle((int) $id);
@@ -275,10 +260,10 @@ class DungeonRaidTest extends TestCase
         $waves = array_values(array_filter($journal, static fn (array $event): bool => $event['kind'] === 'wave'));
         $this->assertCount(3, $waves);
         $this->assertStringContainsString('The Hollow Bellkeeper', $waves[2]['text']);
-        $this->assertNotContains('opening_skill', array_column($journal, 'kind'));
+        $this->assertContains('opening_skill', array_column($journal, 'kind'));
         $enrage = array_values(array_filter($journal, static fn (array $event): bool => $event['kind'] === 'enrage'));
         $this->assertCount(1, $enrage);
-        $this->assertSame(6, $enrage[0]['round']);
+        $this->assertSame(7, $enrage[0]['round']);
         $this->assertSame('The Hollow Bellkeeper', $enrage[0]['actor']);
         $this->assertContains('enrage_pulse', array_column($journal, 'kind'));
         $this->assertNull($guild->refresh()->active_expedition_id);
@@ -406,7 +391,7 @@ class DungeonRaidTest extends TestCase
     {
         $quest = Quest::findOrFail($code);
         $waves = array_map(
-            fn (array $wave): array => CombatRulesV2::enemyFormation($wave, $quest->suggested_level, 'normal', $code, turnBased: true),
+            fn (array $wave): array => CombatRules::enemyFormation($wave, $quest->suggested_level, 'normal', $code, turnBased: true),
             $quest->enemy_formation,
         );
         $baseline = DungeonCatalog::laneWaves($waves, $snapshot['lane_plan'], str_ends_with($code, '-hard'), turnBased: true);

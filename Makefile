@@ -117,7 +117,7 @@ help:
 	@Write-Host ""
 	@Write-Host "THE IRON GUILD - Deployment Commands" -ForegroundColor Yellow
 	@Write-Host ""
-	@Write-Host "Workflow guide: docs/LOCAL_DEPLOYMENT.md"
+	@Write-Host "Workflow guide: docs/developer/LOCAL_DEPLOYMENT.md"
 	@Write-Host "make frontend        Deploy Vite assets using the existing local image (default)"
 	@Write-Host "make deploy          Rebuild and deploy the application without database changes"
 	@Write-Host "make deploy-migrate  Deploy with database migrations"

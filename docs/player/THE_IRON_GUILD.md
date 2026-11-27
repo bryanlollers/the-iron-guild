@@ -15,8 +15,6 @@ The Iron Guild is a single-player, text-rich Adventurer's Guild management RPG. 
 - [Combat and settlement](#combat-and-settlement)
 - [Loot, equipment, and crafting](#loot-equipment-and-crafting)
 - [Player interface and feedback](#player-interface-and-feedback)
-- [Architecture, data, and API](#architecture-data-and-api)
-- [Planned endgame](#planned-endgame)
 - [Project reference](#project-reference)
 
 ## Status and gameplay loop
@@ -24,7 +22,6 @@ The Iron Guild is a single-player, text-rich Adventurer's Guild management RPG. 
 | Status | Scope |
 | --- | --- |
 | Playable | Account and guild, recruitment, roster, equipment, parties, raids, expeditions, journals, workshop, Guild Hall upgrades, research, achievements, activity, and notifications |
-| Planned | The 24-adventurer endgame siege and its exclusive rewards |
 
 1. Sign in and establish a guild. Every account owns one guild.
 2. Hire adventurers, build a party, and choose equipment and formation.
@@ -49,7 +46,7 @@ The Guild Hall is the central progression facility. It starts at level 1 and cap
 | 27 | 54 | 62 | Ninth Normal dungeon |
 | 30 | 60 | 68 | Final Normal dungeon and access to earned Hard variants |
 
-From Hall 3 onward, the level cap is `10 + floor(50 × (HallLevel − 3) / 27)`. Base roster capacity is `6 + 4 × min(2, HallLevel − 1) + 2 × max(0, HallLevel − 3)`. Reserve Contracts can add three more slots. Available quest dispatches equal the Hall level. The Hall also gates recipe item level and recruit level. Construction time scales quadratically to seven days at Hall 30, rounded to five-minute intervals. Each upgrade requires a settled win in the highest unlocked Hard quest along with the listed roster and victory milestones. Gold is paid at the start, and the current Hall remains usable while construction runs. See [GuildHall.php](../app/Game/Guild/GuildHall.php) for exact costs and requirements.
+From Hall 3 onward, the level cap is `10 + floor(50 × (HallLevel − 3) / 27)`. Base roster capacity is `6 + 4 × min(2, HallLevel − 1) + 2 × max(0, HallLevel − 3)`. Reserve Contracts can add three more slots. Available quest dispatches equal the Hall level. The Hall also gates recipe item level and recruit level. Construction time scales quadratically to seven days at Hall 30, rounded to five-minute intervals. Each upgrade requires a settled win in the highest unlocked Hard quest along with the listed roster and victory milestones. Gold is paid at the start, and the current Hall remains usable while construction runs. See [GuildHall.php](../../app/Game/Guild/GuildHall.php) for exact costs and requirements.
 
 **Research** opens at Hall 5, with another project entering the catalog at each subsequent Hall tier. A guild spends gold and researches one rank at a time. Projects reach rank III. The unlock levels for ranks II and III are generally the project's starting Hall level plus three and six, capped at 30. Effects include attributes and combat bonuses, economic gains, roster and recruitment benefits, and reduced recovery. Field Medicine reduces the default recovery duration by 5, 10, or 15 minutes. Formation Drills rank I, available at Hall 29, opens the three specialized formations.
 
@@ -176,44 +173,11 @@ The Workshop has one active slot and two waiting slots. Workshop Scheduling rese
 
 The parchment and iron UI uses medieval typography, compact panels, themed modal dialogs, keyboard-visible controls, and shared equipment stat formatting. Equipment names use rarity colors. Equipment comparisons show stat and CP changes and start with the highest-CP-gain candidates. Timed completions, a ready Hall upgrade, and new achievements surface through red-dot indicators and compact one-time toasts. There is no dedicated notifications page.
 
-## Architecture, data, and API
-
-The project is a modular monolith. React, TypeScript, Vite, and Tailwind serve the SPA. PHP 8.5 and Laravel 13 run game rules, the same-origin session API, scheduled recovery, and the queue. MySQL stores durable state. Redis handles delayed jobs and queue delivery. Docker Compose runs the app, MySQL, Redis, worker, scheduler, and migration service.
-
-| Layer | Responsibility |
-| --- | --- |
-| `resources/js` | Route screens, typed API clients, shared UI, notifications, and countdowns |
-| `routes/web.php` and HTTP controllers | Serve the SPA, validate and authorize requests, invoke application actions, and serialize responses |
-| `app/Actions` | Guild-scoped writes, transactional workflows, dispatch, settlement, hiring, equipment, research, and workshop management |
-| `app/Game` | Domain formulas, equipment generation, growth, formation and combat rules, and content catalogs |
-| Models, migrations, and catalog data | Durable records, schema evolution, and source catalogs |
-| Jobs and scheduler | Resolve due work and run recovery when a delivery is missed |
-
-**State ownership.** A user owns one guild. The guild owns its Hall, adventurers, recruitment offers, parties, expeditions, item and material stock, workshop jobs, research ranks, achievements, activity, and notifications. Party memberships associate adventurers with ordered slots. An item can be in the stash or equipped by one adventurer. Expeditions retain a versioned snapshot and journal so past results remain readable when live data changes. Timed work stores server-side due timestamps.
-
-**API.** The JSON API uses `/api/v1` on the web middleware stack. Registration and login are rate limited. Authenticated requests use the Laravel session, and state-changing requests use CSRF protection. The server validates guild ownership, eligibility, and inventory independently of UI controls.
-
-| API group | Typical contracts |
-| --- | --- |
-| `/auth` | Register, sign in, retrieve the current player, and sign out |
-| `/guild`, `/guild/hall` | Guild summary, activity, notifications, achievements and title, Hall upgrades, and research |
-| `/recruitment-offers`, `/adventurers` | List offers, lock or unlock, hire, read roster and details, dismiss, preview or change equipment |
-| `/parties` | Read, create, update, and delete parties and Raid Groups |
-| `/quests`, `/dungeon-raids`, `/expeditions` | Read encounter catalogs, dispatch, list active or settled work, read details and journals |
-| `/inventory`, `/workshop` | List equipment and materials, preview sources and recipes, start jobs, move up or cancel waiting jobs |
-
-**Verification.** The Laravel suite covers progression, equipment compatibility, recruitment, eligibility, formations, combat, and timed activities. Prefer the relevant PHPUnit feature or unit tests when changing a rule. Run `php artisan test --compact` for the backend and `npm run build` for the frontend. For local Docker setup and commands, see the repository README.
-
-## Planned endgame
-
-The Contract Board includes a Siege preview. The proposed encounter uses six parties of four at Guild Hall 30. See the [Siege design](ENDGAME.md) for waves, rewards, and open balance decisions.
-
 ## Project reference
 
-Use this guide for the integrated view. The specialized references cover current rules and catalogs. The endgame and development plan pages describe proposed work.
+The reference pages cover the current game rules and catalogs.
 
 - World, opponents, and encounter listings. [World](WORLD.md), [Quest catalog](QUEST.md), [Dungeon bosses](DUNGEON_BOSSES.md)
 - Attribute and gear rules. [Combat and Stats](COMBAT_AND_STATS.md), [Equipment and Workshop](EQUIPMENT.md), [Materials](MATERIALS.md)
-- Release work and open decisions. [Development plan](DEVELOPMENT_PLAN.md)
-- Engineering details. [Architecture](ARCHITECTURE.md), [Database](DATABASE.md), [API](API.md), [Current route definitions](../routes/web.php), [Local setup](../README.md)
-- Future content. [24-adventurer endgame design](ENDGAME.md)
+
+- [Changelog](../../CHANGELOG.md)

@@ -17,6 +17,7 @@ All future implementations, enhancements, bug fixes, and new features must follo
 - Follow the established feature-based frontend architecture, regardless of the frontend framework used.
 - Respect framework-native conventions where applicable.
 - Extend existing modules when implementing related functionality.
+- Name files and classes for their responsibility. When an implementation replaces an existing one, keep its purpose-based name and avoid version suffixes such as `V2` or `V3`. Use Git history to track implementation revisions.
 - Create new modules when introducing distinct application domains.
 - Place only genuinely reusable functionality in shared modules.
 - Avoid introducing alternative architectural patterns without justification.
