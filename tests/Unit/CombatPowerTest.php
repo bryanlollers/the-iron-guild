@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use App\Game\Combat\CombatPower;
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\EquipmentType;
 use App\Game\Roster\AdventurerClass;
@@ -46,7 +46,7 @@ final class CombatPowerTest extends TestCase
 
         $this->assertSame(824, CombatPower::fromExpeditionSnapshot([
             'class_code' => $class->value,
-            'combat' => array_diff_key(CombatRulesV2::ally($legacy, 60, withSkills: true), ['skill_rework' => true]),
+            'combat' => array_diff_key(CombatRules::ally($legacy, 60, withSkills: true), ['skill_rework' => true]),
         ]));
     }
 
@@ -76,7 +76,7 @@ final class CombatPowerTest extends TestCase
     {
         $class = AdventurerClass::Mage;
         $profile = CharacterAttributes::profile($class, 60, []);
-        $member = ['class_code' => 'mage', 'combat' => CombatRulesV2::ally($profile, 60, withSkills: true)];
+        $member = ['class_code' => 'mage', 'combat' => CombatRules::ally($profile, 60, withSkills: true)];
         $historical = CombatPower::fromExpeditionSnapshot($member + ['combat_power_reference_version' => 3]);
         $current = CombatPower::score($class, 60, $profile);
         $this->assertGreaterThan($historical, $current);

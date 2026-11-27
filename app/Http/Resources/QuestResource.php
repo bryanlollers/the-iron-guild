@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\DungeonCatalog;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\EquipmentStats;
@@ -25,7 +25,7 @@ class QuestResource extends JsonResource
         $waves = $this->enemy_formation;
         if ($raid) {
             $waves = DungeonCatalog::laneWaves(array_map(
-                fn (array $wave): array => CombatRulesV2::enemyFormation($wave, $this->suggested_level, 'normal', $this->code, turnBased: true),
+                fn (array $wave): array => CombatRules::enemyFormation($wave, $this->suggested_level, 'normal', $this->code, turnBased: true),
                 $waves,
             ), $layout, $this->resource->normalRaidCode() !== null, turnBased: true, suggestedLevel: $this->suggested_level);
         }

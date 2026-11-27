@@ -1,6 +1,6 @@
 # Endgame Raid — The Siege of the Iron Crown
 
-**Status** — The Contract Board shows an encounter preview. Siege dispatch, combat, and rewards are proposed. Benchmark the 24-adventurer design against current eight-adventurer Dungeon Raids before finalizing the numbers.
+**Status** — Design proposal. The in-game preview is hidden while the design is being finalized. Benchmark the 24-adventurer design against current eight-adventurer Dungeon Raids before finalizing the numbers.
 
 ## Entry and formation
 

@@ -657,6 +657,13 @@ a.guild-action:hover strong, a.guild-action:focus-visible strong { color: #663d1
   gap: .75rem;
 }
 .ui-panel.replay-fighter { --panel-padding: .4rem .5rem; }
+.ui-panel.replay-fighter[data-boss="true"] {
+  --panel-padding: clamp(.55rem, 1.5vw, 1rem);
+  max-width: 240px;
+  gap: .5rem;
+}
+.replay-fighter[data-boss="true"] h6 { font-size: clamp(1rem, 1.6vw, 1.25rem); }
+.replay-fighter[data-boss="true"] .parchment-meter { height: .6rem; }
 .replay-fighter .replay-mp-meter::-webkit-progress-value { background: #496986; }
 .replay-fighter .replay-mp-meter::-moz-progress-bar { background: #496986; }
 .replay-fighter[data-highlight="actor"] { border-color: #a87536; }

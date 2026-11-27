@@ -95,6 +95,14 @@ function ReplayPlayback({ replay }: { replay: ReplayData }) {
     seek(position)
   }
   const visible = replay.combatants.filter((fighter) => frame.states[fighter.id]).sort((left, right) => left.slot - right.slot)
+  const boss = raid && !frame.split && phaseLabel(frame.wave) === 'Boss'
+    ? visible.find((fighter) => fighter.side === 'enemy')
+    : undefined
+  const sharedRaid = raid && !frame.split && visible.some((fighter) => fighter.side === 'ally' && fighter.slot > 4)
+  const fighterCards = (side: ReplayCombatant['side'], lane: number, party?: number) => visible
+    .filter((fighter) => fighter.side === side && (frame.lanes[fighter.id] ?? 0) === lane
+      && (party === undefined || Math.ceil(fighter.slot / 4) === party))
+    .map((fighter) => <ReplayFighter key={fighter.id} fighter={fighter} frame={frame} boss={fighter.id === boss?.id} />)
   const laneIds = frame.split ? [...new Set(Object.values(frame.lanes))].sort((first, second) => first - second) : [0]
   const currentActor = frame.events[0]?.type === 'action' ? frame.actor : undefined
   const latest = frames.slice(Math.max(0, index - 5), index + 1).flatMap((entry, offset, recent) => entry.events
@@ -131,13 +139,25 @@ function ReplayPlayback({ replay }: { replay: ReplayData }) {
           <h4 className="parchment-inset-title pl-2">{laneName(lane)}
             {lane in frame.laneResults && <span className="ml-2 text-sm">{frame.laneResults[lane] ? '· Cleared' : '· Failed'}</span>}
           </h4>
-          <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2 lg:max-w-4xl">
-            {(['ally', 'enemy'] as const).map((side) => <div key={side} className="min-w-0">
+          <div className="flex w-full flex-col gap-8">
+            {(['enemy', 'ally'] as const).map((side) => side === 'ally' && sharedRaid
+              ? <div key={side} className="grid min-w-0 gap-4 sm:grid-cols-2">
+                {[1, 2].map((party) => <div key={party} className="min-w-0">
+                  <h5 className="mb-3 text-xs font-semibold">Party {party}</h5>
+                  <ol className="grid grid-cols-2 gap-x-2 gap-y-4 [&>li]:min-w-0" aria-label={'Party ' + party + ' slot order'}>
+                    {fighterCards(side, lane, party)}
+                  </ol>
+                </div>)}
+              </div>
+              : <div key={side} className="w-full min-w-0">
               <h5 className="mb-3 text-xs font-semibold">{side === 'ally' ? 'Party' : 'Enemies'}</h5>
-              <ol className={'grid grid-cols-1 gap-x-1.5 gap-y-3' + (frame.split ? '' : ' lg:grid-cols-2')}
-                aria-label={side === 'ally' ? 'Party slot order' : 'Enemy slot order'}>
-                {visible.filter((fighter) => fighter.side === side && (frame.lanes[fighter.id] ?? 0) === lane).map((fighter) =>
-                  <ReplayFighter key={fighter.id} fighter={fighter} frame={frame} />)}
+              <ol
+                className={side === 'ally'
+                  ? 'grid w-full gap-x-2 gap-y-4 [&>li]:min-w-0 ' + (frame.split ? 'grid-cols-2' : 'grid-cols-4')
+                  : 'flex flex-wrap justify-center gap-x-2 gap-y-3 [&>li]:w-full [&>li]:max-w-[200px]'}
+                aria-label={side === 'ally' ? 'Party slot order' : 'Enemy slot order'}
+              >
+                {fighterCards(side, lane)}
               </ol>
             </div>)}
           </div>
@@ -186,18 +206,20 @@ function ReplayPlayback({ replay }: { replay: ReplayData }) {
   </>
 }
 
-function ReplayFighter({ fighter, frame }: { fighter: ReplayCombatant; frame: ReplayFrame }) {
+function ReplayFighter({ fighter, frame, boss }: { fighter: ReplayCombatant; frame: ReplayFrame; boss: boolean }) {
   const state = frame.states[fighter.id]
+  const displaySlot = fighter.side === 'ally' ? (fighter.slot - 1) % 4 + 1 : fighter.slot
   const actor = frame.actor === fighter.id
   const target = frame.targets.includes(fighter.id)
   const marked = frame.mark?.target === fighter.id ? frame.mark.turn : undefined
   const impact = frame.events.filter((event) => event.target_id === fighter.id && (event.type === 'damage' || event.type === 'healing'))
   const effects = state.effects?.filter(({ code }) => code !== 'barrier') ?? []
   return <li className={panelClass + ' replay-fighter relative flex flex-col gap-1' + (state.hp === 0 ? ' opacity-60' : '')}
-    data-highlight={actor ? 'actor' : target ? 'target' : undefined}>
+    data-highlight={actor ? 'actor' : target ? 'target' : undefined}
+    data-boss={boss || undefined}>
     <div className="[overflow-wrap:anywhere]">
       <h6 className="min-w-0 font-serif text-sm font-semibold leading-tight text-amber-100">{fighter.name}</h6>
-      <p className="text-xs text-stone-300">Slot {fighter.slot}{fighter.class && ' · ' + replayLabel(fighter.class)}</p>
+      <p className="text-xs text-stone-300">{boss ? 'Boss' : 'Slot ' + displaySlot}{fighter.class && ' · ' + replayLabel(fighter.class)}</p>
     </div>
     <div className="parchment-inset text-xs">
       {([

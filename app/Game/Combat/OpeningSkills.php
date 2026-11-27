@@ -6,8 +6,6 @@ use App\Game\Roster\AdventurerClass;
 
 final class OpeningSkills
 {
-    public const RULESET_VERSION = 3;
-
     private const DEFINITIONS = [
         'warrior' => ['taunt', 'Taunt', null, 'Redirects eligible single-target enemy attacks to the active Warrior.'],
         'cleric' => ['sacred_ward', 'Sacred Ward', 5, 'All allies take 5% less damage, applied multiplicatively with other reductions.'],
@@ -21,12 +19,7 @@ final class OpeningSkills
     /** @var array<string, Fighter> */
     private array $fallenOwners = [];
 
-    /** @param list<Fighter> $priority */
-    public function __construct(
-        private readonly array $priority,
-        private readonly ?int $lane = null,
-        public readonly bool $spendsAction = false,
-    ) {}
+    public function __construct(private readonly ?int $lane = null) {}
 
     /** @return array{code: string, name: string, amount: ?int, description: string} */
     public static function definition(AdventurerClass $class): array
@@ -48,43 +41,14 @@ final class OpeningSkills
 
     public function refresh(int $round, int $wave): array
     {
-        if ($this->spendsAction) {
-            $events = [];
-            foreach ($this->owners as $code => $owner) {
-                if (! $owner->isAlive()) {
-                    $this->fallenOwners[$code] = $owner;
-                    unset($this->owners[$code]);
-                    $name = self::definition($owner->combatant->class)['name'];
-                    $events[] = $this->event($owner, $round, $wave, 'expiration', "$name fades after $owner->label falls.");
-                }
-            }
-
-            return $events;
-        }
-
-        $previous = $this->owners;
-        $this->owners = [];
-        foreach ($this->priority as $fighter) {
-            if ($fighter->isAlive() && ($class = $fighter->combatant->class) !== null) {
-                $this->owners[$class->value] ??= $fighter;
-            }
-        }
-
         $events = [];
-        foreach (array_keys($this->owners + $previous) as $code) {
-            $before = $previous[$code] ?? null;
-            $after = $this->owners[$code] ?? null;
-            if ($before === $after) {
-                continue;
+        foreach ($this->owners as $code => $owner) {
+            if (! $owner->isAlive()) {
+                $this->fallenOwners[$code] = $owner;
+                unset($this->owners[$code]);
+                $name = self::definition($owner->combatant->class)['name'];
+                $events[] = $this->event($owner, $round, $wave, 'expiration', "$name fades after $owner->label falls.");
             }
-            $owner = $after ?? $before;
-            $definition = self::definition($owner->combatant->class);
-            $reason = $after === null ? 'expiration' : ($before === null ? 'activation' : 'replacement');
-            $name = $definition['name'];
-            $text = $after === null
-                ? "$name fades. No living ".ucfirst($code).' can sustain it.'
-                : "$owner->label activates $name".($before === null ? '.' : " after $before->label falls.").' '.$definition['description'];
-            $events[] = $this->event($owner, $round, $wave, $reason, $text);
         }
 
         return $events;
@@ -93,7 +57,7 @@ final class OpeningSkills
     public function activate(Fighter $actor, int $round, int $wave): ?array
     {
         $class = $actor->combatant->class;
-        if (! $this->spendsAction || $class === null || $this->owner($class) !== null) {
+        if ($class === null || $this->owner($class) !== null) {
             return null;
         }
 

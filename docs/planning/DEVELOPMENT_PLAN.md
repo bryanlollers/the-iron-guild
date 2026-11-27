@@ -1,6 +1,6 @@
 # Development plan
 
-See [The Iron Guild](THE_IRON_GUILD.md) for the playable game. The [Siege of the Iron Crown](ENDGAME.md) has a Contract Board preview and remains the major planned encounter.
+See [The Iron Guild](../player/THE_IRON_GUILD.md) for the playable game. The [Siege of the Iron Crown](ENDGAME.md) remains the major planned encounter. Its in-game preview is hidden while the design is being finalized.
 
 ## Verification and planned coverage
 

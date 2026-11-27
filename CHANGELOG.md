@@ -1,6 +1,27 @@
 # Changelog
 
-This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/CONTRIBUTING.md) for versioning and release steps.
+This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
+
+## v0.2.0 · November 27, 2026
+
+### Added
+
+- Easy quests at levels 20–59 can award Epic accessories at the quest's item level. The Epic chance is 2% on victory, matching the existing level 60 pool.
+
+### Changed
+
+- Raid replay Areas show enemies above each party's 2×2 grid. Shared raid battles show both parties in separate 2×2 grids, with slots numbered 1–4 in each party. The wider boss card is labeled **Boss**.
+- The local docs reader displays player references and the changelog. Developer guides and planning documents are organized separately in the repository.
+- “The Iron Guild” is identified as a working title in the README. The contributor guide documents the `develop` branch and release workflow.
+
+### Removed
+
+- Retired the legacy combat engines. New expeditions use the current turn-based rules, and completed journals remain readable.
+- Hid the Siege preview and its placeholder achievement while the design is being finalized. Old Siege links redirect to Quests.
+
+### Deployment
+
+- Run `make deploy-seed` to apply the migration and refresh quest loot tables. If the migration finds unfinished legacy expeditions, let them settle on the previous build before retrying.
 
 ## v0.1.0 · November 27, 2026
 

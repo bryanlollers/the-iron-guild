@@ -20,7 +20,7 @@ Controllers accept HTTP requests, delegate input shape to Form Requests and owne
 
 ## Expedition lifecycle and recovery
 
-New quests and dungeon raids use Turn-based combat. Dispatch saves the ruleset version, and settlement uses that version for historical expeditions. The order is fixed at the start of each numbered turn, and each living combatant has one action. Speed-based readiness and delay effects carry into the next turn. Dungeon raids use the [lane deadlines and boss enrage baseline](DUNGEON_BOSSES.md#turn-based-raid-balancing-baseline).
+Quests and dungeon raids use turn-based combat. Dispatch saves the ruleset version. The settlement worker supports version 12 for quests and version 13 for raids. Completed journals from earlier versions remain readable. The order is fixed at the start of each numbered turn, and each living combatant has one action. Speed-based readiness and delay effects carry into the next turn. Dungeon raids use the [lane deadlines and boss enrage baseline](../player/DUNGEON_BOSSES.md#turn-based-raid-balancing-baseline).
 
 1. Dispatch checks ownership and party eligibility under a guild row lock, resolves idempotent retries, creates an immutable snapshot and seed, and computes due_at from the server's UTC time plus quest duration. It rejects duplicate destinations and any adventurer already on an expedition, then commits the pending row and the pointer to the next expedition due together. After commit, attempt to enqueue a delayed settlement job keyed by expedition ID. If publishing fails, log the error and return the committed expedition.
 2. Settlement reads the pending snapshot and checks authoritative UTC time against due_at. An early or duplicate job may return immediately. Simulate outside a transaction. Two workers may compute the same result.
@@ -39,7 +39,7 @@ New quests and dungeon raids use Turn-based combat. Dispatch saves the ruleset v
 | /roster/:id | Inspect stats and XP, equip or unequip items |
 | /parties | Create and browse saved parties |
 | /parties/:id | Edit ordered slots, view locked state, delete idle party |
-| /contract-board | Browse Quests, Dungeon Raids, the Siege preview, and Expedition Logs |
+| /contract-board | Browse Quests, Dungeon Raids, and Expedition Logs |
 | /contract-board?tab=expeditions | Active expeditions and paginated history |
 | /expeditions/:id | Countdown, processing state and completed journal with rewards |
 | /expeditions/:id/replay | Standalone replay viewer for journals with recorded replay data |

@@ -9,27 +9,26 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DocumentationController extends Controller
 {
+    public const DOCUMENT_PATHS = [
+        'THE_IRON_GUILD.md' => 'docs/player/THE_IRON_GUILD.md',
+        'COMBAT_AND_STATS.md' => 'docs/player/COMBAT_AND_STATS.md',
+        'WORLD.md' => 'docs/player/WORLD.md',
+        'QUEST.md' => 'docs/player/QUEST.md',
+        'DUNGEON_BOSSES.md' => 'docs/player/DUNGEON_BOSSES.md',
+        'EQUIPMENT.md' => 'docs/player/EQUIPMENT.md',
+        'MATERIALS.md' => 'docs/player/MATERIALS.md',
+        'CHANGELOG.md' => 'CHANGELOG.md',
+    ];
+
     public function show(string $document): JsonResponse
     {
         abort_unless(app()->isLocal(), 404);
 
-        $paths = [
-            'THE_IRON_GUILD.md' => base_path('docs/THE_IRON_GUILD.md'),
-            'LOCAL_DEPLOYMENT.md' => base_path('docs/LOCAL_DEPLOYMENT.md'),
-            'README.md' => base_path('README.md'),
-            'CHANGELOG.md' => base_path('CHANGELOG.md'),
-        ];
+        abort_unless(isset(self::DOCUMENT_PATHS[$document]), 404);
+        $path = base_path(self::DOCUMENT_PATHS[$document]);
+        abort_unless(is_file($path), 404);
 
-        foreach (glob(base_path('docs/*.md')) ?: [] as $path) {
-            $paths[basename($path)] ??= $path;
-        }
-
-        abort_unless(
-            isset($paths[$document]) && is_file($paths[$document]),
-            404
-        );
-
-        $markdown = file_get_contents($paths[$document]);
+        $markdown = file_get_contents($path);
 
         $html = Str::markdown($markdown, [
             'html_input' => 'strip',
@@ -44,35 +43,29 @@ class DocumentationController extends Controller
 
         $html = str_replace(
             [
-                'href="../README.md"',
-                'href="docs/',
-                'src="../resources/images/veyrland-continent.png"',
+                'href="../../CHANGELOG.md"',
+                'src="../../resources/images/veyrland-continent.png"',
             ],
             [
-                'href="README.md"',
-                'href="',
+                'href="CHANGELOG.md"',
                 'src="'.route('docs.world-map', absolute: false).'"',
             ],
             $html,
         );
 
         $html = preg_replace(
-            '~<a href="\.\./(?:app|routes)/[^"]+">([^<]+)</a>~',
-            '<code>$1</code>',
+            '~<a href="(?:\.\./\.\./app/|docs/developer/)[^"]+">([^<]+)</a>~',
+            '$1',
             $html
         );
 
         $titles = array_combine(
-            array_keys($paths),
+            array_keys(self::DOCUMENT_PATHS),
             array_map(
-                static fn (string $file): string => match ($file) {
-                    'API.md' => 'API',
-                    'README.md' => 'Readme',
-                    default => Str::headline(
-                        strtolower(pathinfo($file, PATHINFO_FILENAME))
-                    ),
-                },
-                array_keys($paths)
+                static fn (string $file): string => Str::headline(
+                    strtolower(pathinfo($file, PATHINFO_FILENAME))
+                ),
+                array_keys(self::DOCUMENT_PATHS)
             )
         );
 

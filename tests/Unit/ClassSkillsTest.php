@@ -4,7 +4,7 @@ namespace Tests\Unit;
 
 use App\Game\Combat\ClassSkills;
 use App\Game\Combat\Combatant;
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Combat\CombatSimulator;
 use App\Game\Combat\Fighter;
 use App\Game\Combat\JournalRenderer;
@@ -60,22 +60,22 @@ final class ClassSkillsTest extends TestCase
     {
         $class = AdventurerClass::Mage;
         $profile = CharacterAttributes::profile($class, 3, []);
-        $mage = CombatRulesV2::ally($profile, 3, withSkills: true);
+        $mage = CombatRules::ally($profile, 3, withSkills: true);
         $this->assertSame(10, $mage['skills']['bolt']['mp_cost']);
         $caster = new Combatant('Mage', $mage['max_hp'], $mage['attack'], $mage['defense'], $mage['speed'], $class, $mage);
-        $profile = CombatRulesV2::enemy(['max_hp' => 10000, 'power' => 1, 'armor' => 0, 'speed' => 1], 3, 'easy');
+        $profile = CombatRules::enemy(['max_hp' => 10000, 'power' => 1, 'armor' => 0, 'speed' => 1], 3, 'easy');
         $target = new Combatant('Target', $profile['max_hp'], 1, 0, 1, null, $profile);
-        $result = (new CombatSimulator)->simulate([$caster], [$target], str_repeat('x', 32), CombatRulesV2::VERSION);
+        $result = (new CombatSimulator)->simulate([$caster], [$target], str_repeat('x', 32));
         $casts = array_values(array_filter($result->events, fn (array $event): bool => $event['kind'] === 'skill'));
 
         $this->assertCount(6, $casts);
-        $this->assertSame([1, 3, 6, 9, 12, 15], array_column($casts, 'round'));
+        $this->assertSame([2, 5, 8, 11, 14, 17], array_column($casts, 'round'));
         $this->assertSame(60, array_sum(array_column($casts, 'mp_spent')));
         $this->assertStringContainsString('Arcane Bolt for 10 MP', implode(' ', array_column(
             (new JournalRenderer)->render($result, 'Start', 'Win', 'Loss'),
             'text',
         )));
-        $this->assertNotEmpty(array_filter($result->events, fn (array $event): bool => $event['round'] > 15 && $event['actor'] === 'Mage' && $event['move'] === 'spell'));
+        $this->assertNotEmpty(array_filter($result->events, fn (array $event): bool => $event['round'] > 17 && $event['actor'] === 'Mage' && $event['move'] === 'spell'));
     }
 
     public function test_ally_targeted_skills_can_choose_the_other_raid_party(): void
@@ -119,16 +119,9 @@ final class ClassSkillsTest extends TestCase
             'objective' => ['lane' => 1, 'deadline' => 20, 'penalty' => 'attack', 'amount' => 20, 'success' => 'Done.', 'failure' => 'Failed.']];
         $simulator = new CombatSimulator;
         $seed = hash('sha256', 'raid-healing', true);
-        $previous = $simulator->simulateLanes($allies, $waves, $seed, $layout, openingSkills: true, configurableTargeting: true);
-        $previousRaidWide = $simulator->simulateLanes($allies, $waves, $seed, $layout, openingSkills: true, configurableTargeting: true, raidSupport: true, supportAcrossLanes: true);
         $crossPartyHeal = static fn (array $event): bool => $event['kind'] === 'heal' && $event['actor_slot'] === 1
             && $event['target_slot'] > 4 && $event['hp_after'] > $event['hp_before'];
-        $this->assertFalse(array_any($previous->events, $crossPartyHeal));
-        $this->assertTrue(array_any($previousRaidWide->events, $crossPartyHeal));
-        $leftCleared = array_find_key($previousRaidWide->events, static fn (array $event): bool => ($event['text'] ?? '') === 'Lane 1 clears.');
-        $this->assertNotNull($leftCleared);
-        $this->assertGreaterThan($leftCleared, array_find_key($previousRaidWide->events, $crossPartyHeal));
-        $current = $simulator->simulateLanes($allies, $waves, $seed, $layout, openingSkills: true, configurableTargeting: true, raidSupport: true);
+        $current = $simulator->simulateLanes($allies, $waves, $seed, $layout);
         $bossStart = array_find_key($current->events, static fn (array $event): bool => ($event['text'] ?? '') === 'Wave 3: Boss.');
         $this->assertNotNull($bossStart);
         $this->assertFalse(array_any(array_slice($current->events, 0, $bossStart), $crossPartyHeal));
@@ -157,7 +150,7 @@ final class ClassSkillsTest extends TestCase
         $ranger = CharacterAttributes::profile(AdventurerClass::Ranger, 60, []);
         $this->assertSame(10, $ranger['derived']['crit']);
         $this->assertSame(65, $ranger['derived']['crit_damage']);
-        $this->assertSame(CombatRulesV2::evasion($ranger['attributes']['agi']), $ranger['derived']['evasion']);
+        $this->assertSame(CombatRules::evasion($ranger['attributes']['agi']), $ranger['derived']['evasion']);
     }
 
     public function test_adaptive_skills_pick_distinct_targets_and_keep_their_single_target_power(): void
@@ -194,9 +187,9 @@ final class ClassSkillsTest extends TestCase
         $fighter->successfulStuns = 0;
         $fighter->stunned = true;
         $this->assertSame(0, $fighter->stunChance(30));
-        $this->assertSame(30, $fighter->delayCapacity());
+        $this->assertSame(29, $fighter->delayCapacity());
         $fighter->pendingDelay = 25;
-        $this->assertSame(5, $fighter->delayCapacity());
+        $this->assertSame(4, $fighter->delayCapacity());
 
         $warrior = $this->raidCombatant('Warrior', AdventurerClass::Warrior, 10000, 15, [
             'skill_rework' => true, 'max_mp' => 2000, 'dex' => 100,
@@ -206,8 +199,8 @@ final class ClassSkillsTest extends TestCase
         $foundStuns = false;
         for ($index = 0; $index < 16; $index++) {
             $seed = hash('sha256', 'control:'.$index, true);
-            $result = $simulator->simulate([$warrior], [$boss], $seed, CombatRulesV2::VERSION);
-            $this->assertSame($result->events, $simulator->simulate([$warrior], [$boss], $seed, CombatRulesV2::VERSION)->events);
+            $result = $simulator->simulate([$warrior], [$boss], $seed);
+            $this->assertSame($result->events, $simulator->simulate([$warrior], [$boss], $seed)->events);
             $stuns = array_values(array_filter($result->events, fn (array $event): bool => $event['kind'] === 'stun' && $event['stun_applied']));
             $skips = array_values(array_filter($result->events, fn (array $event): bool => $event['kind'] === 'stun_skip'));
             $this->assertLessThanOrEqual(3, count($stuns));
@@ -225,14 +218,14 @@ final class ClassSkillsTest extends TestCase
         $warrior = new Fighter($this->raidCombatant('Warrior', AdventurerClass::Warrior, 1000, 100, ['skill_rework' => true]), 2, true, 'Warrior');
         $enemy = new Fighter($this->raidCombatant('Enemy', null, 1000, 100), 1, false, 'Enemy');
         $seed = str_repeat('b', 32);
-        $magic = CombatRulesV2::attack($mage, $warrior, $seed, 0);
+        $magic = CombatRules::attack($mage, $warrior, $seed, 0);
         $this->assertSame(7, $magic['damage_passive']);
-        $physical = CombatRulesV2::attack($mage, $enemy, $seed, 0, ['code' => 'test', 'effect' => 100, 'damage_type' => 'physical']);
+        $physical = CombatRules::attack($mage, $enemy, $seed, 0, ['code' => 'test', 'effect' => 100, 'damage_type' => 'physical']);
         $this->assertArrayNotHasKey('damage_passive', $physical);
         for ($index = 0; $index < 10; $index++) {
-            $base = CombatRulesV2::attack($enemy, $mage, $seed, $index);
+            $base = CombatRules::attack($enemy, $mage, $seed, $index);
             if ($base['damage'] > 0) {
-                $reduced = CombatRulesV2::attack($enemy, $warrior, $seed, $index);
+                $reduced = CombatRules::attack($enemy, $warrior, $seed, $index);
                 $this->assertSame(-12, $reduced['damage_passive']);
                 $this->assertSame(intdiv($base['damage'] * 88, 100), $reduced['damage']);
 
@@ -253,7 +246,7 @@ final class ClassSkillsTest extends TestCase
             'skills' => ['pinning' => ['code' => 'pinning', 'effect' => 115, 'secondary' => 20, 'name' => 'Pinning Shot', 'mp_cost' => 1, 'cooldown' => 1]],
         ]);
         $boss = $this->raidCombatant('Boss', null, 10000, 10, ['boss' => true]);
-        $result = (new CombatSimulator)->simulate([$mage, $ranger], [$boss], str_repeat('q', 32), CombatRulesV2::VERSION);
+        $result = (new CombatSimulator)->simulate([$mage, $ranger], [$boss], str_repeat('q', 32));
         $delays = $pending = $capped = $actions = 0;
         foreach ($result->events as $event) {
             if ($event['kind'] === 'action_delay') {
@@ -282,7 +275,7 @@ final class ClassSkillsTest extends TestCase
         $ally = $this->raidCombatant('Ally', AdventurerClass::Warrior, 400, 10, ['skills' => []]);
         $enemies = array_map(fn (int $slot): Combatant => $this->raidCombatant('Enemy '.$slot, null, 1000, 65,
             ['damage_type' => 'magic', 'targeting' => 'FIXED', 'fixed_slot' => $slot]), [1, 2]);
-        $result = (new CombatSimulator)->simulate([$cleric, $ally], $enemies, str_repeat('h', 32), 4);
+        $result = (new CombatSimulator)->simulate([$cleric, $ally], $enemies, str_repeat('h', 32));
         $count = 0;
         foreach ($result->events as $index => $event) {
             if ($event['kind'] === 'skill' && $event['move'] === 'Light of Renewal') {

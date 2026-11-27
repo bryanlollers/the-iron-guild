@@ -2,7 +2,7 @@
 
 namespace App\Game;
 
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\EquipmentDrops;
 use App\Game\Inventory\WorkshopCatalog;
@@ -174,7 +174,7 @@ final class DungeonCatalog
             $encounters[2][0]['combat']['enrage_round'] += $hard ? 5 : 1;
         }
         if ($suggestedLevel !== null) {
-            $attackBonus = $hard ? 7 : CombatRulesV2::flatQuestAttackBonus($suggestedLevel);
+            $attackBonus = $hard ? 7 : CombatRules::flatQuestAttackBonus($suggestedLevel);
             foreach ($encounters as &$encounter) {
                 foreach ($encounter as &$enemy) {
                     $enemy['combat']['attack'] += $attackBonus;
