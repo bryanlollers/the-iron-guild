@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Actions\Parties;
+
+use App\Game\Combat\FormationType;
+use App\Game\Guild\GuildConflict;
+use App\Game\Guild\GuildHall;
+use App\Models\Adventurer;
+use App\Models\Guild;
+use App\Models\Party;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class ManageParty
+{
+    public function save(Guild $guild, ?string $partyId, string $name, array $memberIds, ?string $kind = null, ?string $formationType = null, ?string $secondFormation = null, ?int $firstPartySize = null): Party
+    {
+        return DB::transaction(function () use ($guild, $partyId, $name, $memberIds, $kind, $formationType, $secondFormation, $firstPartySize): Party {
+            $guild = Guild::query()->lockForUpdate()->findOrFail($guild->getKey());
+            $party = $partyId === null
+                ? $guild->parties()->make()
+                : $guild->parties()->findOrFail($partyId);
+
+            $this->ensureIdle($party);
+
+            $party->kind = $party->exists ? $party->kind : ($kind ?? 'quest');
+            if ($party->kind === 'raid' && $guild->hall()->level < GuildHall::RAID_UNLOCK_LEVEL) {
+                throw new GuildConflict('raids_locked', 'Raid groups unlock at Guild Hall level 3.');
+            }
+            if ($party->kind === 'quest' && count($memberIds) > 4) {
+                throw ValidationException::withMessages(['member_ids' => 'Quest parties can have at most four adventurers.']);
+            }
+
+            if ($guild->adventurers()->whereKey($memberIds)->count() !== count($memberIds)) {
+                throw ValidationException::withMessages(['member_ids' => 'Choose adventurers from your guild roster.']);
+            }
+
+            if ($secondFormation !== null && ($party->kind !== 'raid' || $firstPartySize === null
+                || $firstPartySize > count($memberIds) || count($memberIds) - $firstPartySize > 4)) {
+                throw ValidationException::withMessages(['member_ids' => 'A split raid group can have up to four adventurers in each party.']);
+            }
+            if (($party->kind === 'raid' && $secondFormation === null) || ($secondFormation === null && $firstPartySize !== null)) {
+                throw ValidationException::withMessages(['second_formation_type' => 'Choose two four-slot parties and a formation for each.']);
+            }
+            foreach ([$formationType, $secondFormation] as $selection) {
+                if ($selection !== null && ($rank = FormationType::from($selection)->requiredRank()) > $guild->formationDrillsRank()) {
+                    throw new GuildConflict('formation_locked', 'Complete Formation Drills Rank '.['I', 'II', 'III'][$rank - 1].' to unlock this formation.');
+                }
+            }
+
+            $party->second_formation_type = $secondFormation;
+            $party->name = $name;
+            if ($formationType !== null) {
+                $party->formation_type = $formationType;
+            }
+            $party->save();
+
+            $this->replaceLineup($guild, $party, $memberIds, $firstPartySize);
+
+            return $party->load(['members.equipment.definition', 'members.guild']);
+        }, 3);
+    }
+
+    public function delete(Guild $guild, string $partyId): void
+    {
+        DB::transaction(function () use ($guild, $partyId): void {
+            $guild = Guild::query()->lockForUpdate()->findOrFail($guild->getKey());
+            $party = $guild->parties()->findOrFail($partyId);
+            $this->ensureIdle($party);
+            $this->removeParty($guild, $party);
+        }, 3);
+    }
+
+    // Called by dismissal while holding the guild row lock.
+    public function removeAdventurer(Guild $guild, Adventurer $adventurer): void
+    {
+        foreach ($adventurer->parties()->with('members')->get() as $party) {
+            $this->ensureIdle($party);
+            $remaining = $party->members->except($adventurer->getKey())->modelKeys();
+            if ($remaining === []) {
+                $this->removeParty($guild, $party);
+            } elseif ($party->second_formation_type !== null) {
+                $party->members()->detach($adventurer->getKey());
+            } else {
+                $this->replaceLineup($guild, $party, $remaining);
+            }
+        }
+    }
+
+    private function replaceLineup(Guild $guild, Party $party, array $memberIds, ?int $firstPartySize = null): void
+    {
+        // Replace the lineup as a unit so slot changes cannot collide with the old order.
+        $party->members()->detach();
+        $lineup = [];
+        foreach ($memberIds as $index => $memberId) {
+            $lineup[$memberId] = ['guild_id' => $guild->getKey(), 'slot' => $firstPartySize !== null && $index >= $firstPartySize ? 5 + $index - $firstPartySize : $index + 1];
+        }
+        $party->members()->attach($lineup);
+    }
+
+    private function removeParty(Guild $guild, Party $party): void
+    {
+        $guild->expeditions()->where('party_id', $party->id)->update(['party_id' => null]);
+        $party->delete();
+    }
+
+    private function ensureIdle(Party $party): void
+    {
+        if ($party->exists && $party->pendingExpeditions()->exists()) {
+            throw new GuildConflict('party_locked', 'The party is away on an expedition.');
+        }
+    }
+}

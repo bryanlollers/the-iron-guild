@@ -1,0 +1,406 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Actions\Expeditions\SettleExpedition;
+use App\Game\Roster\Progression;
+use App\Models\Expedition;
+use App\Models\Guild;
+use App\Models\ItemDefinition;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class EquipmentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_combat_power_uses_effective_stats_and_rarity_weighted_equipment(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $guild->forceFill(['hall_level' => 30])->save();
+        $adventurer = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $adventurer->forceFill(['xp' => Progression::xpForLevel(60)])->save();
+        $url = "/api/v1/adventurers/{$adventurer->id}";
+        $this->getJson($url)->assertOk()->assertJsonPath('data.general_combat_power', 12460)->assertJsonPath('data.combat_power', 13648)
+            ->assertJsonMissingPath('data.combat_profile.derived.action_speed');
+
+        foreach (['weapon' => 'warhammer', 'body' => 'heavy', 'charm' => 'signet'] as $slot => $type) {
+            $item = $this->item($guild, "raid-30-hard-legendary-$type", $slot);
+            $this->putJson("$url/equipment/$slot", ['item_id' => $item])->assertOk();
+        }
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.general_combat_power', 30100)
+            ->assertJsonPath('data.combat_stat_bonus', 2251.75)
+            ->assertJsonPath('data.combat_power', 32352);
+        $this->postJson('/api/v1/parties', ['name' => 'Wardens', 'member_ids' => [(string) $adventurer->id]])
+            ->assertCreated()->assertJsonPath('data.total_combat_power', 32352);
+    }
+
+    public function test_auto_equip_prioritizes_unequipped_power_and_passes_replaced_gear_to_the_next_adventurer(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $guild->forceFill(['hall_level' => 30])->save();
+        $junior = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $senior = $guild->adventurers()->create(['name' => 'Briar', 'class_code' => 'warrior']);
+        $senior->forceFill(['xp' => Progression::xpForLevel(10)])->save();
+        $away = $guild->adventurers()->create(['name' => 'Lark', 'class_code' => 'mage']);
+        $party = $this->postJson('/api/v1/parties', ['name' => 'Wardens', 'member_ids' => [(string) $away->id]])
+            ->assertCreated()->json('data.id');
+        $this->postJson('/api/v1/expeditions', ['party_id' => $party, 'quest_code' => 'cellar-sweep'], [
+            'Idempotency-Key' => (string) Str::uuid(),
+        ])->assertCreated();
+
+        $sword = $this->item($guild, 'iron-sidearm', 'weapon');
+        $this->putJson("/api/v1/adventurers/{$senior->id}/equipment/weapon", ['item_id' => $sword])->assertOk();
+        $stronger = $this->item($guild, 'gear-10-10-uncommon-warhammer', 'weapon');
+        $staff = $this->item($guild, 'apprentice-staff', 'weapon');
+        $armor = $this->item($guild, 'gear-1-1-uncommon-heavy', 'body');
+        $accessory = $this->item($guild, 'ashwood-charm', 'charm');
+        $this->putJson("/api/v1/adventurers/{$junior->id}/equipment/charm", ['item_id' => $accessory])->assertOk();
+        $spare = $this->item($guild, 'ashwood-charm', 'charm');
+        $url = '/api/v1/inventory/equipment/auto-equip';
+        $plan = $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.equipped', 4)
+            ->assertJsonCount(2, 'data.adventurers')
+            ->assertJsonPath('data.adventurers.0.id', (string) $senior->id)
+            ->assertJsonPath('data.adventurers.0.unequipped_cp', $senior->combatPower(equipment: collect()))
+            ->assertJsonPath('data.adventurers.0.items.0.replaced.0', 'Iron Sidearm')
+            ->assertJsonPath('data.adventurers.1.id', (string) $junior->id)
+            ->json('data');
+        $this->assertDatabaseHas('inventory_items', ['id' => $stronger, 'equipped_adventurer_id' => null]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => $senior->id]);
+
+        $this->postJson($url)->assertOk()->assertExactJson(['data' => $plan]);
+        foreach ([$stronger, $armor, $spare] as $item) {
+            $this->assertDatabaseHas('inventory_items', ['id' => $item, 'equipped_adventurer_id' => $senior->id]);
+        }
+        foreach ([$sword, $accessory] as $item) {
+            $this->assertDatabaseHas('inventory_items', ['id' => $item, 'equipped_adventurer_id' => $junior->id]);
+        }
+        $this->assertDatabaseHas('inventory_items', ['id' => $staff, 'equipped_adventurer_id' => null]);
+        $this->postJson($url)->assertOk()->assertJsonPath('data.equipped', 0);
+    }
+
+    public function test_int_core_weapon_equip_updates_character_and_party_power(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $guild->forceFill(['hall_level' => 30])->save();
+        $members = [];
+        foreach (['mage' => 'staff', 'cleric' => 'mace'] as $class => $type) {
+            $member = $guild->adventurers()->create(['name' => ucfirst($class), 'class_code' => $class]);
+            $member->forceFill(['xp' => Progression::xpForLevel(50)])->save();
+            $members[] = (string) $member->id;
+            $code = "gear-50-50-epic-$type";
+            $weapon = $this->item($guild, $code, 'weapon');
+            $url = "/api/v1/adventurers/{$member->id}/equipment/weapon";
+            $unarmed = $member->combatPower();
+            $baseline = $member->combatProfile();
+            $preview = $this->getJson("$url/preview?item_id=$weapon&details=1")->assertOk()->json('data');
+            $stats = ItemDefinition::findOrFail($code)->combatBonuses();
+            $bonus = $stats['percentages']['int'];
+            $flatInt = $baseline['attributes']['int'] + $stats['attributes']['int'];
+            $response = $this->putJson($url, ['item_id' => $weapon])->assertOk()
+                ->assertJsonPath('data.combat_profile.attributes.int', intdiv($flatInt * (100 + $bonus), 100))
+                ->assertJsonPath('data.equipment.0.combat_bonuses.percentages.int', $bonus)
+                ->assertJsonPath('data.combat_power', $preview['combat_power']);
+            $this->assertGreaterThan($unarmed, $response->json('data.combat_power'));
+            $this->assertGreaterThan($baseline['derived']['max_mp'], $response->json('data.combat_profile.derived.max_mp'));
+            $this->deleteJson($url)->assertSuccessful();
+            $this->assertSame($unarmed, $member->fresh()->combatPower());
+            $this->assertDatabaseHas('inventory_items', ['id' => $weapon, 'item_code' => $code, 'equipped_adventurer_id' => null]);
+            $this->putJson($url, ['item_id' => $weapon])->assertOk();
+        }
+        $total = $guild->adventurers()->with('equipment.definition')->get()->sum->combatPower();
+        $this->postJson('/api/v1/parties', ['name' => 'Casters', 'member_ids' => $members])
+            ->assertCreated()->assertJsonPath('data.total_combat_power', $total);
+        $this->getJson('/api/v1/inventory/gear-sources?level=50&slot=weapon&class_code=mage&rarity=epic')
+            ->assertOk()->assertJsonFragment(['code' => 'gear-50-50-epic-staff'])
+            ->assertJsonMissing(['code' => 'gear-50-50-epic-staff-int']);
+    }
+
+    public function test_equipment_options_group_copies_with_matching_level_requirements(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $member = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $url = "/api/v1/adventurers/{$member->id}/equipment/weapon/options";
+        $first = $this->item($guild, 'iron-sidearm', 'weapon');
+        $duplicate = $this->item($guild, 'iron-sidearm', 'weapon');
+        DB::table('inventory_items')->where('id', $duplicate)->update(['legacy_eligibility' => true]);
+        $locked = $this->item($guild, 'tempered-sidearm', 'weapon');
+        $legacy = $this->item($guild, 'tempered-sidearm', 'weapon');
+        DB::table('inventory_items')->where('id', $legacy)->update(['legacy_eligibility' => true]);
+
+        $items = collect($this->getJson($url)->assertOk()->assertJsonCount(3, 'data.items')
+            ->assertJsonPath('data.items.2.id', $locked)->json('data.items'))->keyBy('id');
+        $this->assertSame(2, $items[$first]['quantity']);
+        $this->assertSame(1, $items[$legacy]['minimum_level']);
+        $this->assertNull($items[$locked]['combat_power_preview']);
+        $this->putJson("/api/v1/adventurers/{$member->id}/equipment/weapon", ['item_id' => $first])->assertOk();
+        $this->getJson($url)->assertOk()->assertJsonFragment(['id' => $duplicate, 'quantity' => 1]);
+    }
+
+    public function test_equipment_options_rank_all_groups_before_returning_the_first_page(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $guild->forceFill(['hall_level' => 30])->save();
+        $member = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $member->forceFill(['xp' => 70800])->save();
+        $definitions = ItemDefinition::query()->where('equipment_type', 'sword')->orderBy('item_level')->orderBy('code')->limit(7)->get();
+        foreach ($definitions as $definition) {
+            $this->item($guild, $definition->code, 'weapon');
+        }
+        $url = "/api/v1/adventurers/{$member->id}/equipment/weapon/options";
+        $first = $this->getJson($url)->assertOk()->assertJsonCount(4, 'data.items')
+            ->assertJsonPath('data.next_page', 2)->json('data.items');
+        $second = $this->getJson("$url?page=2")->assertOk()->assertJsonCount(3, 'data.items')
+            ->assertJsonPath('data.next_page', null)->json('data.items');
+        $powers = array_column(array_column([...$first, ...$second], 'combat_power_preview'), 'delta');
+        $sorted = $powers;
+        rsort($sorted);
+        $this->assertSame($sorted, $powers);
+        $this->assertCount(7, array_unique(array_column([...$first, ...$second], 'id')));
+    }
+
+    public function test_class_accessories_appear_in_matching_sources_and_reject_other_classes(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $warrior = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $mage = $guild->adventurers()->create(['name' => 'Ari', 'class_code' => 'mage']);
+        $focus = $this->item($guild, 'gear-1-1-common-focus', 'charm');
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $focus])->assertUnprocessable();
+        $this->putJson("/api/v1/adventurers/{$mage->id}/equipment/charm", ['item_id' => $focus])
+            ->assertOk()->assertJsonPath('data.equipment.0.allowed_classes', ['mage']);
+
+        $sources = $this->getJson('/api/v1/inventory/gear-sources?level=1&slot=charm&class_code=mage&rarity=common')
+            ->assertOk()->json('data');
+        $this->assertContains('gear-1-1-common-focus', array_column(array_merge(...array_column($sources['sources'], 'items')), 'code'));
+        $this->assertContains('forge-1-common-focus', array_column($sources['recipes'], 'code'));
+        $this->assertNotContains('forge-1-common-signet', array_column($sources['recipes'], 'code'));
+    }
+
+    public function test_gear_sources_include_matching_quest_raid_and_crafting_items(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $url = '/api/v1/inventory/gear-sources';
+        $this->getJson("$url?level=71")->assertUnprocessable()->assertJsonValidationErrors('level');
+        $data = $this->getJson("$url?level=60&slot=charm&class_code=cleric&rarity=rare")
+            ->assertOk()->assertJsonPath('data.hall_level', 1)->assertJsonPath('data.workshop_hall_level', 30)->json('data');
+        $this->assertContains('quest', array_column($data['sources'], 'kind'));
+        $this->assertContains('raid', array_column($data['sources'], 'kind'));
+        $this->assertNotEmpty($data['recipes']);
+        foreach ([...array_merge(...array_column($data['sources'], 'items')), ...$data['recipes']] as $item) {
+            $this->assertSame(60, $item['item_level']);
+            $this->assertSame('charm', $item['slot']);
+            $this->assertSame('rare', $item['rarity']);
+            $this->assertContains('cleric', $item['allowed_classes']);
+        }
+        $this->getJson("$url?level=65&slot=weapon&class_code=mage&rarity=legendary")
+            ->assertOk()->assertJsonFragment(['code' => 'raid-bellkeeper-hard', 'needs_normal_clear' => true])
+            ->assertJsonMissing(['code' => 'raid-hollow-sovereign-hard'])
+            ->assertJsonCount(0, 'data.recipes');
+        $this->getJson("$url?level=70&slot=weapon&class_code=mage&rarity=legendary")
+            ->assertOk()->assertJsonCount(1, 'data.sources')
+            ->assertJsonPath('data.sources.0.code', 'raid-hollow-sovereign-hard')
+            ->assertJsonCount(0, 'data.recipes');
+        $staff = $this->item($guild, 'raid-30-hard-legendary-staff', 'weapon');
+        $this->getJson('/api/v1/inventory/items?rarity=legendary')->assertOk()
+            ->assertJsonPath('data.0.id', $staff)
+            ->assertJsonPath('data.0.rarity', 'legendary')
+            ->assertJsonPath('data.0.item_level', 70)
+            ->assertJsonPath('data.0.minimum_level', 60);
+    }
+
+    public function test_inventory_combines_filters_before_pagination(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $this->item($guild, 'padded-coat', 'body');
+        $first = $this->item($guild, 'iron-sidearm', 'weapon');
+        $second = $this->item($guild, 'iron-sidearm', 'weapon');
+
+        $url = '/api/v1/inventory/items?slot=weapon&class_code=warrior&rarity=common&location=stash&per_page=1';
+        $cursor = $this->getJson($url)->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $first)->json('meta.next_cursor');
+        $this->assertNotEmpty($cursor);
+        $this->getJson($url.'&cursor='.rawurlencode($cursor))->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $second);
+        $this->getJson('/api/v1/inventory/items?slot=weapon&class_code=mage')
+            ->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_inventory_sorts_by_item_level_then_rarity_across_cursor_pages(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $low = $this->item($guild, 'iron-sidearm', 'weapon');
+        $rare = $this->item($guild, 'raid-30-rare-sword', 'weapon');
+        $legendary = $this->item($guild, 'raid-30-hard-legendary-sword', 'weapon');
+        $epic = $this->item($guild, 'raid-30-epic-sword', 'weapon');
+
+        $url = '/api/v1/inventory/items?per_page=2';
+        $cursor = $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.0.id', $legendary)->assertJsonPath('data.1.id', $epic)
+            ->json('meta.next_cursor');
+        $this->getJson($url.'&cursor='.rawurlencode($cursor))->assertOk()
+            ->assertJsonPath('data.0.id', $rare)->assertJsonPath('data.1.id', $low);
+    }
+
+    public function test_equipment_enforces_class_and_slot_and_replaces_into_the_stash(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $warrior = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $ranger = $guild->adventurers()->create(['name' => 'Ari', 'class_code' => 'ranger']);
+        $sword = $this->item($guild, 'iron-sidearm', 'weapon');
+        $replacement = $this->item($guild, 'tempered-sidearm', 'weapon');
+        $armor = $this->item($guild, 'padded-coat', 'body');
+        $charm = $this->item($guild, 'ashwood-charm', 'charm');
+
+        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/weapon", ['item_id' => $sword])->assertUnprocessable();
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/body", ['item_id' => $armor])->assertUnprocessable();
+        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/charm", ['item_id' => $armor])->assertUnprocessable();
+        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/body", ['item_id' => $armor])
+            ->assertOk()->assertJsonPath('data.stats.armor', 3)
+            ->assertJsonPath('data.equipment.0.combat_bonuses.defense', 3)
+            ->assertJsonMissingPath('data.equipment.0.combat_bonuses.armor');
+
+        $weapon = "/api/v1/adventurers/{$warrior->id}/equipment/weapon";
+        $currentPower = $this->getJson("/api/v1/adventurers/{$warrior->id}")->assertOk()->json('data.combat_power');
+        $preview = $this->getJson("$weapon/preview?item_id=$sword")->assertOk()->json('data');
+        $comparison = $this->getJson("$weapon/preview?item_id=$sword&details=1")->assertOk()
+            ->assertJsonPath('data.combat_power', $preview['combat_power'])
+            ->assertJsonPath('data.delta', $preview['delta'])->json('data.stat_changes');
+        $this->assertGreaterThan($comparison['attack']['before'], $comparison['attack']['after']);
+        $this->assertGreaterThan(0, $preview['delta']);
+        $this->assertSame($currentPower + $preview['delta'], $preview['combat_power']);
+        $this->getJson("/api/v1/inventory/items?location=stash&adventurer_id={$warrior->id}")
+            ->assertOk()->assertJsonPath('data.0.id', $sword)
+            ->assertJsonPath('data.0.combat_power_preview', $preview)
+            ->assertJsonPath('data.1.combat_power_preview', null);
+        $this->getJson("/api/v1/inventory/items?location=stash&adventurer_id={$ranger->id}")
+            ->assertOk()->assertJsonPath('data.0.combat_power_preview', null);
+        $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => null]);
+        $this->putJson($weapon, ['item_id' => $sword])->assertOk()->assertJsonPath('data.stats.power', 11)
+            ->assertJsonPath('data.combat_profile.derived.attack', $comparison['attack']['after'])
+            ->assertJsonPath('data.combat_power', $preview['combat_power'])
+            ->assertJsonPath('data.equipment.0.item_level', 1)
+            ->assertJsonPath('data.equipment.0.combat_bonuses.weapon_damage', 7);
+        $this->putJson($weapon, ['item_id' => $sword])->assertOk()->assertJsonCount(1, 'data.equipment');
+        $this->putJson($weapon, ['item_id' => $replacement])->assertUnprocessable();
+        DB::table('inventory_items')->where('id', $replacement)->update(['legacy_eligibility' => true]);
+        $replacePower = $this->getJson("$weapon/preview?item_id=$replacement")->assertOk()->json('data.combat_power');
+        $this->putJson($weapon, ['item_id' => $replacement])->assertOk()->assertJsonPath('data.stats.power', 13)
+            ->assertJsonPath('data.combat_power', $replacePower);
+        $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => null]);
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $charm])
+            ->assertOk()->assertJsonPath('data.stats.max_hp', 40);
+        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/charm", ['item_id' => $charm])
+            ->assertConflict()->assertJsonPath('code', 'item_equipped');
+
+        $this->deleteJson($weapon)->assertNoContent();
+        $this->deleteJson($weapon)->assertNoContent();
+        $this->getJson("/api/v1/adventurers/{$warrior->id}")->assertJsonPath('data.stats.power', 9);
+        $this->getJson('/api/v1/inventory/items?location=stash&per_page=1')->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.allowed_classes', ['warrior'])->assertJsonPath('data.0.equipped_adventurer_name', null);
+        $this->getJson('/api/v1/inventory/items?location=equipped')->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.equipped_adventurer_name', 'Ari')
+            ->assertJsonPath('data.1.equipped_adventurer_name', 'Rowan');
+
+        $legacySeal = $this->item($guild, 'frontier-11-0-charm', 'accessory');
+        $warrior->forceFill(['xp' => 2200])->save();
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $legacySeal])->assertUnprocessable();
+        $guild->forceFill(['hall_level' => 4])->save();
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $legacySeal])
+            ->assertOk()->assertJsonCount(1, 'data.equipment')->assertJsonPath('data.equipment.0.slot', 'charm');
+        $this->assertDatabaseHas('inventory_items', ['id' => $charm, 'equipped_adventurer_id' => null]);
+    }
+
+    public function test_expedition_snapshots_equipment_and_rejects_changes_while_away(): void
+    {
+        $this->seed();
+        $this->freezeSecond();
+        Bus::fake();
+        $guild = $this->signIn();
+        $warrior = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $id = (string) $warrior->id;
+        $sword = $this->item($guild, 'iron-sidearm', 'weapon');
+        $replacement = $this->item($guild, 'iron-sidearm', 'weapon');
+        $charm = $this->item($guild, 'ashwood-charm', 'charm');
+        $url = "/api/v1/adventurers/$id/equipment/weapon";
+        $this->putJson($url, ['item_id' => $sword])->assertOk();
+        $party = $this->postJson('/api/v1/parties', ['name' => 'Wardens', 'member_ids' => [$id]])->assertCreated()->json('data.id');
+        $expedition = $this->postJson('/api/v1/expeditions', ['party_id' => $party, 'quest_code' => 'cellar-sweep'], [
+            'Idempotency-Key' => (string) Str::uuid(),
+        ])->assertCreated()->json('data.id');
+
+        $record = Expedition::findOrFail($expedition);
+        $input = $record->input_snapshot;
+        $snapshot = $input['members'][0];
+        $this->getJson("/api/v1/expeditions/$expedition")->assertOk()
+            ->assertJsonPath('data.members.0.slot', 1)
+            ->assertJsonPath('data.members.0.name', 'Rowan')
+            ->assertJsonPath('data.members.0.class_code', 'warrior')
+            ->assertJsonPath('data.members.0.level', 1)
+            ->assertJsonPath('data.members.0.combat_power', $warrior->fresh()->combatPower());
+        unset($input['members'][0]['combat_power']);
+        $record->forceFill(['input_snapshot' => $input])->save();
+        $this->getJson("/api/v1/expeditions/$expedition")->assertOk()
+            ->assertJsonPath('data.members.0.combat_power', $snapshot['combat_power']);
+        $this->assertSame(11, $snapshot['power']);
+        $this->assertSame($sword, $snapshot['equipment'][0]['id']);
+        $this->putJson($url, ['item_id' => $replacement])->assertConflict()->assertJsonPath('code', 'adventurer_busy');
+        $charmUrl = "/api/v1/adventurers/$id/equipment/charm";
+        $this->putJson($charmUrl, ['item_id' => $charm])->assertConflict()->assertJsonPath('code', 'adventurer_busy');
+        $this->deleteJson($url)->assertConflict()->assertJsonPath('code', 'adventurer_busy');
+        $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => $id]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $replacement, 'equipped_adventurer_id' => null]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $charm, 'equipped_adventurer_id' => null]);
+
+        $available = $guild->adventurers()->create(['name' => 'Briar', 'class_code' => 'warrior']);
+        $this->putJson("/api/v1/adventurers/{$available->id}/equipment/charm", ['item_id' => $charm])->assertOk();
+        $this->deleteJson('/api/v1/inventory/equipment')->assertOk()
+            ->assertExactJson(['data' => ['unequipped' => 1, 'locked' => 1]]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => $id]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $charm, 'equipped_adventurer_id' => null]);
+        $this->deleteJson('/api/v1/inventory/equipment')->assertOk()
+            ->assertExactJson(['data' => ['unequipped' => 0, 'locked' => 1]]);
+
+        $this->travel(1)->minute();
+        app(SettleExpedition::class)->handle((int) $expedition);
+        $this->putJson($charmUrl, ['item_id' => $charm])->assertOk();
+        $this->putJson($url, ['item_id' => $replacement])->assertOk();
+
+        $otherGuild = $this->signIn();
+        $outsider = $otherGuild->adventurers()->create(['name' => 'Else', 'class_code' => 'warrior']);
+        $this->getJson('/api/v1/inventory/items')->assertJsonCount(0, 'data');
+        $this->deleteJson('/api/v1/inventory/equipment')->assertOk()
+            ->assertExactJson(['data' => ['unequipped' => 0, 'locked' => 0]]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $replacement, 'equipped_adventurer_id' => $id]);
+        $this->putJson("/api/v1/adventurers/{$outsider->id}/equipment/weapon", ['item_id' => $sword])->assertNotFound();
+        $this->deleteJson($url)->assertNotFound();
+    }
+
+    private function item(Guild $guild, string $code, string $slot): string
+    {
+        return (string) DB::table('inventory_items')->insertGetId(['guild_id' => $guild->id, 'item_code' => $code, 'slot' => $slot]);
+    }
+
+    private function signIn(): Guild
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        return $user->guild()->create(['name' => 'Iron Watch']);
+    }
+}

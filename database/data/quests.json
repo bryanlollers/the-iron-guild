@@ -1,0 +1,1096 @@
+[
+  {
+    "code": "cellar-sweep",
+    "title": "Cellar Sweep",
+    "briefing": "The innkeeper hears scratching below the ale casks. Clear the cellar before the next delivery.",
+    "difficulty": "easy",
+    "suggested_level": 1,
+    "duration_seconds": 60,
+    "victory_gold": 18,
+    "victory_xp_per_member": 20,
+    "enemies": [
+      "giant-rat",
+      "giant-rat"
+    ],
+    "material_drops": [
+      {
+        "code": "rough-hide",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "bog-iron",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "ashwood-charm",
+        "weight": 70
+      },
+      {
+        "code": "padded-coat",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "roadside-watch",
+    "title": "Roadside Watch",
+    "briefing": "A merchant asks for an escort past the old toll gate. The traders' wagons have started turning back.",
+    "difficulty": "normal",
+    "suggested_level": 1,
+    "duration_seconds": 180,
+    "victory_gold": 28,
+    "victory_xp_per_member": 30,
+    "enemies": [
+      "highway-scout",
+      "highway-scout"
+    ],
+    "material_drops": [
+      {
+        "code": "rough-hide",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "bog-iron",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "padded-coat",
+        "weight": 60
+      },
+      {
+        "code": "iron-sidearm",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "bridge-toll",
+    "title": "Bridge Toll",
+    "briefing": "The bridge warden demands payment from both banks. The ferry has already stopped running.",
+    "difficulty": "hard",
+    "suggested_level": 1,
+    "duration_seconds": 300,
+    "victory_gold": 42,
+    "victory_xp_per_member": 42,
+    "enemies": [
+      "bridge-warden",
+      "toll-scout",
+      "toll-scout"
+    ],
+    "material_drops": [
+      {
+        "code": "rough-hide",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "bog-iron",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "pilgrim-mail",
+        "weight": 50
+      },
+      {
+        "code": "ashwood-charm",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "bramble-run",
+    "title": "Bramble Run",
+    "briefing": "A drover lost her herd on the bramble track. Drive off the hounds before the cattle scatter again.",
+    "difficulty": "easy",
+    "suggested_level": 2,
+    "duration_seconds": 120,
+    "victory_gold": 24,
+    "victory_xp_per_member": 30,
+    "enemies": [
+      "briar-hound",
+      "briar-hound"
+    ],
+    "material_drops": [
+      {
+        "code": "rough-hide",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "bog-iron",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "apprentice-staff",
+        "weight": 70
+      },
+      {
+        "code": "iron-sidearm",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "quarry-trouble",
+    "title": "Quarry Trouble",
+    "briefing": "The quarry crew refuses to return while beetles nest in the stone. The village needs blocks for its bridge.",
+    "difficulty": "normal",
+    "suggested_level": 2,
+    "duration_seconds": 300,
+    "victory_gold": 42,
+    "victory_xp_per_member": 45,
+    "enemies": [
+      "quarry-beetle",
+      "quarry-beetle"
+    ],
+    "material_drops": [
+      {
+        "code": "rough-hide",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "bog-iron",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "iron-sidearm",
+        "weight": 60
+      },
+      {
+        "code": "apprentice-staff",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "slatebreak-nest",
+    "title": "Slatebreak Nest",
+    "briefing": "The lowland quarries will stay closed until someone finds the broodkeeper behind the slate wall.",
+    "difficulty": "hard",
+    "suggested_level": 2,
+    "duration_seconds": 420,
+    "victory_gold": 62,
+    "victory_xp_per_member": 60,
+    "enemies": [
+      "slate-broodkeeper",
+      "quarry-beetle",
+      "quarry-beetle"
+    ],
+    "material_drops": [
+      {
+        "code": "rough-hide",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "bog-iron",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "pilgrim-mail",
+        "weight": 50
+      },
+      {
+        "code": "ashwood-charm",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "marshlight-trail",
+    "title": "Marshlight Trail",
+    "briefing": "Bog lights coax travellers off the raised road. Follow the marker posts and clear the wisps.",
+    "difficulty": "easy",
+    "suggested_level": 3,
+    "duration_seconds": 180,
+    "victory_gold": 34,
+    "victory_xp_per_member": 43,
+    "enemies": [
+      "mire-wisp",
+      "mire-wisp"
+    ],
+    "material_drops": [
+      {
+        "code": "gravewax",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "ember-shard",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "gravesilk-charm",
+        "weight": 70
+      },
+      {
+        "code": "tempered-sidearm",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "hollow-crypt",
+    "title": "Hollow Crypt",
+    "briefing": "A sexton reports torchlight in a sealed burial passage. Find what is keeping the lamps lit.",
+    "difficulty": "normal",
+    "suggested_level": 3,
+    "duration_seconds": 600,
+    "victory_gold": 60,
+    "victory_xp_per_member": 65,
+    "enemies": [
+      "crypt-sentinel",
+      "restless-shade"
+    ],
+    "material_drops": [
+      {
+        "code": "gravewax",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "ember-shard",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "ringmail",
+        "weight": 60
+      },
+      {
+        "code": "tempered-sidearm",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "the-broken-reliquary",
+    "title": "The Broken Reliquary",
+    "briefing": "A burial seal broke during the last storm. The reliquary's keepers are gathering at its doors.",
+    "difficulty": "hard",
+    "suggested_level": 3,
+    "duration_seconds": 720,
+    "victory_gold": 82,
+    "victory_xp_per_member": 80,
+    "enemies": [
+      "reliquary-guard",
+      "crypt-shade",
+      "crypt-shade"
+    ],
+    "material_drops": [
+      {
+        "code": "gravewax",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "ember-shard",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "ringmail",
+        "weight": 50
+      },
+      {
+        "code": "gravesilk-charm",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "charcoal-road",
+    "title": "Charcoal Road",
+    "briefing": "Charcoal burners can no longer bring their loads into town. Clear the road before the furnaces cool.",
+    "difficulty": "easy",
+    "suggested_level": 4,
+    "duration_seconds": 300,
+    "victory_gold": 46,
+    "victory_xp_per_member": 55,
+    "enemies": [
+      "cinder-prowler",
+      "cinder-prowler"
+    ],
+    "material_drops": [
+      {
+        "code": "gravewax",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "ember-shard",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "emberweave-robe",
+        "weight": 70
+      },
+      {
+        "code": "tempered-sidearm",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "the-bellows-below",
+    "title": "The Bellows Below",
+    "briefing": "The old forge keeps breathing at night. The smiths want its bellows stopped before the iron supply runs out.",
+    "difficulty": "normal",
+    "suggested_level": 4,
+    "duration_seconds": 600,
+    "victory_gold": 74,
+    "victory_xp_per_member": 75,
+    "enemies": [
+      "forge-warden",
+      "cinder-guard"
+    ],
+    "material_drops": [
+      {
+        "code": "gravewax",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "ember-shard",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "tempered-sidearm",
+        "weight": 60
+      },
+      {
+        "code": "warden-crossbow",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "ashen-keep",
+    "title": "Ashen Keep",
+    "briefing": "The keep's watchfire has burned for three nights without a keeper. The road below is empty.",
+    "difficulty": "hard",
+    "suggested_level": 4,
+    "duration_seconds": 900,
+    "victory_gold": 90,
+    "victory_xp_per_member": 90,
+    "enemies": [
+      "ash-captain",
+      "cinder-guard",
+      "cinder-guard"
+    ],
+    "material_drops": [
+      {
+        "code": "gravewax",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "ember-shard",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "tempered-sidearm",
+        "weight": 50
+      },
+      {
+        "code": "gravesilk-charm",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "frostfen-crossing",
+    "title": "Frostfen Crossing",
+    "briefing": "Two guide poles have gone missing from the frozen crossing. Reopen the path for the winter caravans.",
+    "difficulty": "easy",
+    "suggested_level": 5,
+    "duration_seconds": 420,
+    "victory_gold": 62,
+    "victory_xp_per_member": 70,
+    "enemies": [
+      "fen-stalker",
+      "fen-stalker"
+    ],
+    "material_drops": [
+      {
+        "code": "frostreed-fiber",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "deepsteel-ore",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "rimeglass-talisman",
+        "weight": 70
+      },
+      {
+        "code": "cinderplate-harness",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "the-white-mill",
+    "title": "The White Mill",
+    "briefing": "The millwheel still turns beneath the ice. Its keeper drove out the millers before they could retrieve the grain.",
+    "difficulty": "normal",
+    "suggested_level": 5,
+    "duration_seconds": 780,
+    "victory_gold": 95,
+    "victory_xp_per_member": 95,
+    "enemies": [
+      "mill-sentinel",
+      "frostfen-tracker"
+    ],
+    "material_drops": [
+      {
+        "code": "frostreed-fiber",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "deepsteel-ore",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "frostreed-bow",
+        "weight": 60
+      },
+      {
+        "code": "rimeweave-robe",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "deepsteel-descent",
+    "title": "Deepsteel Descent",
+    "briefing": "Miners heard their shift bell far below the last staffed gallery. Clear the descent so they can reopen the seam.",
+    "difficulty": "hard",
+    "suggested_level": 5,
+    "duration_seconds": 1080,
+    "victory_gold": 122,
+    "victory_xp_per_member": 115,
+    "enemies": [
+      "mine-overseer",
+      "deepsteel-sentry",
+      "deepsteel-sentry"
+    ],
+    "material_drops": [
+      {
+        "code": "frostreed-fiber",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "deepsteel-ore",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "reliquary-mace",
+        "weight": 50
+      },
+      {
+        "code": "rimeglass-talisman",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "rimewood-patrol",
+    "title": "Rimewood Patrol",
+    "briefing": "The winter road is marked with white ribbons. Tracks from the wood now follow them all the way to the sheds.",
+    "difficulty": "easy",
+    "suggested_level": 6,
+    "duration_seconds": 540,
+    "victory_gold": 78,
+    "victory_xp_per_member": 88,
+    "enemies": [
+      "rime-hound",
+      "rime-hound"
+    ],
+    "material_drops": [
+      {
+        "code": "frostreed-fiber",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "deepsteel-ore",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "rimeweave-robe",
+        "weight": 70
+      },
+      {
+        "code": "cinderplate-harness",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "the-frozen-weir",
+    "title": "The Frozen Weir",
+    "briefing": "The weir has jammed and the lower fields are flooding. Reach the gate before the river freezes over again.",
+    "difficulty": "normal",
+    "suggested_level": 6,
+    "duration_seconds": 960,
+    "victory_gold": 114,
+    "victory_xp_per_member": 110,
+    "enemies": [
+      "weir-keeper",
+      "frostbound-archer"
+    ],
+    "material_drops": [
+      {
+        "code": "frostreed-fiber",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "deepsteel-ore",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "cinderplate-harness",
+        "weight": 60
+      },
+      {
+        "code": "reliquary-mace",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "hold-of-the-white-banner",
+    "title": "Hold of the White Banner",
+    "briefing": "The old marshal still flies the white banner above the pass. Travellers need the road beneath it.",
+    "difficulty": "hard",
+    "suggested_level": 6,
+    "duration_seconds": 1320,
+    "victory_gold": 148,
+    "victory_xp_per_member": 135,
+    "enemies": [
+      "white-banner-marshal",
+      "rime-guard",
+      "rime-guard"
+    ],
+    "material_drops": [
+      {
+        "code": "frostreed-fiber",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "deepsteel-ore",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "reliquary-mace",
+        "weight": 50
+      },
+      {
+        "code": "rimeglass-talisman",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "stormline-survey",
+    "title": "Stormline Survey",
+    "briefing": "Surveyors need their instruments back from a ridge where storm rooks gather before every squall.",
+    "difficulty": "easy",
+    "suggested_level": 7,
+    "duration_seconds": 660,
+    "victory_gold": 96,
+    "victory_xp_per_member": 105,
+    "enemies": [
+      "storm-rook",
+      "storm-rook"
+    ],
+    "material_drops": [
+      {
+        "code": "stormglass",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "moonweave-thread",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "starbound-seal",
+        "weight": 70
+      },
+      {
+        "code": "stormglass-sword",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "a-light-on-the-moor",
+    "title": "A Light on the Moor",
+    "briefing": "The last roadside lantern has wandered from its stand. Bring the route back within sight of the road.",
+    "difficulty": "normal",
+    "suggested_level": 7,
+    "duration_seconds": 1200,
+    "victory_gold": 138,
+    "victory_xp_per_member": 130,
+    "enemies": [
+      "moor-warden",
+      "lantern-wisp"
+    ],
+    "material_drops": [
+      {
+        "code": "stormglass",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "moonweave-thread",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "stormline-coat",
+        "weight": 60
+      },
+      {
+        "code": "moonweave-staff",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "the-shattered-spire",
+    "title": "The Shattered Spire",
+    "briefing": "A lightning strike opened the observatory spire. Its sentinels are stopping anyone who comes to seal it.",
+    "difficulty": "hard",
+    "suggested_level": 7,
+    "duration_seconds": 1620,
+    "victory_gold": 179,
+    "victory_xp_per_member": 155,
+    "enemies": [
+      "spire-keeper",
+      "storm-sentinel",
+      "storm-sentinel"
+    ],
+    "material_drops": [
+      {
+        "code": "stormglass",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "moonweave-thread",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "spirewarden-mail",
+        "weight": 50
+      },
+      {
+        "code": "starbound-seal",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "moonweave-causeway",
+    "title": "Moonweave Causeway",
+    "briefing": "Ward cloth frays along the causeway, and figures step through its gaps at dusk.",
+    "difficulty": "easy",
+    "suggested_level": 8,
+    "duration_seconds": 840,
+    "victory_gold": 114,
+    "victory_xp_per_member": 125,
+    "enemies": [
+      "veil-strider",
+      "veil-strider"
+    ],
+    "material_drops": [
+      {
+        "code": "stormglass",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "code": "moonweave-thread",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "moonweave-staff",
+        "weight": 70
+      },
+      {
+        "code": "stormglass-sword",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "the-silent-observatory",
+    "title": "The Silent Observatory",
+    "briefing": "The observatory has missed three scheduled signals. The guild needs to know whether its instruments still work.",
+    "difficulty": "normal",
+    "suggested_level": 8,
+    "duration_seconds": 1440,
+    "victory_gold": 166,
+    "victory_xp_per_member": 155,
+    "enemies": [
+      "observatory-curator",
+      "astral-wisp"
+    ],
+    "material_drops": [
+      {
+        "code": "stormglass",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "moonweave-thread",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "stormglass-sword",
+        "weight": 60
+      },
+      {
+        "code": "spirewarden-mail",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "stormgate-siege",
+    "title": "Stormgate Siege",
+    "briefing": "The gate will not open for the resupply wagons. Its castellan is taking orders from an empty watchtower.",
+    "difficulty": "hard",
+    "suggested_level": 8,
+    "duration_seconds": 1920,
+    "victory_gold": 216,
+    "victory_xp_per_member": 185,
+    "enemies": [
+      "stormgate-castellan",
+      "gate-sentry",
+      "gate-sentry",
+      "gate-sentry"
+    ],
+    "material_drops": [
+      {
+        "code": "stormglass",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "moonweave-thread",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "spirewarden-mail",
+        "weight": 50
+      },
+      {
+        "code": "starbound-seal",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "starfall-basin",
+    "title": "Starfall Basin",
+    "briefing": "The basin glows through the highland fog. Clear the shard prowlers so collectors can reach the fallen fragments.",
+    "difficulty": "easy",
+    "suggested_level": 9,
+    "duration_seconds": 1020,
+    "victory_gold": 136,
+    "victory_xp_per_member": 145,
+    "enemies": [
+      "shard-prowler",
+      "shard-prowler"
+    ],
+    "material_drops": [
+      {
+        "code": "starfall-fragment",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "crown-core",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "watchfire-emblem",
+        "weight": 70
+      },
+      {
+        "code": "oathkeeper-blade",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "vault-of-the-fallen-star",
+    "title": "Vault of the Fallen Star",
+    "briefing": "The custodians have sealed the inner vault. The crownworks are running out of the cores stored there.",
+    "difficulty": "normal",
+    "suggested_level": 9,
+    "duration_seconds": 1740,
+    "victory_gold": 196,
+    "victory_xp_per_member": 180,
+    "enemies": [
+      "vault-custodian",
+      "shard-sentinel"
+    ],
+    "material_drops": [
+      {
+        "code": "starfall-fragment",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "crown-core",
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "horizon-stalker-coat",
+        "weight": 60
+      },
+      {
+        "code": "starfall-vestment",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "oathkeepers-gate",
+    "title": "Oathkeeper's Gate",
+    "briefing": "The oathkeeper has barred the last approach to the crownworks. Reopen the pass before winter.",
+    "difficulty": "hard",
+    "suggested_level": 9,
+    "duration_seconds": 2280,
+    "victory_gold": 254,
+    "victory_xp_per_member": 215,
+    "enemies": [
+      "oathkeeper",
+      "vault-guard",
+      "vault-guard",
+      "vault-guard"
+    ],
+    "material_drops": [
+      {
+        "code": "starfall-fragment",
+        "min": 4,
+        "max": 6
+      },
+      {
+        "code": "crown-core",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "crownforged-mace",
+        "weight": 50
+      },
+      {
+        "code": "watchfire-emblem",
+        "weight": 50
+      }
+    ]
+  },
+  {
+    "code": "watch-at-worlds-end",
+    "title": "Watch at World's End",
+    "briefing": "The horizon posts have gone silent one by one. Clear the ridge so a new watch can take its place.",
+    "difficulty": "easy",
+    "suggested_level": 10,
+    "duration_seconds": 1200,
+    "victory_gold": 158,
+    "victory_xp_per_member": 170,
+    "enemies": [
+      "horizon-warden",
+      "horizon-warden"
+    ],
+    "material_drops": [
+      {
+        "code": "starfall-fragment",
+        "min": 2,
+        "max": 4
+      },
+      {
+        "code": "crown-core",
+        "min": 0,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "starfall-vestment",
+        "weight": 70
+      },
+      {
+        "code": "oathkeeper-blade",
+        "weight": 30
+      }
+    ]
+  },
+  {
+    "code": "crownforge-assembly",
+    "title": "Crownforge Assembly",
+    "briefing": "The crucible still burns, but no smith has returned. Secure the assembly floor before the forge runs dry.",
+    "difficulty": "normal",
+    "suggested_level": 10,
+    "duration_seconds": 2040,
+    "victory_gold": 228,
+    "victory_xp_per_member": 205,
+    "enemies": [
+      "crownforge-smith",
+      "crucible-sentry",
+      "crucible-sentry"
+    ],
+    "material_drops": [
+      {
+        "code": "starfall-fragment",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "code": "crown-core",
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "oathkeeper-blade",
+        "weight": 60
+      },
+      {
+        "code": "crownforged-mace",
+        "weight": 40
+      }
+    ]
+  },
+  {
+    "code": "the-last-watchfire",
+    "title": "The Last Watchfire",
+    "briefing": "One watchfire remains lit above the crownworks. Its custodians have turned the final approach into a siege.",
+    "difficulty": "hard",
+    "suggested_level": 10,
+    "duration_seconds": 2700,
+    "victory_gold": 296,
+    "victory_xp_per_member": 245,
+    "enemies": [
+      "crown-sentinel",
+      "watchfire-custodian",
+      "watchfire-custodian",
+      "watchfire-custodian"
+    ],
+    "material_drops": [
+      {
+        "code": "starfall-fragment",
+        "min": 4,
+        "max": 6
+      },
+      {
+        "code": "crown-core",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "equipment_drops": [
+      {
+        "code": "crownforged-mace",
+        "weight": 50
+      },
+      {
+        "code": "watchfire-emblem",
+        "weight": 50
+      }
+    ]
+  }
+]

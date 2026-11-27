@@ -1,0 +1,72 @@
+[
+  {
+    "code": "rough-hide",
+    "name": "Rough Hide",
+    "rarity": "common",
+    "source_level_min": 1,
+    "source_level_max": 2
+  },
+  {
+    "code": "bog-iron",
+    "name": "Bog Iron",
+    "rarity": "common",
+    "source_level_min": 1,
+    "source_level_max": 2
+  },
+  {
+    "code": "gravewax",
+    "name": "Gravewax",
+    "rarity": "uncommon",
+    "source_level_min": 3,
+    "source_level_max": 4
+  },
+  {
+    "code": "ember-shard",
+    "name": "Ember Shard",
+    "rarity": "uncommon",
+    "source_level_min": 3,
+    "source_level_max": 4
+  },
+  {
+    "code": "frostreed-fiber",
+    "name": "Frostreed Fiber",
+    "rarity": "rare",
+    "source_level_min": 5,
+    "source_level_max": 6
+  },
+  {
+    "code": "deepsteel-ore",
+    "name": "Deepsteel Ore",
+    "rarity": "rare",
+    "source_level_min": 5,
+    "source_level_max": 6
+  },
+  {
+    "code": "stormglass",
+    "name": "Stormglass",
+    "rarity": "epic",
+    "source_level_min": 7,
+    "source_level_max": 8
+  },
+  {
+    "code": "moonweave-thread",
+    "name": "Moonweave Thread",
+    "rarity": "epic",
+    "source_level_min": 7,
+    "source_level_max": 8
+  },
+  {
+    "code": "starfall-fragment",
+    "name": "Starfall Fragment",
+    "rarity": "epic",
+    "source_level_min": 9,
+    "source_level_max": 10
+  },
+  {
+    "code": "crown-core",
+    "name": "Crown Core",
+    "rarity": "legendary",
+    "source_level_min": 9,
+    "source_level_max": 10
+  }
+]

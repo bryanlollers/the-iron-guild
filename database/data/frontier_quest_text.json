@@ -1,0 +1,602 @@
+{
+    "frontier-11-easy": {
+        "title": "Fenward — Tracks in the Reeds",
+        "briefing": "Fresh prints cut through the reeds beside a busy footpath. Follow them and clear out the Reed Stalkers before the ferry passengers come ashore."
+    },
+    "frontier-11-normal": {
+        "title": "Fenward — Reopen the Pole Ferry",
+        "briefing": "The ferryman refuses to cross while a Mirebound patrol holds the far landing. Clear the landing so the pole ferry can run again."
+    },
+    "frontier-11-hard": {
+        "title": "Fenward — Take the Drowned Redoubt",
+        "briefing": "Mirebound Guards have fortified the dry upper works of a drowned redoubt. Fight through their screen of Reed Stalkers and take the position."
+    },
+    "frontier-12-easy": {
+        "title": "Fenward — Trouble at Siltbank",
+        "briefing": "Fishers have abandoned their nets at Siltbank after Stalkers came out of the shallows. Clear the bank before the next tide."
+    },
+    "frontier-12-normal": {
+        "title": "Fenward — Secure the North Levee",
+        "briefing": "A Mirebound patrol is turning traders back at the North Levee. Clear the embankment and give the wagons safe passage."
+    },
+    "frontier-12-hard": {
+        "title": "Fenward — Break the Levee Garrison",
+        "briefing": "Guards have barricaded the levee where the marsh road narrows. Break their garrison before they can cut off the settlements beyond it."
+    },
+    "frontier-13-easy": {
+        "title": "Fenward — The Lanterns Below Water",
+        "briefing": "Lights glimmer beneath a flooded footbridge, and Reed Stalkers prowl the near bank. Find where the lights lead and clear the path."
+    },
+    "frontier-13-normal": {
+        "title": "Fenward — Clear the Amber Crossing",
+        "briefing": "Amber gatherers are stranded across the ford. Sweep the crossing of the patrol that has claimed it."
+    },
+    "frontier-13-hard": {
+        "title": "Fenward — Storm Blackreed Fort",
+        "briefing": "The Mirebound have made Blackreed Fort their refuge. Storm its raised approaches and drive the defenders from the walls."
+    },
+    "frontier-14-easy": {
+        "title": "Fenward — Follow the Sunken Milestones",
+        "briefing": "Only the tops of the old milestones show above the marsh. Follow them through the shallows and clear the Stalkers lying along the route."
+    },
+    "frontier-14-normal": {
+        "title": "Fenward — Drive Them off the Towpath",
+        "briefing": "A patrol has taken the towpath, leaving loaded barges stranded. Drive it off so the haulers can move their cargo."
+    },
+    "frontier-14-hard": {
+        "title": "Fenward — Retake the Floodgates",
+        "briefing": "The Mirebound hold the works that control the crossings. Fight your way to the floodgates and clear their defenders."
+    },
+    "frontier-15-easy": {
+        "title": "Fenward — The Ferryman’s Missing Marker",
+        "briefing": "The ferryman’s marker vanished overnight. Search the reed beds for it and deal with the Stalkers that have moved in."
+    },
+    "frontier-15-normal": {
+        "title": "Fenward — Hold the Willow Causeway",
+        "briefing": "Carts can cross the marsh only by the willow causeway. Clear the patrol there before the next convoy arrives."
+    },
+    "frontier-15-hard": {
+        "title": "Fenward — Break the Mirebound Line",
+        "briefing": "Mirebound Guards have formed a line across the last dry approach. Break through their position and open the road inland."
+    },
+    "frontier-16-easy": {
+        "title": "Fenward — Stalkers in the Willow Beds",
+        "briefing": "Reed Stalkers have taken to hunting beneath the low willows. Flush them out before they reach the woodcutters’ track."
+    },
+    "frontier-16-normal": {
+        "title": "Fenward — Clear the Bog-Iron Landing",
+        "briefing": "Ore boats can no longer reach the loading bank. Clear the guards and Stalkers holding the Bog-Iron Landing."
+    },
+    "frontier-16-hard": {
+        "title": "Fenward — Assault the Sunken Armory",
+        "briefing": "The Mirebound defend the armory from its upper galleries. Push through the flooded approach and take the old weapons store."
+    },
+    "frontier-17-easy": {
+        "title": "Fenward — Find the Old Raised Road",
+        "briefing": "A strip of ancient paving may offer a way past the flooded track. Find it and clear the Stalkers from the causeway."
+    },
+    "frontier-17-normal": {
+        "title": "Fenward — Reclaim the Lockhouse",
+        "briefing": "The lockkeepers fled when a Mirebound Guard seized their post. Clear the lockhouse so river traffic can resume."
+    },
+    "frontier-17-hard": {
+        "title": "Fenward — Take the Crown’s Marsh Bastion",
+        "briefing": "Mirebound defenders hold a royal bastion built on stone pilings. Advance along its narrow approach and take the old Crown position."
+    },
+    "frontier-18-easy": {
+        "title": "Fenward — Ripples at Deadwater",
+        "briefing": "Something is stirring in a pool that has been still for years. Check the bank and clear the Reed Stalkers using it as cover."
+    },
+    "frontier-18-normal": {
+        "title": "Fenward — Open the Southern Sluice",
+        "briefing": "Barge crews need the sluice road back. Clear the patrol from the wheelhouse and the banks below it."
+    },
+    "frontier-18-hard": {
+        "title": "Fenward — Storm the Deadwater Rampart",
+        "briefing": "Guards have dug in along the dry crest above Deadwater. Storm the rampart before its defenders can close the passage."
+    },
+    "frontier-19-easy": {
+        "title": "Fenward — The Abandoned Punt",
+        "briefing": "An empty punt has drifted out of the ferry channel. Search its mooring and clear the Stalkers that have taken to the bank."
+    },
+    "frontier-19-normal": {
+        "title": "Fenward — Secure the Last Ferry Landing",
+        "briefing": "A Mirebound patrol controls the last working landing on this stretch. Clear the landing before the ferries are forced to turn back."
+    },
+    "frontier-19-hard": {
+        "title": "Fenward — Break the Guard at Hollow Dike",
+        "briefing": "The defenders of Hollow Dike can see every approach across the marsh. Break their guard and take the dry ground."
+    },
+    "frontier-20-easy": {
+        "title": "Fenward — Scout the Drowned Muster Ground",
+        "briefing": "The old parade ground has become a reed-choked pool. Scout its edges and clear the Stalkers moving between the surviving stone posts."
+    },
+    "frontier-20-normal": {
+        "title": "Fenward — Clear the Old Muster Road",
+        "briefing": "A Mirebound patrol has blocked the road to the old muster ground. Clear it before the next supply carts arrive."
+    },
+    "frontier-20-hard": {
+        "title": "Fenward — Take the Drowned Citadel",
+        "briefing": "Mirebound Guards hold the citadel above the flooded approaches. Fight past their outrunners and seize the last fortified seat in the marsh."
+    },
+    "frontier-21-easy": {
+        "title": "Glassmere — Pawprints on the Glass Shore",
+        "briefing": "Glass Jackal tracks follow the shore beside a fishing path. Find the pack’s lookout and clear the path."
+    },
+    "frontier-21-normal": {
+        "title": "Glassmere — Reopen the Silk Quay",
+        "briefing": "A Mirror Knight and its jackals have cut off the quay. Clear the dock so the silk traders can unload."
+    },
+    "frontier-21-hard": {
+        "title": "Glassmere — Storm the Mirror Keep",
+        "briefing": "Mirror Knights hold the keep above the lake. Storm the approach and break their defense behind the shining walls."
+    },
+    "frontier-22-easy": {
+        "title": "Glassmere — The Shardbank Trail",
+        "briefing": "Glass Jackals are using the glittering rubble as cover. Walk the trail and clear them before the shard gatherers return."
+    },
+    "frontier-22-normal": {
+        "title": "Glassmere — Guard the Pearl Barges",
+        "briefing": "Pearl barges have stalled beneath a defended pier. Clear the patrol on the bank and give the crews a safe route out."
+    },
+    "frontier-22-hard": {
+        "title": "Glassmere — Take Shardbank Bastion",
+        "briefing": "The Knights at Shardbank guard the only solid approach to the promontory. Force the position and seize the bastion."
+    },
+    "frontier-23-easy": {
+        "title": "Glassmere — Jackals at the Reed Glass",
+        "briefing": "Jackals have started hunting through the glassy reeds. Clear them from the shallows before they reach the fishing huts."
+    },
+    "frontier-23-normal": {
+        "title": "Glassmere — Clear the Crystal Wharf",
+        "briefing": "A Mirror Knight holds the wharf while jackals prowl its stairways. Clear the landing for the next boat."
+    },
+    "frontier-23-hard": {
+        "title": "Glassmere — Break the Silver Causeway Guard",
+        "briefing": "Mirror Knights bar the causeway with their jackals ranging ahead. Break the guard and open the crossing."
+    },
+    "frontier-24-easy": {
+        "title": "Glassmere — A Glint in the Mud",
+        "briefing": "Pearl pickers spotted a glint in the mud just before jackals drove them off. Check the bank and clear the threat."
+    },
+    "frontier-24-normal": {
+        "title": "Glassmere — Secure the Weavers’ Landing",
+        "briefing": "The weavers’ boats have nowhere safe to berth. Clear the patrol from the landing and the steps above it."
+    },
+    "frontier-24-hard": {
+        "title": "Glassmere — Breach the Pearl Gate",
+        "briefing": "The old gate controls passage through the pearl grounds. Breach the Mirror Knights’ defense and take the gatehouse."
+    },
+    "frontier-25-easy": {
+        "title": "Glassmere — The Drowned Mooring Posts",
+        "briefing": "Jackals are crossing between the tops of drowned mooring posts. Clear the shoreline before they reach the boat crews."
+    },
+    "frontier-25-normal": {
+        "title": "Glassmere — Reclaim the Western Pier",
+        "briefing": "A Mirror Knight patrol has made camp at the end of the pier. Clear it and return the berth to the traders."
+    },
+    "frontier-25-hard": {
+        "title": "Glassmere — Storm the Lakeward Tower",
+        "briefing": "The tower commands the western shore, and its Knights have closed the approach. Storm their position and open the road below."
+    },
+    "frontier-26-easy": {
+        "title": "Glassmere — Tracks Across the Salt Glass",
+        "briefing": "Fresh jackal tracks cross a stretch of salt-glazed shore. Follow them and clear the danger from the path."
+    },
+    "frontier-26-normal": {
+        "title": "Glassmere — Drive Them from the Silk Road",
+        "briefing": "A Mirror Knight and its jackals are stopping silk shipments on the lakeside road. Drive them from the route."
+    },
+    "frontier-26-hard": {
+        "title": "Glassmere — Break the Reflecting Ward",
+        "briefing": "The Knights have formed a defense among the ward’s mirrored walls. Break their line before they can close the only road through it."
+    },
+    "frontier-27-easy": {
+        "title": "Glassmere — The Abandoned Pearl Camp",
+        "briefing": "The tents stand empty, and jackals circle the old pearl beds. Search the camp and make the bank safe again."
+    },
+    "frontier-27-normal": {
+        "title": "Glassmere — Clear the Half-Sunken Arcade",
+        "briefing": "A Mirror Knight holds the dry arches of the arcade. Clear the patrol from the covered path before the next lake convoy passes."
+    },
+    "frontier-27-hard": {
+        "title": "Glassmere — Assault the Palace of Reflections",
+        "briefing": "Mirror Knights defend the palace’s surviving galleries. Fight through their screen and seize the approach to the royal ruins."
+    },
+    "frontier-28-easy": {
+        "title": "Glassmere — Beyond the Cracked Jetty",
+        "briefing": "Jackals have been seen on the bank past the broken jetty. Scout the far side and clear the path back."
+    },
+    "frontier-28-normal": {
+        "title": "Glassmere — Secure the Flooded Customs House",
+        "briefing": "A patrol bars the raised path to the old customs house. Clear it before the merchants bring their cargo inland."
+    },
+    "frontier-28-hard": {
+        "title": "Glassmere — Take the Gleaming Rampart",
+        "briefing": "The Knights watch the shoreline from a rampart of polished stone. Take the wall and break their hold on the crossing."
+    },
+    "frontier-29-easy": {
+        "title": "Glassmere — Scout the Stillwater Steps",
+        "briefing": "The old stone steps disappear into the still lake. Scout the upper terraces and clear the jackals lying in wait."
+    },
+    "frontier-29-normal": {
+        "title": "Glassmere — Reopen the Royal Lake Road",
+        "briefing": "A Mirror Knight has seized the last dry stretch of royal road. Clear the patrol and reopen it for the caravans."
+    },
+    "frontier-29-hard": {
+        "title": "Glassmere — Break the Knights of the Deep Quay",
+        "briefing": "A company of Mirror Knights defends the quay from its raised platforms. Break their position and claim the deepwater landing."
+    },
+    "frontier-30-easy": {
+        "title": "Glassmere — The Last Light on Mirrorwater",
+        "briefing": "A light was seen past the empty watch post. Investigate the shore and flush out the jackals prowling near it."
+    },
+    "frontier-30-normal": {
+        "title": "Glassmere — Clear the Sunken Processional",
+        "briefing": "The upper stretch of the royal processional is still passable. Clear the patrol so travelers can reach the far shore."
+    },
+    "frontier-30-hard": {
+        "title": "Glassmere — Seize the Crown’s Lakeside Citadel",
+        "briefing": "The strongest Mirror Knight position overlooks the lake’s royal road. Breach its defenses and seize the citadel."
+    },
+    "frontier-31-easy": {
+        "title": "Ember March — Hounds on the Cinder Track",
+        "briefing": "Ash Hounds are following miners down the cinder track. Sweep the trail before the next shift sets out."
+    },
+    "frontier-31-normal": {
+        "title": "Ember March — Reopen the Slag Road",
+        "briefing": "A Kiln Warden holds the road used by slag carts. Drive out the patrol and reconnect the works with the trade route."
+    },
+    "frontier-31-hard": {
+        "title": "Ember March — Storm the Cinderworks",
+        "briefing": "Kiln Wardens defend the old Cinderworks from its raised platforms. Storm the approach and take the works."
+    },
+    "frontier-32-easy": {
+        "title": "Ember March — Footprints in the Warm Ash",
+        "briefing": "Fresh hound prints cross the ash beside the road. Follow the tracks and clear the approach before travelers come through."
+    },
+    "frontier-32-normal": {
+        "title": "Ember March — Secure the Charcoal Depot",
+        "briefing": "The depot’s charcoal stacks give cover to a Warden patrol. Clear the site so the furnace crews can collect fuel."
+    },
+    "frontier-32-hard": {
+        "title": "Ember March — Take the Warden’s Foundry",
+        "briefing": "Kiln Wardens have barricaded the foundry floor. Fight through their hounds and take control of the old casting works."
+    },
+    "frontier-33-easy": {
+        "title": "Ember March — Smoke at the Old Weighhouse",
+        "briefing": "Smoke drifts from the empty weighhouse, and hounds circle its doors. Check the site and make the road safe."
+    },
+    "frontier-33-normal": {
+        "title": "Ember March — Clear the Ore Tramway",
+        "briefing": "A patrol has cut the tramway where it crosses the slag heaps. Clear the tracks before the ore carts are sent through."
+    },
+    "frontier-33-hard": {
+        "title": "Ember March — Breach the Furnace Gate",
+        "briefing": "Wardens bar the main gate to the furnace works. Breach their position and clear the passage into the complex."
+    },
+    "frontier-34-easy": {
+        "title": "Ember March — The Abandoned Tongs",
+        "briefing": "A smith’s tongs lie where a work crew fled. Search the site and clear the Ash Hounds prowling among the tools."
+    },
+    "frontier-34-normal": {
+        "title": "Ember March — Reclaim the Bellows Yard",
+        "briefing": "A Kiln Warden and its hounds have taken the yard that serves the old bellows. Reclaim it for the crews."
+    },
+    "frontier-34-hard": {
+        "title": "Ember March — Break the Garrison at Ember Weir",
+        "briefing": "Wardens have fortified the weir and blocked passage along the waterworks. Break the garrison and open the approach."
+    },
+    "frontier-35-easy": {
+        "title": "Ember March — Scout the Cooling Beds",
+        "briefing": "Ash Hounds are picking through the disused cooling beds. Scout the rows and clear them from the workers’ path."
+    },
+    "frontier-35-normal": {
+        "title": "Ember March — Clear the Steel Caravan Road",
+        "briefing": "Caravans hauling Ember Steel have turned back at a Warden patrol. Clear the road through the slag hills."
+    },
+    "frontier-35-hard": {
+        "title": "Ember March — Assault the Great Kiln",
+        "briefing": "The Great Kiln’s outer galleries shelter a full Warden defense. Fight up the approach and take the kiln."
+    },
+    "frontier-36-easy": {
+        "title": "Ember March — Tracks Beneath the Smoke Stacks",
+        "briefing": "Hounds have been seen slipping through the gaps beneath the old stacks. Follow their tracks and clear the alley."
+    },
+    "frontier-36-normal": {
+        "title": "Ember March — Hold the Slagbridge",
+        "briefing": "A Warden patrol controls the only bridge across the slag channel. Clear the crossing before the work crews arrive."
+    },
+    "frontier-36-hard": {
+        "title": "Ember March — Storm the Iron Crucible",
+        "briefing": "Kiln Wardens have made the old crucible their strongpoint. Storm the loading ramps and clear the defenders."
+    },
+    "frontier-37-easy": {
+        "title": "Ember March — Ash Hounds at the Waystone",
+        "briefing": "Ash Hounds have begun hunting near a waystone used by travelers. Clear the beasts from both sides of the track."
+    },
+    "frontier-37-normal": {
+        "title": "Ember March — Secure the Kiln Heart Storehouse",
+        "briefing": "A Warden patrol has taken the storehouse yard. Clear the gate so the Kiln Heart shipments can move."
+    },
+    "frontier-37-hard": {
+        "title": "Ember March — Take the Blacksmelt Bastion",
+        "briefing": "Wardens hold the walls of Blacksmelt above the furnace roads. Take the bastion and break their command of the area."
+    },
+    "frontier-38-easy": {
+        "title": "Ember March — Find the Lower Vent Road",
+        "briefing": "A cooler track may run along the lower vents. Find it and deal with the Ash Hounds roaming its cuttings."
+    },
+    "frontier-38-normal": {
+        "title": "Ember March — Clear the Cinder Aqueduct",
+        "briefing": "A Kiln Warden has closed the footway beside the aqueduct. Clear the patrol and reopen the passage."
+    },
+    "frontier-38-hard": {
+        "title": "Ember March — Break the Wardens’ Rampart",
+        "briefing": "The Wardens have raised a defense across the slag ridge. Break their line before the ridge road is closed for good."
+    },
+    "frontier-39-easy": {
+        "title": "Ember March — The Chimney Road Outpost",
+        "briefing": "The outpost has gone quiet, and Ash Hounds prowl around its walls. Scout the post and clear the road beside it."
+    },
+    "frontier-39-normal": {
+        "title": "Ember March — Reopen the Royal Foundry Approach",
+        "briefing": "A Warden patrol controls the old service road to the royal foundry. Clear it so the crews can reach the outer works."
+    },
+    "frontier-39-hard": {
+        "title": "Ember March — Storm the Crown’s Casting Hall",
+        "briefing": "The old royal molds sit behind a defended hall. Storm its long approach and clear the Kiln Wardens from the doors."
+    },
+    "frontier-40-easy": {
+        "title": "Ember March — Scout the Last Furnace Road",
+        "briefing": "Ash Hounds have moved into the abandoned furnace road. Scout the route and clear the beasts near the last waystation."
+    },
+    "frontier-40-normal": {
+        "title": "Ember March — Secure the Crucible Causeway",
+        "briefing": "A Warden patrol has cut off access across the crucible causeway. Secure the crossing for crews working the far bank."
+    },
+    "frontier-40-hard": {
+        "title": "Ember March — Seize the Furnace Citadel",
+        "briefing": "The Wardens defend their strongest position above the kiln district. Fight through the outer screen and seize the citadel."
+    },
+    "frontier-41-easy": {
+        "title": "Frostgate — Tracks Above the Snowline",
+        "briefing": "Rime Prowler tracks cross the trail above the snowline. Follow them and clear the route for the next travelers."
+    },
+    "frontier-41-normal": {
+        "title": "Frostgate — Reopen the Sled Road",
+        "briefing": "A Glacier Guard patrol has halted freight sleds at a narrow bend. Clear the road so supplies can reach the pass."
+    },
+    "frontier-41-hard": {
+        "title": "Frostgate — Break the Guard at Icegate",
+        "briefing": "Glacier Guards hold the entrance to Icegate with Prowlers on the slopes. Break the defense and take the approach."
+    },
+    "frontier-42-easy": {
+        "title": "Frostgate — The Buried Trail Beacons",
+        "briefing": "Snow has buried the beacons that mark the safe trail. Find the line and clear the Prowlers stalking it."
+    },
+    "frontier-42-normal": {
+        "title": "Frostgate — Clear the Avalanched Relay",
+        "briefing": "A Glacier Guard patrol has occupied the relay above an avalanche scar. Clear the post before couriers cross the slope."
+    },
+    "frontier-42-hard": {
+        "title": "Frostgate — Storm Snowblind Keep",
+        "briefing": "The defenders of Snowblind Keep still watch its narrow approach. Storm the keep before the pass closes in the next storm."
+    },
+    "frontier-43-easy": {
+        "title": "Frostgate — Prowlers at the Frozen Spring",
+        "briefing": "Rime Prowlers are keeping travelers from the spring. Clear the ice around the water source and make the trail safe."
+    },
+    "frontier-43-normal": {
+        "title": "Frostgate — Secure the Frost Silver Road",
+        "briefing": "A Glacier Guard patrol watches the road from the ore cuts. Sweep the approach before the silver wagons set out."
+    },
+    "frontier-43-hard": {
+        "title": "Frostgate — Take the Glacial Rampart",
+        "briefing": "Glacier Guards hold a stone rampart above the ice. Fight through their defenders and open the ridge route."
+    },
+    "frontier-44-easy": {
+        "title": "Frostgate — Scout the White Saddle",
+        "briefing": "The White Saddle may offer a route around the exposed trail. Scout the ridge and clear the Prowlers lurking there."
+    },
+    "frontier-44-normal": {
+        "title": "Frostgate — Reclaim the Pass Shelter",
+        "briefing": "A Glacier Guard and its prowlers have taken the only shelter on this stretch. Clear the post for travelers caught in the cold."
+    },
+    "frontier-44-hard": {
+        "title": "Frostgate — Breach the Blue Ice Gate",
+        "briefing": "Two guarded approaches converge beneath the Blue Ice Gate. Break through the Glacier Guards and seize the gate."
+    },
+    "frontier-45-easy": {
+        "title": "Frostgate — The Abandoned Survey Cairn",
+        "briefing": "The last survey team left its cairn unfinished. Inspect the site and clear the Prowlers moving among the stones."
+    },
+    "frontier-45-normal": {
+        "title": "Frostgate — Clear the High Rope Bridge",
+        "briefing": "A patrol is holding the bridge’s far anchor. Clear the crossing before the next supply party attempts it."
+    },
+    "frontier-45-hard": {
+        "title": "Frostgate — Assault the High Pass Garrison",
+        "briefing": "Glacier Guards have fortified the pass above the bridge. Scale the approach and break the garrison."
+    },
+    "frontier-46-easy": {
+        "title": "Frostgate — The Drifted Watchpath",
+        "briefing": "Fresh drifts hide the stones of an old watchpath. Find the path and clear the Prowlers using it as a hunting trail."
+    },
+    "frontier-46-normal": {
+        "title": "Frostgate — Recover the Northern Supply Post",
+        "briefing": "A patrol has displaced the crew of a supply post. Clear the buildings so stores can move through the pass again."
+    },
+    "frontier-46-hard": {
+        "title": "Frostgate — Storm the White Rampart",
+        "briefing": "The Glacier Guards have drawn back to the white wall above the trails. Storm their position and reopen the route."
+    },
+    "frontier-47-easy": {
+        "title": "Frostgate — Rime Tracks in the Ravine",
+        "briefing": "Prowlers have left tracks all along the ravine floor. Scout the cut and clear them from the path."
+    },
+    "frontier-47-normal": {
+        "title": "Frostgate — Secure the Glacier Causeway",
+        "briefing": "A Glacier Guard patrol holds the causeway across the ice. Clear it for the next freight sleds."
+    },
+    "frontier-47-hard": {
+        "title": "Frostgate — Break the Guard at Winter’s Stair",
+        "briefing": "Guards defend the steps carved into the frozen slope. Break their line and secure the upper landing."
+    },
+    "frontier-48-easy": {
+        "title": "Frostgate — Scout the Windcut Ledge",
+        "briefing": "The wind has exposed an old ledge trail. Check it for a safe crossing and clear the prowlers in the rock shelters."
+    },
+    "frontier-48-normal": {
+        "title": "Frostgate — Reopen the Opal Convoy Route",
+        "briefing": "A Glacier Guard patrol has turned back the opal haulers. Reopen the route through the high pass."
+    },
+    "frontier-48-hard": {
+        "title": "Frostgate — Take the Crown’s Winter Bastion",
+        "briefing": "Glacier Guards hold an old Crown post on the high pass. Drive them out and take the bastion."
+    },
+    "frontier-49-easy": {
+        "title": "Frostgate — The Last Beacon Above the Pass",
+        "briefing": "A lone beacon stands beyond the pass. Scout the route to it and clear the Prowlers near its base."
+    },
+    "frontier-49-normal": {
+        "title": "Frostgate — Clear the Summit Relay",
+        "briefing": "A patrol holds the relay station above the convoy road. Clear the summit post so couriers can pass."
+    },
+    "frontier-49-hard": {
+        "title": "Frostgate — Storm the Frozen Muster Hall",
+        "briefing": "Glacier Guards have assembled behind the walls of the old muster hall. Storm the grounds and scatter their defenders."
+    },
+    "frontier-50-easy": {
+        "title": "Frostgate — Beyond the Summit Cairn",
+        "briefing": "Tracks run past the summit cairn into unsurveyed snow. Follow them and clear the Prowlers from the route downhill."
+    },
+    "frontier-50-normal": {
+        "title": "Frostgate — Secure the Northern Gate Road",
+        "briefing": "The road to the northern gate is still usable, but a patrol controls the approach. Clear it before the supply sleds arrive."
+    },
+    "frontier-50-hard": {
+        "title": "Frostgate — Breach the Last Northern Fortress",
+        "briefing": "Glacier Guards bar the road beyond Frostgate from their last fortress. Breach its defenses and open the northern passage."
+    },
+    "frontier-51-easy": {
+        "title": "Starfall Reach — Tracks in the Starfall Dust",
+        "briefing": "Strange prints cross the dust on the plateau trail. Follow them and clear the Void Skirmishers ranging near the road."
+    },
+    "frontier-51-normal": {
+        "title": "Starfall Reach — Clear the Plateau Approach",
+        "briefing": "An Astral Watcher and its scouts hold the ascent. Clear the approach before the guild’s supplies are brought up."
+    },
+    "frontier-51-hard": {
+        "title": "Starfall Reach — Take the Fallen Star Bastion",
+        "briefing": "Astral Watchers defend a bastion raised near an ancient impact site. Fight through their screen and take the position."
+    },
+    "frontier-52-easy": {
+        "title": "Starfall Reach — Scout the Broken Orrery",
+        "briefing": "Void Skirmishers shelter around the broken orrery. Scout the rubble and clear them from the footpath."
+    },
+    "frontier-52-normal": {
+        "title": "Starfall Reach — Secure the Observatory Road",
+        "briefing": "An Astral Watcher patrol has taken the approach to the lower observatory. Clear the road for travelers crossing the plateau."
+    },
+    "frontier-52-hard": {
+        "title": "Starfall Reach — Storm the Astral Watchtower",
+        "briefing": "Watchers have closed the tower’s fortified approach. Storm the position and break their hold on the ridgeline."
+    },
+    "frontier-53-easy": {
+        "title": "Starfall Reach — The Crater’s Edge",
+        "briefing": "The trail along the crater rim is narrow, and Skirmishers prowl its broken ground. Scout the rim and clear their hiding places."
+    },
+    "frontier-53-normal": {
+        "title": "Starfall Reach — Reopen the Starweave Route",
+        "briefing": "An Astral Watcher patrol has cut the Starweave traders’ route. Reopen the crossing before another shipment is lost."
+    },
+    "frontier-53-hard": {
+        "title": "Starfall Reach — Breach the Star Iron Gate",
+        "briefing": "Watchers guard the old Star Iron gate from both sides of its approach. Break through and take the gatehouse."
+    },
+    "frontier-54-easy": {
+        "title": "Starfall Reach — Lights Beyond the Waystones",
+        "briefing": "Unfamiliar lights flicker past the plateau waystones. Investigate and clear out the Void Skirmishers stalking the trail."
+    },
+    "frontier-54-normal": {
+        "title": "Starfall Reach — Clear the Royal Meridian Road",
+        "briefing": "A patrol blocks the ancient road laid along the royal meridian. Clear it before the guild’s wagons cross."
+    },
+    "frontier-54-hard": {
+        "title": "Starfall Reach — Break the Guard of the Meridian",
+        "briefing": "Astral Watchers have formed a defense around the old meridian marker. Break their guard and take the position above the road."
+    },
+    "frontier-55-easy": {
+        "title": "Starfall Reach — The Abandoned Prism Camp",
+        "briefing": "The prism seekers left their camp in a hurry. Check the site and drive out the Void Skirmishers moving among the tents."
+    },
+    "frontier-55-normal": {
+        "title": "Starfall Reach — Reclaim the Astral Relay",
+        "briefing": "A Watcher patrol has seized the relay station. Clear the post and reopen the route through its grounds."
+    },
+    "frontier-55-hard": {
+        "title": "Starfall Reach — Assault the Crown’s Outer Ward",
+        "briefing": "Astral Watchers hold the first fortified ward of the Crown’s northern works. Assault the approach and break their defense."
+    },
+    "frontier-56-easy": {
+        "title": "Starfall Reach — Shadows on the High Plateau",
+        "briefing": "Figures move against the skyline above the trail. Scout the plateau and clear out the Skirmishers following passing travelers."
+    },
+    "frontier-56-normal": {
+        "title": "Starfall Reach — Secure the Crownroad Viaduct",
+        "briefing": "An Astral Watcher patrol bars the viaduct over the exposed cut. Secure the crossing before the next convoy reaches it."
+    },
+    "frontier-56-hard": {
+        "title": "Starfall Reach — Storm the Celestial Arsenal",
+        "briefing": "Watchers guard the walls of a royal arsenal built into the ridge. Storm its outer works and take the entrance."
+    },
+    "frontier-57-easy": {
+        "title": "Starfall Reach — Follow the Fallen Star Markers",
+        "briefing": "Old markers trace a route between the impact sites. Follow them and clear the Skirmishers hiding beside the stones."
+    },
+    "frontier-57-normal": {
+        "title": "Starfall Reach — Clear the Royal Pilgrim’s Stair",
+        "briefing": "An Astral Watcher and its scouts hold the stair leading up from the royal road. Clear the steps for safe passage."
+    },
+    "frontier-57-hard": {
+        "title": "Starfall Reach — Take the Rampart of Falling Stars",
+        "briefing": "Astral Watchers defend the rampart above the marked impact fields. Take the wall and secure the upper approach."
+    },
+    "frontier-58-easy": {
+        "title": "Starfall Reach — Scout the Darkened Lens",
+        "briefing": "The old observatory lens has gone dark. Scout its grounds and clear the Skirmishers sheltering near the supports."
+    },
+    "frontier-58-normal": {
+        "title": "Starfall Reach — Reopen the Upper Observatory",
+        "briefing": "A patrol holds the upper observatory’s entrance and service path. Clear the approach before the next survey crew arrives."
+    },
+    "frontier-58-hard": {
+        "title": "Starfall Reach — Breach the Sovereign’s Wall",
+        "briefing": "Astral Watchers stand between the guild and the inner royal roads. Breach their defenses at the old Sovereign’s Wall."
+    },
+    "frontier-59-easy": {
+        "title": "Starfall Reach — The Last Light on the Plateau",
+        "briefing": "One lamp still burns at an abandoned station. Check the site and deal with the Skirmishers prowling the path."
+    },
+    "frontier-59-normal": {
+        "title": "Starfall Reach — Secure the Road of Kings",
+        "briefing": "An Astral Watcher patrol has stopped traffic along the old royal route. Secure the road so the guild can bring supplies farther north."
+    },
+    "frontier-59-hard": {
+        "title": "Starfall Reach — Break the Royal Muster",
+        "briefing": "Watchers are gathering at the old royal muster ground. Break their assembled defense before they seal the roads."
+    },
+    "frontier-60-easy": {
+        "title": "Starfall Reach — Signs at the Crownroad’s End",
+        "briefing": "The last stretch of the Crownroad bears fresh signs of movement. Scout the road and clear the Void Skirmishers on its margins."
+    },
+    "frontier-60-normal": {
+        "title": "Starfall Reach — Clear the Crown’s Processional",
+        "briefing": "The royal processional remains passable, but an Astral patrol controls its terraces. Clear the route through to the upper gate."
+    },
+    "frontier-60-hard": {
+        "title": "Starfall Reach — Break the Crown’s Last Watch",
+        "briefing": "Astral Watchers hold the final fortified post on the Crownroad. Break their defense and open the approach to the old seat of royal power."
+    }
+}
