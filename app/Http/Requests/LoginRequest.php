@@ -18,11 +18,25 @@ class LoginRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
-            'password' => ['bail', 'required', 'string', 'max:72', function (string $attribute, string $value, \Closure $fail): void {
-                if (strlen($value) > 72 || str_contains($value, "\0")) {
-                    $fail('Enter a password of at most 72 UTF-8 bytes without null characters.');
-                }
-            }],
+            'password' => $this->passwordRules(),
         ];
+    }
+
+    protected function passwordRules(): array
+    {
+        return ['bail', 'required', 'string', 'max:72', function (string $attribute, string $value, \Closure $fail): void {
+            if (strlen($value) > 72 || str_contains($value, "\0")) {
+                $fail('Enter a password of at most 72 UTF-8 bytes without null characters.');
+            }
+        }];
+    }
+
+    protected function newPasswordRules(): array
+    {
+        return [...$this->passwordRules(), 'confirmed', function (string $attribute, string $value, \Closure $fail): void {
+            if (strlen($value) < 12) {
+                $fail('Enter a password of at least 12 UTF-8 bytes.');
+            }
+        }];
     }
 }

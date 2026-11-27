@@ -36,11 +36,11 @@ export interface Guild {
       raid_unlock: { title: string; suggested_level: number } | null
       quest_unlocks: { from: number; to: number }
       requirements: {
-        code: 'recruits' | 'victories' | 'distinct_quests' | 'hard_quest_win'
+        code: 'recruits' | 'hard_quest_win' | 'normal_quest_win' | 'additional_hard_quest_win' | 'normal_raid_win'
         current: number
         required: number
         met: boolean
-        quest?: { code: string; title: string; suggested_level: number } | null
+        encounters?: { code: string; title: string; suggested_level: number }[]
       }[]
     } | null
   }

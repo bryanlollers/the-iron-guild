@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'app');
 Route::view('/login', 'app')->name('login');
 Route::view('/register', 'app');
+Route::view('/forgot-password', 'app')->name('password.request');
+Route::view('/reset-password/{token}', 'app', headers: ['Referrer-Policy' => 'no-referrer', 'Cache-Control' => 'no-store'])
+    ->name('password.reset');
 if (app()->isLocal()) {
     Route::view('/docs', 'app')->name('docs.index');
 
@@ -67,6 +70,8 @@ Route::prefix('api/v1')->group(function (): void {
     }
     Route::post('/auth/register', [SessionController::class, 'register'])->middleware('throttle:5,1');
     Route::post('/auth/login', [SessionController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/auth/forgot-password', [SessionController::class, 'forgotPassword'])->middleware('throttle:5,1,password-link:');
+    Route::post('/auth/reset-password', [SessionController::class, 'resetPassword'])->middleware('throttle:10,1,password-reset:');
 
     Route::middleware('auth:web')->group(function (): void {
         Route::get('/auth/me', [SessionController::class, 'show']);

@@ -7,6 +7,7 @@ use App\Game\Guild\GuildHall;
 use App\Game\Roster\AdventurerClass;
 use App\Game\Roster\CharacterAttributes;
 use App\Models\Guild;
+use App\Models\Quest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\RecordsQuestOutcomes;
@@ -24,11 +25,10 @@ class GuildManagementTest extends TestCase
 
     public function test_hall_construction_matches_the_approved_costs_and_duration_curve(): void
     {
-        $progress = ['recruits' => 0, 'victories' => 0, 'distinct_quests' => 0, 'hard_quest_win' => 0];
         $durations = [];
         $costs = [];
         foreach (range(2, GuildHall::MAX_LEVEL) as $target) {
-            $upgrade = new GuildHall($target - 1)->nextUpgrade($progress, null);
+            $upgrade = new GuildHall($target - 1)->nextUpgrade([]);
             $durations[$target] = $upgrade['duration_seconds'];
             $costs[] = $upgrade['cost_gold'];
             $this->assertGreaterThan($durations[$target - 1] ?? 0, $durations[$target]);
@@ -290,7 +290,7 @@ class GuildManagementTest extends TestCase
             ->assertJsonPath('data.next_upgrade.roster_capacity', 10)
             ->assertJsonPath('data.next_upgrade.quest_unlocks', ['from' => 4, 'to' => 6])
             ->assertJsonPath('data.next_upgrade.recruitment', ['level' => 2, 'base_cost_gold' => 40])
-            ->assertJsonPath('data.next_upgrade.requirements.0.required', 3)
+            ->assertJsonPath('data.next_upgrade.requirements.0.required', 1)
             ->assertJsonPath('data.next_upgrade.requirements.1.current', 0);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
@@ -306,19 +306,21 @@ class GuildManagementTest extends TestCase
         $this->postJson('/api/v1/adventurers', ['offer_id' => $offer, 'name' => 'New Recruit'])
             ->assertConflict()->assertJsonPath('code', 'roster_full');
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])->assertUnprocessable();
-        $this->getJson('/api/v1/guild/hall')->assertJsonPath('data.next_upgrade.requirements.1.current', 2);
+        $this->getJson('/api/v1/guild/hall')->assertJsonPath('data.next_upgrade.requirements.1.current', 0);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
         $this->recordQuestOutcomes($guild, 'cellar-sweep', 1);
         $this->getJson('/api/v1/guild/hall')
-            ->assertJsonPath('data.next_upgrade.requirements.2.quest.title', 'The Broken Reliquary')
-            ->assertJsonPath('data.next_upgrade.requirements.2.met', false);
+            ->assertJsonPath('data.next_upgrade.requirements.0.encounters.0.title', 'The Broken Reliquary')
+            ->assertJsonPath('data.next_upgrade.requirements.0.met', false);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
         $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1, 'defeat');
         $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1, status: 'pending');
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])->assertConflict();
         $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1);
+        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])->assertConflict();
+        $this->recordQuestOutcomes($guild, 'roadside-watch', 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertOk()->assertJsonPath('data.roster_capacity', 6)
             ->assertJsonPath('data.upgrade_in_progress.due_at', now('UTC')->addMinutes(10)->toISOString());
@@ -342,23 +344,21 @@ class GuildManagementTest extends TestCase
         $this->getJson('/api/v1/recruitment-offers')->assertJsonPath('data.0.cost_gold', 50);
         $this->postJson('/api/v1/adventurers', ['offer_id' => $offer, 'name' => 'New Recruit'])->assertCreated()
             ->assertJsonPath('data.level', 2)->assertJsonPath('data.xp', 40);
-        $this->recordQuestOutcomes($guild, 'cellar-sweep', 4);
-        $this->getJson('/api/v1/guild')->assertJsonPath('data.hall.next_upgrade.requirements.1.current', 8)
-            ->assertJsonPath('data.hall.next_upgrade.requirements.2.current', 2);
+        $this->getJson('/api/v1/guild')->assertJsonPath('data.hall.next_upgrade.requirements.0.required', 6)
+            ->assertJsonPath('data.hall.next_upgrade.requirements.2.current', 0);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
-        $this->recordQuestOutcomes($guild, 'roadside-watch', 1);
-        $this->recordQuestOutcomes($guild, 'quarry-trouble', 1);
-        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])->assertConflict();
         $this->recordQuestOutcomes($guild, 'hold-of-the-white-banner', 1);
+        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])->assertConflict();
+        $this->recordQuestOutcomes($guild, 'the-bellows-below', 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])
             ->assertOk()->assertJsonPath('data.upgrade_in_progress.target_level', 3);
         $this->travel(50)->minutes();
         $this->getJson('/api/v1/guild/hall')->assertJsonPath('data.roster_capacity', 14)
             ->assertJsonPath('data.next_upgrade.target_level', 4)
-            ->assertJsonPath('data.next_upgrade.requirements.3.quest.title', 'The Last Watchfire')
-            ->assertJsonPath('data.next_upgrade.requirements.3.quest.suggested_level', 10)
-            ->assertJsonPath('data.next_upgrade.requirements.3.required', 1);
+            ->assertJsonPath('data.next_upgrade.requirements.0.encounters.0.title', 'The Last Watchfire')
+            ->assertJsonPath('data.next_upgrade.requirements.0.encounters.0.suggested_level', 10)
+            ->assertJsonCount(2, 'data.next_upgrade.requirements');
         $this->getJson('/api/v1/recruitment-offers')->assertJsonPath('data.0.level', 3);
         $this->assertSame(55, $guild->refresh()->gold);
 
@@ -367,6 +367,55 @@ class GuildManagementTest extends TestCase
             ->assertJsonPath('data.roster_capacity', 68)->assertJsonPath('data.next_upgrade', null);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 31])
             ->assertConflict()->assertJsonPath('code', 'hall_at_max_level');
+    }
+
+    public function test_hall_six_requires_the_first_normal_raid_even_with_both_quest_wins(): void
+    {
+        $this->seed();
+        $guild = $this->signIn(10000);
+        $guild->forceFill(['hall_level' => 5])->save();
+        foreach (['normal', 'hard'] as $difficulty) {
+            $quest = Quest::query()->whereNull('raid_hall_level')->where('suggested_level', 13)
+                ->where('difficulty', $difficulty)->sole();
+            $this->recordQuestOutcomes($guild, $quest->code, 1);
+        }
+
+        $this->recordQuestOutcomes($guild, 'raid-bellkeeper-hard', 1);
+        $this->getJson('/api/v1/guild/hall')
+            ->assertJsonPath('data.next_upgrade.requirements.2.encounters.0.code', 'raid-bellkeeper')
+            ->assertJsonPath('data.next_upgrade.requirements.2.met', false);
+        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 6])
+            ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
+
+        $this->recordQuestOutcomes($guild, 'raid-bellkeeper', 1);
+        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 6])
+            ->assertOk()->assertJsonPath('data.upgrade_in_progress.target_level', 6);
+    }
+
+    public function test_late_hall_requires_a_distinct_hard_win_only_if_the_band_has_multiple_levels(): void
+    {
+        $this->seed();
+        $guild = $this->signIn(200000);
+        $guild->forceFill(['hall_level' => 10])->save();
+        $this->assertSame(22, GuildHall::questCap(10));
+        $this->getJson('/api/v1/guild/hall')->assertJsonCount(2, 'data.next_upgrade.requirements');
+
+        $guild->forceFill(['hall_level' => 29])->save();
+        $requirements = $this->getJson('/api/v1/guild/hall')->assertJsonCount(4, 'data.next_upgrade.requirements')
+            ->json('data.next_upgrade.requirements');
+        $this->assertSame(58, $requirements[0]['encounters'][0]['suggested_level']);
+        $this->assertSame(57, $requirements[2]['encounters'][0]['suggested_level']);
+        $this->assertSame(27, Quest::findOrFail($requirements[3]['encounters'][0]['code'])->raid_hall_level);
+
+        $this->recordQuestOutcomes($guild, $requirements[0]['encounters'][0]['code'], 2);
+        foreach ([1, 3] as $index) {
+            $this->recordQuestOutcomes($guild, $requirements[$index]['encounters'][0]['code'], 1);
+        }
+        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 30])
+            ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
+        $this->recordQuestOutcomes($guild, $requirements[2]['encounters'][0]['code'], 1);
+        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 30])
+            ->assertOk()->assertJsonPath('data.upgrade_in_progress.target_level', 30);
     }
 
     public function test_saved_parties_preserve_slot_order_and_are_scoped_to_the_owner(): void

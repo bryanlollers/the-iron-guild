@@ -36,22 +36,7 @@ class Guild extends Model
         $next = null;
 
         if ($hall->level < GuildHall::MAX_LEVEL) {
-            $hardQuest = Quest::query()->whereNull('raid_hall_level')
-                ->where('suggested_level', GuildHall::questCap($hall->level))
-                ->where('difficulty', 'hard')->orderBy('code')->first(['code', 'title', 'suggested_level']);
-            $victories = $this->expeditions()->where('status', Expedition::COMPLETED)
-                ->where('outcome', CombatResult::VICTORY)
-                ->whereIn('quest_code', Quest::query()->whereNull('raid_hall_level')->select('code'))
-                ->toBase()
-                ->selectRaw('COUNT(*) AS victories, COUNT(DISTINCT quest_code) AS distinct_quests, MAX(CASE WHEN quest_code = ? THEN 1 ELSE 0 END) AS hard_quest_win', [$hardQuest?->code])
-                ->first();
-
-            $next = $hall->nextUpgrade([
-                'recruits' => $this->adventurers_count ?? $this->adventurers()->count(),
-                'victories' => (int) $victories->victories,
-                'distinct_quests' => (int) $victories->distinct_quests,
-                'hard_quest_win' => (int) $victories->hard_quest_win,
-            ], $hardQuest?->toArray());
+            $next = $hall->nextUpgrade($this->hallUpgradeRequirements($hall));
             $target = $next['target_level'];
             $next['duration_seconds'] = ResearchCatalog::adjust($next['duration_seconds'], -$this->researchEffect('hall_time'));
             $next['research_unlock'] = match ($target) {
@@ -95,6 +80,49 @@ class Guild extends Model
                 'due_at' => $this->hall_upgrade_due_at->toISOString(),
             ],
         ];
+    }
+
+    private function hallUpgradeRequirements(GuildHall $hall): array
+    {
+        $firstLevel = $hall->questBandStart();
+        $lastLevel = GuildHall::questCap($hall->level);
+        $quests = Quest::query()->whereNull('raid_hall_level')
+            ->whereBetween('suggested_level', [$firstLevel, $lastLevel])
+            ->whereIn('difficulty', ['normal', 'hard'])
+            ->orderByDesc('suggested_level')->orderBy('code')->get(['code', 'title', 'suggested_level', 'difficulty']);
+        $hardQuests = $quests->where('difficulty', 'hard');
+        $options = [
+            'hard_quest_win' => $hardQuests->where('suggested_level', $lastLevel)->take(1)->values()->toArray(),
+            'normal_quest_win' => $quests->where('difficulty', 'normal')->values()->toArray(),
+        ];
+
+        if ($hall->level + 1 >= 10 && $firstLevel < $lastLevel) {
+            $options['additional_hard_quest_win'] = $hardQuests->where('suggested_level', '<', $lastLevel)->values()->toArray();
+        }
+
+        $raidHallLevel = $hall->prerequisiteRaidHallLevel();
+        if ($raidHallLevel !== null) {
+            $options['normal_raid_win'] = Quest::query()->where('raid_hall_level', $raidHallLevel)
+                ->where('code', 'not like', '%-hard')->orderBy('code')->limit(1)->get(['code', 'title', 'suggested_level'])->toArray();
+        }
+
+        $won = $this->expeditions()->where('status', Expedition::COMPLETED)
+            ->where('outcome', CombatResult::VICTORY)
+            ->whereIn('quest_code', array_column(array_merge(...array_values($options)), 'code'))
+            ->distinct()->pluck('quest_code')->flip();
+
+        $requirements = [];
+        if ($hall->level === 2) {
+            $recruits = $this->adventurers_count ?? $this->adventurers()->count();
+            $requirements[] = ['code' => 'recruits', 'current' => $recruits, 'required' => 6, 'met' => $recruits >= 6];
+        }
+
+        foreach ($options as $code => $encounters) {
+            $met = array_any($encounters, static fn (array $encounter): bool => $won->has($encounter['code']));
+            $requirements[] = ['code' => $code, 'current' => (int) $met, 'required' => 1, 'met' => $met, 'encounters' => $encounters];
+        }
+
+        return $requirements;
     }
 
     public function effectiveResearchRanks(): array
