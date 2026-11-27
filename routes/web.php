@@ -27,7 +27,10 @@ if (app()->isLocal()) {
     ])->name('docs.world-map');
 
     Route::view('/docs/{document}', 'app')
-        ->where('document', '[A-Za-z0-9_-]+\.md')
+        ->whereIn('document', array_map(
+            static fn (string $file): string => preg_quote($file, '#'),
+            array_keys(DocumentationController::DOCUMENT_PATHS),
+        ))
         ->name('docs.show');
 }
 Route::view('/guild', 'app');

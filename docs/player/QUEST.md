@@ -8,7 +8,7 @@ This reference covers all 180 repeatable quests, with three difficulties at each
 - One expedition can run per quest. A guild can run up to its Guild Hall level in concurrent quest expeditions, with no shared adventurers. Adventurers still recovering cannot dispatch.
 - Victory grants gold, XP per member eligible to earn XP, material rolls within the listed inclusive ranges, and one item. At Guild Hall level 4 and above, 5% of victory gold, rounded down, goes to the participating adventurers. The table shows gross gold and base XP before research or adventurer payout.
 - Defeat grants half base XP before applicable modifiers and no gold, materials, or equipment. Adventurers at their current level cap earn no XP.
-- Easy quests award accessories, Normal quests award armor, and Hard quests award weapons. Each table lists the rarity odds for the single equipment roll and the overall available item-level range. Items cannot exceed the quest level. Quest loot tops out at Epic. Legendary equipment is available through raids and the Workshop.
+- Easy quests award accessories, Normal quests award armor, and Hard quests award weapons. Easy quests from levels 20–60 have a 2% chance on victory to award an Epic accessory at the quest's item level. Each table lists the rarity odds for the single equipment roll and the overall available item-level range. Items cannot exceed the quest level. Quest loot tops out at Epic. Legendary equipment is available through raids and the Workshop.
 - Quest timers scale proportionally to a three-hour maximum, with a one-minute base minimum. Base duration uses hours, minutes, and seconds. Research may change duration, rewards, and bonus material odds. The Contract Board and Gear Sources tab show the named item pools.
 
 ## Quests and loot tables
@@ -195,7 +195,7 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 | frontier-19-easy | frontier-19-easy-scout, frontier-19-easy-scout | Fenwood 2-4; Fenward Amber 1-2 | 16–18 | Common 75%, Uncommon 22%, Rare 3% |
 | frontier-20-hard | frontier-20-hard-guard, frontier-20-hard-scout, frontier-20-hard-guard, frontier-20-hard-scout | Fenward Iron Ore 4-8; Fenward Amber 1-2; Fenwood 1-3 | 20 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-20-normal | frontier-20-normal-guard, frontier-20-normal-scout, frontier-20-normal-scout | Fenward Iron Ore 3-6; Fenward Amber 1; Marsh Hide 1-2; Reed Linen 1-2 | 18–20 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-20-easy | frontier-20-easy-scout, frontier-20-easy-scout | Fenwood 2-4; Fenward Amber 1-2 | 17–19 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-20-easy | frontier-20-easy-scout, frontier-20-easy-scout | Fenwood 2-4; Fenward Amber 1-2 | 17–20 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 
 ### Glassmere
 
@@ -236,34 +236,34 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 | --- | --- | --- | --- | --- |
 | frontier-21-hard | frontier-21-hard-guard, frontier-21-hard-scout, frontier-21-hard-guard, frontier-21-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 21 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-21-normal | frontier-21-normal-guard, frontier-21-normal-scout, frontier-21-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 19–21 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-21-easy | frontier-21-easy-scout, frontier-21-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 18–20 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-21-easy | frontier-21-easy-scout, frontier-21-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 18–21 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-22-hard | frontier-22-hard-guard, frontier-22-hard-scout, frontier-22-hard-guard, frontier-22-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 21–22 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-22-normal | frontier-22-normal-guard, frontier-22-normal-scout, frontier-22-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 20–22 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-22-easy | frontier-22-easy-scout, frontier-22-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 19–21 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-22-easy | frontier-22-easy-scout, frontier-22-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 19–22 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-23-hard | frontier-23-hard-guard, frontier-23-hard-scout, frontier-23-hard-guard, frontier-23-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 23 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-23-normal | frontier-23-normal-guard, frontier-23-normal-scout, frontier-23-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 21–23 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-23-easy | frontier-23-easy-scout, frontier-23-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 20–22 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-23-easy | frontier-23-easy-scout, frontier-23-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 20–23 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-24-hard | frontier-24-hard-guard, frontier-24-hard-scout, frontier-24-hard-guard, frontier-24-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 24 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-24-normal | frontier-24-normal-guard, frontier-24-normal-scout, frontier-24-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 22–24 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-24-easy | frontier-24-easy-scout, frontier-24-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 21–23 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-24-easy | frontier-24-easy-scout, frontier-24-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 21–24 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-25-hard | frontier-25-hard-guard, frontier-25-hard-scout, frontier-25-hard-guard, frontier-25-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 25 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-25-normal | frontier-25-normal-guard, frontier-25-normal-scout, frontier-25-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 23–25 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-25-easy | frontier-25-easy-scout, frontier-25-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 22–24 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-25-easy | frontier-25-easy-scout, frontier-25-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 22–25 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-26-hard | frontier-26-hard-guard, frontier-26-hard-scout, frontier-26-hard-guard, frontier-26-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 26 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-26-normal | frontier-26-normal-guard, frontier-26-normal-scout, frontier-26-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 24–26 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-26-easy | frontier-26-easy-scout, frontier-26-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 23–25 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-26-easy | frontier-26-easy-scout, frontier-26-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 23–26 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-27-hard | frontier-27-hard-guard, frontier-27-hard-scout, frontier-27-hard-guard, frontier-27-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 26–27 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-27-normal | frontier-27-normal-guard, frontier-27-normal-scout, frontier-27-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 25–27 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-27-easy | frontier-27-easy-scout, frontier-27-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 24–26 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-27-easy | frontier-27-easy-scout, frontier-27-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 24–27 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-28-hard | frontier-28-hard-guard, frontier-28-hard-scout, frontier-28-hard-guard, frontier-28-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 28 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-28-normal | frontier-28-normal-guard, frontier-28-normal-scout, frontier-28-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 26–28 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-28-easy | frontier-28-easy-scout, frontier-28-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 25–27 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-28-easy | frontier-28-easy-scout, frontier-28-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 25–28 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-29-hard | frontier-29-hard-guard, frontier-29-hard-scout, frontier-29-hard-guard, frontier-29-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 29 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-29-normal | frontier-29-normal-guard, frontier-29-normal-scout, frontier-29-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 27–29 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-29-easy | frontier-29-easy-scout, frontier-29-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 26–28 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-29-easy | frontier-29-easy-scout, frontier-29-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 26–29 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-30-hard | frontier-30-hard-guard, frontier-30-hard-scout, frontier-30-hard-guard, frontier-30-hard-scout | Glass Silk 4-8; Mirror Pearl 1-2; Silvervein Ore 1-3; Glassmere Yew 1-3 | 30 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-30-normal | frontier-30-normal-guard, frontier-30-normal-scout, frontier-30-normal-scout | Glass Silk 3-6; Mirror Pearl 1; Silvervein Ore 1-2; Mirrorhide 1-2 | 28–30 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-30-easy | frontier-30-easy-scout, frontier-30-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 27–29 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-30-easy | frontier-30-easy-scout, frontier-30-easy-scout | Glass Silk 2-4; Glassmere Yew 1-2; Mirror Pearl 1-2 | 27–30 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 
 ### Ember March
 
@@ -304,34 +304,34 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 | --- | --- | --- | --- | --- |
 | frontier-31-hard | frontier-31-hard-guard, frontier-31-hard-scout, frontier-31-hard-guard, frontier-31-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 31 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-31-normal | frontier-31-normal-guard, frontier-31-normal-scout, frontier-31-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 29–31 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-31-easy | frontier-31-easy-scout, frontier-31-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 28–30 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-31-easy | frontier-31-easy-scout, frontier-31-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 28–31 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-32-hard | frontier-32-hard-guard, frontier-32-hard-scout, frontier-32-hard-guard, frontier-32-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 31–32 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-32-normal | frontier-32-normal-guard, frontier-32-normal-scout, frontier-32-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 30–32 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-32-easy | frontier-32-easy-scout, frontier-32-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 29–31 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-32-easy | frontier-32-easy-scout, frontier-32-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 29–32 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-33-hard | frontier-33-hard-guard, frontier-33-hard-scout, frontier-33-hard-guard, frontier-33-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 33 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-33-normal | frontier-33-normal-guard, frontier-33-normal-scout, frontier-33-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 31–33 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-33-easy | frontier-33-easy-scout, frontier-33-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 30–32 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-33-easy | frontier-33-easy-scout, frontier-33-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 30–33 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-34-hard | frontier-34-hard-guard, frontier-34-hard-scout, frontier-34-hard-guard, frontier-34-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 34 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-34-normal | frontier-34-normal-guard, frontier-34-normal-scout, frontier-34-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 32–34 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-34-easy | frontier-34-easy-scout, frontier-34-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 31–33 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-34-easy | frontier-34-easy-scout, frontier-34-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 31–34 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-35-hard | frontier-35-hard-guard, frontier-35-hard-scout, frontier-35-hard-guard, frontier-35-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 35 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-35-normal | frontier-35-normal-guard, frontier-35-normal-scout, frontier-35-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 33–35 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-35-easy | frontier-35-easy-scout, frontier-35-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 32–34 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-35-easy | frontier-35-easy-scout, frontier-35-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 32–35 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-36-hard | frontier-36-hard-guard, frontier-36-hard-scout, frontier-36-hard-guard, frontier-36-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 36 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-36-normal | frontier-36-normal-guard, frontier-36-normal-scout, frontier-36-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 34–36 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-36-easy | frontier-36-easy-scout, frontier-36-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 33–35 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-36-easy | frontier-36-easy-scout, frontier-36-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 33–36 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-37-hard | frontier-37-hard-guard, frontier-37-hard-scout, frontier-37-hard-guard, frontier-37-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 36–37 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-37-normal | frontier-37-normal-guard, frontier-37-normal-scout, frontier-37-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 35–37 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-37-easy | frontier-37-easy-scout, frontier-37-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 34–36 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-37-easy | frontier-37-easy-scout, frontier-37-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 34–37 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-38-hard | frontier-38-hard-guard, frontier-38-hard-scout, frontier-38-hard-guard, frontier-38-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 38 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-38-normal | frontier-38-normal-guard, frontier-38-normal-scout, frontier-38-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 36–38 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-38-easy | frontier-38-easy-scout, frontier-38-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 35–37 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-38-easy | frontier-38-easy-scout, frontier-38-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 35–38 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-39-hard | frontier-39-hard-guard, frontier-39-hard-scout, frontier-39-hard-guard, frontier-39-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 39 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-39-normal | frontier-39-normal-guard, frontier-39-normal-scout, frontier-39-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 37–39 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-39-easy | frontier-39-easy-scout, frontier-39-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 36–38 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-39-easy | frontier-39-easy-scout, frontier-39-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 36–39 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-40-hard | frontier-40-hard-guard, frontier-40-hard-scout, frontier-40-hard-guard, frontier-40-hard-scout | Ember Steel 4-8; Kiln Heart 1-2; Embersteel Ore 1-3; Cinder Oak 1-3 | 40 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-40-normal | frontier-40-normal-guard, frontier-40-normal-scout, frontier-40-normal-scout | Ember Steel 3-6; Kiln Heart 1; Embersteel Ore 1-2; Kiln Hide 1-2; Emberweave 1-2 | 38–40 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-40-easy | frontier-40-easy-scout, frontier-40-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 37–39 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-40-easy | frontier-40-easy-scout, frontier-40-easy-scout | Ember Steel 2-4; Cinder Oak 1-2; Kiln Heart 1-2 | 37–40 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 
 ### Frostgate
 
@@ -372,34 +372,34 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 | --- | --- | --- | --- | --- |
 | frontier-41-hard | frontier-41-hard-guard, frontier-41-hard-scout, frontier-41-hard-guard, frontier-41-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 41 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-41-normal | frontier-41-normal-guard, frontier-41-normal-scout, frontier-41-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 39–41 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-41-easy | frontier-41-easy-scout, frontier-41-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 38–40 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-41-easy | frontier-41-easy-scout, frontier-41-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 38–41 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-42-hard | frontier-42-hard-guard, frontier-42-hard-scout, frontier-42-hard-guard, frontier-42-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 41–42 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-42-normal | frontier-42-normal-guard, frontier-42-normal-scout, frontier-42-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 40–42 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-42-easy | frontier-42-easy-scout, frontier-42-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 39–41 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-42-easy | frontier-42-easy-scout, frontier-42-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 39–42 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-43-hard | frontier-43-hard-guard, frontier-43-hard-scout, frontier-43-hard-guard, frontier-43-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 43 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-43-normal | frontier-43-normal-guard, frontier-43-normal-scout, frontier-43-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 41–43 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-43-easy | frontier-43-easy-scout, frontier-43-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 40–42 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-43-easy | frontier-43-easy-scout, frontier-43-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 40–43 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-44-hard | frontier-44-hard-guard, frontier-44-hard-scout, frontier-44-hard-guard, frontier-44-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 44 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-44-normal | frontier-44-normal-guard, frontier-44-normal-scout, frontier-44-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 42–44 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-44-easy | frontier-44-easy-scout, frontier-44-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 41–43 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-44-easy | frontier-44-easy-scout, frontier-44-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 41–44 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-45-hard | frontier-45-hard-guard, frontier-45-hard-scout, frontier-45-hard-guard, frontier-45-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 45 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-45-normal | frontier-45-normal-guard, frontier-45-normal-scout, frontier-45-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 43–45 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-45-easy | frontier-45-easy-scout, frontier-45-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 42–44 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-45-easy | frontier-45-easy-scout, frontier-45-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 42–45 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-46-hard | frontier-46-hard-guard, frontier-46-hard-scout, frontier-46-hard-guard, frontier-46-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 46 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-46-normal | frontier-46-normal-guard, frontier-46-normal-scout, frontier-46-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 44–46 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-46-easy | frontier-46-easy-scout, frontier-46-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 43–45 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-46-easy | frontier-46-easy-scout, frontier-46-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 43–46 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-47-hard | frontier-47-hard-guard, frontier-47-hard-scout, frontier-47-hard-guard, frontier-47-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 46–47 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-47-normal | frontier-47-normal-guard, frontier-47-normal-scout, frontier-47-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 45–47 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-47-easy | frontier-47-easy-scout, frontier-47-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 44–46 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-47-easy | frontier-47-easy-scout, frontier-47-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 44–47 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-48-hard | frontier-48-hard-guard, frontier-48-hard-scout, frontier-48-hard-guard, frontier-48-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 48 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-48-normal | frontier-48-normal-guard, frontier-48-normal-scout, frontier-48-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 46–48 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-48-easy | frontier-48-easy-scout, frontier-48-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 45–47 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-48-easy | frontier-48-easy-scout, frontier-48-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 45–48 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-49-hard | frontier-49-hard-guard, frontier-49-hard-scout, frontier-49-hard-guard, frontier-49-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 49 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-49-normal | frontier-49-normal-guard, frontier-49-normal-scout, frontier-49-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 47–49 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-49-easy | frontier-49-easy-scout, frontier-49-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 46–48 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-49-easy | frontier-49-easy-scout, frontier-49-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 46–49 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-50-hard | frontier-50-hard-guard, frontier-50-hard-scout, frontier-50-hard-guard, frontier-50-hard-scout | Frost Silver 4-8; Glacier Opal 1-2; Starforged Ore 1-3; Rime Pine 1-3 | 50 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-50-normal | frontier-50-normal-guard, frontier-50-normal-scout, frontier-50-normal-scout | Frost Silver 3-6; Glacier Opal 1; Starforged Ore 1-2; Glacier Hide 1-2; Rimespun Fiber 1-2 | 48–50 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-50-easy | frontier-50-easy-scout, frontier-50-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 47–49 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-50-easy | frontier-50-easy-scout, frontier-50-easy-scout | Frost Silver 2-4; Rime Pine 1-2; Glacier Opal 1-2 | 47–50 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 
 ### Starfall Reach
 
@@ -440,31 +440,31 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 | --- | --- | --- | --- | --- |
 | frontier-51-hard | frontier-51-hard-guard, frontier-51-hard-scout, frontier-51-hard-guard, frontier-51-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 51 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-51-normal | frontier-51-normal-guard, frontier-51-normal-scout, frontier-51-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 49–51 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-51-easy | frontier-51-easy-scout, frontier-51-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 48–50 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-51-easy | frontier-51-easy-scout, frontier-51-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 48–51 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-52-hard | frontier-52-hard-guard, frontier-52-hard-scout, frontier-52-hard-guard, frontier-52-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 51–52 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-52-normal | frontier-52-normal-guard, frontier-52-normal-scout, frontier-52-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 50–52 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-52-easy | frontier-52-easy-scout, frontier-52-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 49–51 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-52-easy | frontier-52-easy-scout, frontier-52-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 49–52 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-53-hard | frontier-53-hard-guard, frontier-53-hard-scout, frontier-53-hard-guard, frontier-53-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 53 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-53-normal | frontier-53-normal-guard, frontier-53-normal-scout, frontier-53-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 51–53 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-53-easy | frontier-53-easy-scout, frontier-53-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 50–52 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-53-easy | frontier-53-easy-scout, frontier-53-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 50–53 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-54-hard | frontier-54-hard-guard, frontier-54-hard-scout, frontier-54-hard-guard, frontier-54-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 54 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-54-normal | frontier-54-normal-guard, frontier-54-normal-scout, frontier-54-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 52–54 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-54-easy | frontier-54-easy-scout, frontier-54-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 51–53 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-54-easy | frontier-54-easy-scout, frontier-54-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 51–54 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-55-hard | frontier-55-hard-guard, frontier-55-hard-scout, frontier-55-hard-guard, frontier-55-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 55 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-55-normal | frontier-55-normal-guard, frontier-55-normal-scout, frontier-55-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 53–55 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-55-easy | frontier-55-easy-scout, frontier-55-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 52–54 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-55-easy | frontier-55-easy-scout, frontier-55-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 52–55 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-56-hard | frontier-56-hard-guard, frontier-56-hard-scout, frontier-56-hard-guard, frontier-56-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 56 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-56-normal | frontier-56-normal-guard, frontier-56-normal-scout, frontier-56-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 54–56 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-56-easy | frontier-56-easy-scout, frontier-56-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 53–55 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-56-easy | frontier-56-easy-scout, frontier-56-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 53–56 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-57-hard | frontier-57-hard-guard, frontier-57-hard-scout, frontier-57-hard-guard, frontier-57-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 56–57 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-57-normal | frontier-57-normal-guard, frontier-57-normal-scout, frontier-57-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 55–57 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-57-easy | frontier-57-easy-scout, frontier-57-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 54–56 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-57-easy | frontier-57-easy-scout, frontier-57-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 54–57 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-58-hard | frontier-58-hard-guard, frontier-58-hard-scout, frontier-58-hard-guard, frontier-58-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 58 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-58-normal | frontier-58-normal-guard, frontier-58-normal-scout, frontier-58-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 56–58 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-58-easy | frontier-58-easy-scout, frontier-58-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 55–57 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-58-easy | frontier-58-easy-scout, frontier-58-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 55–58 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-59-hard | frontier-59-hard-guard, frontier-59-hard-scout, frontier-59-hard-guard, frontier-59-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 59 | Uncommon 35%, Rare 50%, Epic 15% |
 | frontier-59-normal | frontier-59-normal-guard, frontier-59-normal-scout, frontier-59-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 57–59 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
-| frontier-59-easy | frontier-59-easy-scout, frontier-59-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 56–58 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-59-easy | frontier-59-easy-scout, frontier-59-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 56–59 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |
 | frontier-60-hard | frontier-60-hard-guard, frontier-60-hard-scout, frontier-60-hard-guard, frontier-60-hard-scout | Starweave 4-8; Astral Prism 1-2; Crown Ore 1-3; Starfall Yew 1-3 | 60 | Uncommon 35%, Rare 48%, Epic 17% |
 | frontier-60-normal | frontier-60-normal-guard, frontier-60-normal-scout, frontier-60-normal-scout | Starweave 3-6; Astral Prism 1; Crown Ore 1-2; Astral Hide 1-2 | 58–60 | Common 30%, Uncommon 50%, Rare 18%, Epic 2% |
 | frontier-60-easy | frontier-60-easy-scout, frontier-60-easy-scout | Starweave 2-4; Starfall Yew 1-2; Astral Prism 1-2 | 57–60 | Common 73%, Uncommon 22%, Rare 3%, Epic 2% |

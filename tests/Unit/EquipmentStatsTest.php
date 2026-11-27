@@ -4,7 +4,7 @@ namespace Tests\Unit;
 
 use App\Game\Combat\Combatant;
 use App\Game\Combat\CombatPower;
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Combat\Fighter;
 use App\Game\Inventory\EquipmentDrops;
 use App\Game\Inventory\EquipmentStats;
@@ -251,8 +251,8 @@ final class EquipmentStatsTest extends TestCase
         for ($index = 0; $index < 32; $index++) {
             $seed = str_repeat('r', 32);
             $this->assertSame(
-                CombatRulesV2::attack($attacker, $old, $seed, $index),
-                CombatRulesV2::attack($attacker, $new, $seed, $index),
+                CombatRules::attack($attacker, $old, $seed, $index),
+                CombatRules::attack($attacker, $new, $seed, $index),
             );
         }
     }

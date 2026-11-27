@@ -5,6 +5,7 @@ import { AdventurerScreen, RosterScreen } from '../features/adventurers/RosterSc
 import { HallScreen } from '../features/guild/HallScreen'
 import { PartiesScreen, PartyScreen } from '../features/parties/PartyScreens'
 import { ContractBoardTabs, QuestBoard, SiegePreview } from '../features/quests/QuestBoard'
+import { siegePreviewEnabled } from '../features/quests/siegePreview'
 import { ExpeditionHistory, ExpeditionScreen } from '../features/expeditions/ExpeditionScreens'
 import { RecruitmentScreen } from '../features/recruitment/RecruitmentScreen'
 import { InventoryScreen } from '../features/inventory/InventoryScreen'
@@ -53,6 +54,8 @@ function ContractBoardRoute({ guild, onGuildChanged, notifications }: {
     onLogOpened: () => void notifications.markSectionsRead(['expeditions', 'raids']),
   }
   if (params.get('tab') === 'siege') {
+    if (!siegePreviewEnabled) return <ContractBoardRedirect />
+
     return <GuildPage title="Contract Board" art="raids">
       <ContractBoardTabs tab="siege" hallLevel={guild.hall.level} {...navigation} />
       <SiegePreview />

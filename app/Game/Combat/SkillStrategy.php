@@ -84,7 +84,7 @@ final class SkillStrategy
                 $healing = $actor->combatant->profile['healing'];
                 $renewal = $skills['renewal']['effect'] ?? 0;
                 $estimate = static fn (Fighter $target, int $power): int => ($actor->combatant->profile['healing_from_attack'] ?? false)
-                    ? CombatRulesV2::restoredHp($actor, $target, max(1, intdiv($healing * $power, 100)))
+                    ? CombatRules::restoredHp($actor, $target, max(1, intdiv($healing * $power, 100)))
                     : min($target->combatant->maxHp - $target->hp, intdiv($healing * $power * $target->healingReceivedPercent, 10000));
                 $restored = array_sum(array_map(
                     static fn (Fighter $friend): int => $estimate($friend, $renewal),

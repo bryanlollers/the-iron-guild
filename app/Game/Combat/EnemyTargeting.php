@@ -6,8 +6,6 @@ use App\Game\Roster\AdventurerClass;
 
 final class EnemyTargeting
 {
-    public const RULESET_VERSION = 4;
-
     /**
      * Candidates are ordered by saved party, then local slot.
      *
@@ -60,37 +58,6 @@ final class EnemyTargeting
             'targeting_strategy' => $strategy,
             'targeting_reason' => $reason,
         ];
-    }
-
-    /**
-     * Legacy targeting for sealed expeditions under earlier rulesets.
-     *
-     * @param  non-empty-list<Fighter>  $targets
-     */
-    public static function choose(Fighter $enemy, array $targets, string $seed, int $index, int $round, ?OpeningSkills $opening, bool $alternatingLanes): Fighter
-    {
-        $profile = $enemy->combatant->profile;
-        if ($alternatingLanes) {
-            $lane = array_values(array_filter($targets, static fn (Fighter $target): bool => ($target->slot <= 4) === ($round % 2 === 1)));
-            $targets = $lane === [] ? $targets : $lane;
-        }
-
-        if ($profile['pressure_second_slot'] ?? false) {
-            return array_find($targets, static fn (Fighter $target): bool => ($target->slot - 1) % 4 === 1) ?? $targets[0];
-        }
-        $warrior = $opening?->owner(AdventurerClass::Warrior);
-        if (! $alternatingLanes && ($profile['tauntable'] ?? true) && in_array($warrior, $targets, true)) {
-            return $warrior;
-        }
-
-        return match ($profile['targeting'] ?? 'frontline') {
-            'random' => self::random($targets, $enemy, $seed, $index),
-            'lowest_hp_percent' => self::lowestHealth($targets),
-            'cleric' => array_find($targets, static fn (Fighter $target): bool => $target->combatant->class === AdventurerClass::Cleric) ?? $targets[0],
-            'caster' => array_find($targets, static fn (Fighter $target): bool => $target->combatant->class === AdventurerClass::Mage)
-                ?? array_find($targets, static fn (Fighter $target): bool => $target->combatant->class === AdventurerClass::Cleric) ?? $targets[0],
-            default => $targets[0],
-        };
     }
 
     private static function fixedTarget(array $targets, array $localTargets, array $profile, int $round, bool $alternatingLanes): Fighter

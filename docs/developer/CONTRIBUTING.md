@@ -30,7 +30,7 @@ For example, after `v0.1.0`, replay fixes and docs updates can ship as `v0.1.1`.
 ## Cutting a release
 
 1. Review the changes on `develop` since the last release tag. Agree on the scope and version, and collect player-facing changes and deployment requirements from the merged PRs.
-2. Branch from `develop` using a name such as `release/0.1.1` and target `main` with the release PR. Update `package.json` and `package-lock.json` together, and add the version and release date to [CHANGELOG.md](../CHANGELOG.md). Use **Added**, **Changed**, **Fixed**, and **Removed** where applicable. Releases can cover several days, and releases on the same day each get their own version.
+2. Branch from `develop` using a name such as `release/0.1.1` and target `main` with the release PR. Update `package.json` and `package-lock.json` together, and add the version and release date to [CHANGELOG.md](../../CHANGELOG.md). Use **Added**, **Changed**, **Fixed**, and **Removed** where applicable. Releases can cover several days, and releases on the same day each get their own version.
 3. Verify the production build and relevant tests, then use a merge commit for the release PR to preserve the history shared with `develop`. Tag the resulting `main` commit (for example, `v0.1.1`). Use the changelog entry for the GitHub release notes and include any required migration or seeding commands.
 4. Deploy with the Make target that matches the release. See the [local deployment guide](LOCAL_DEPLOYMENT.md). The footer displays the new package version after the frontend is rebuilt.
 5. Merge `main` back into `develop` through a PR using a merge commit so the version and release notes are available for the next development cycle. Keep published tags and entries fixed.

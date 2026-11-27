@@ -3,7 +3,7 @@
 namespace App\Game\Roster;
 
 use App\Game\Combat\ClassSkills;
-use App\Game\Combat\CombatRulesV2;
+use App\Game\Combat\CombatRules;
 use App\Game\Combat\OpeningSkills;
 
 final class CharacterAttributes
@@ -133,12 +133,12 @@ final class CharacterAttributes
             'max_mp' => $baseMp + 3 * $attributes['int'],
             'magic_defense' => $magicDefense + max(1, intdiv($attributes['int'], 4)),
             'speed' => $attributes['agi'] + ($turnBased ? $equipmentSpeed : 0),
-            'evasion' => CombatRulesV2::evasion($attributes['agi']),
-            'block_chance' => CombatRulesV2::blockChance($attributes['str']),
+            'evasion' => CombatRules::evasion($attributes['agi']),
+            'block_chance' => CombatRules::blockChance($attributes['str']),
             ...($legacySkills ? [
-                'attack_speed' => CombatRulesV2::actionRate($attributes['agi']),
-                'cast_speed' => CombatRulesV2::actionRate($attributes['agi']),
-            ] : ($turnBased ? [] : ['action_speed' => CombatRulesV2::actionRate($attributes['agi'])])),
+                'attack_speed' => CombatRules::actionRate($attributes['agi']),
+                'cast_speed' => CombatRules::actionRate($attributes['agi']),
+            ] : ($turnBased ? [] : ['action_speed' => CombatRules::actionRate($attributes['agi'])])),
             'accuracy_bonus' => $caster ? null : $attributes['dex'] * 3,
             'crit' => 5,
             'crit_damage' => 50,
@@ -157,7 +157,7 @@ final class CharacterAttributes
                 $derived[$stat] = self::scale($derived[$stat], $percentages[$stat] ?? 0);
             }
         } elseif (! $turnBased) {
-            $derived['action_speed'] = min(CombatRulesV2::MAX_ACTION_SPEED, self::scale($derived['action_speed'],
+            $derived['action_speed'] = min(CombatRules::MAX_ACTION_SPEED, self::scale($derived['action_speed'],
                 ($percentages['action_speed'] ?? 0) + ($percentages['attack_speed'] ?? 0) + ($percentages['cast_speed'] ?? 0)));
         }
         $derived['crit'] = min(100, $derived['crit'] + ($percentages['crit'] ?? 0));

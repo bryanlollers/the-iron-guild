@@ -6,10 +6,6 @@ final class Fighter
 {
     public int $hp;
 
-    public int $legacyStamina;
-
-    public bool $spent = false;
-
     public int $nextHeal = 0;
 
     public int $actions = 0;
@@ -20,7 +16,7 @@ final class Fighter
 
     public int $nextTick = 0;
 
-    public ?int $initiativeInterval = null;
+    public readonly int $initiativeInterval;
 
     public bool $delayed = false;
 
@@ -46,7 +42,7 @@ final class Fighter
     ) {
         $this->boss = ! $ally && (($combatant->profile['boss'] ?? false) || isset($combatant->profile['enrage_round']));
         $this->hp = $combatant->maxHp;
-        $this->legacyStamina = $combatant->profile['stamina'] ?? 0;
+        $this->initiativeInterval = CombatRules::initiativeInterval($combatant->speed);
         $this->mp = $combatant->profile['max_mp'] ?? 0;
     }
 
@@ -72,13 +68,8 @@ final class Fighter
             return 0;
         }
 
-        return $this->boss ? intdiv($this->timingInterval() * 30, 100) - $this->pendingDelay
+        return $this->boss ? intdiv($this->initiativeInterval * 30, 100) - $this->pendingDelay
             : ($this->delayed ? 0 : PHP_INT_MAX);
-    }
-
-    public function timingInterval(): int
-    {
-        return $this->initiativeInterval ?? CombatRulesV2::ticksBetweenActions($this->combatant);
     }
 
     public function effect(string $code): ?array

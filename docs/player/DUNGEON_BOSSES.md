@@ -260,7 +260,7 @@ Healing received starts at 75% on Normal, 50% on the first four Hard raids, and 
 
 ## Turn-based raid balancing baseline
 
-New dispatches snapshot the lane deadline, boss timing, and combat ruleset. Older expeditions settle using their saved rules. Enrage starts before the first action of its configured turn. An objective penalty can start it earlier.
+Dispatches snapshot the lane deadline, boss timing, and combat ruleset. Completed journals retain their original results. Enrage starts before the first action of its configured turn. An objective penalty can start it earlier.
 
 Before enrage, the Boss marks one living adventurer at the end of Turn 2. Marked Strike lands at the end of Turn 3 and repeats every three turns. The strike uses 100% of Boss Attack at Hall tiers 3–9, 125% at 12–21, and 150% at 24–30 across both modes. It always hits, and Defense, Block, Guard, and barriers can mitigate it. The mark expires if its target falls before impact.
 

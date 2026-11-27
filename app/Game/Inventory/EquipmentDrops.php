@@ -7,6 +7,8 @@ use App\Game\Roster\Progression;
 
 final class EquipmentDrops
 {
+    private const MIN_EPIC_QUEST_LEVEL = 20;
+
     private const WEIGHTS = [
         'easy' => ['common' => 75, 'uncommon' => 22, 'rare' => 3],
         'normal' => ['common' => 30, 'uncommon' => 50, 'rare' => 18, 'epic' => 2],
@@ -16,7 +18,7 @@ final class EquipmentDrops
     public static function weights(int $level, string $difficulty): array
     {
         $weights = self::WEIGHTS[$difficulty];
-        if ($difficulty === 'easy' && $level === Progression::MAX_LEVEL) {
+        if ($difficulty === 'easy' && $level >= self::MIN_EPIC_QUEST_LEVEL) {
             $weights['epic'] = 2;
             $weights['common'] -= $weights['epic'];
         }
@@ -25,7 +27,7 @@ final class EquipmentDrops
             $weights['epic'] = 17;
         }
 
-        foreach (['epic' => [20, 'rare'], 'rare' => [4, 'uncommon']] as $rarity => [$minimum, $fallback]) {
+        foreach (['epic' => [self::MIN_EPIC_QUEST_LEVEL, 'rare'], 'rare' => [4, 'uncommon']] as $rarity => [$minimum, $fallback]) {
             if ($level < $minimum && isset($weights[$rarity])) {
                 $weights[$fallback] += $weights[$rarity];
                 unset($weights[$rarity]);

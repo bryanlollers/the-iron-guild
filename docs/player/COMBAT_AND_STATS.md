@@ -104,12 +104,12 @@ Combat Power (CP) adds 100 points per character level, 20 points per permanent a
 
 Party and raid group total CP sums the current scores of their members. Equipment comparisons show the projected CP after the swap. Level requirements, composition, formation, and encounter mechanics still affect the outcome.
 
-Older expedition snapshots retain their saved CP or use the matching legacy calculation. See [CombatPower.php](../app/Game/Combat/CombatPower.php) for the current and legacy calculations.
+Older expedition snapshots retain their saved CP or use the matching legacy calculation. See [CombatPower.php](../../app/Game/Combat/CombatPower.php) for the current and legacy calculations.
 
 ## Implementation references
 
-- [Character attributes and combat profiles](../app/Game/Roster/CharacterAttributes.php)
-- [XP progression](../app/Game/Roster/Progression.php) and [Guild Hall caps](../app/Game/Guild/GuildHall.php)
-- [Combat rules](../app/Game/Combat/CombatRulesV2.php) and [Class skills](../app/Game/Combat/ClassSkills.php)
-- [Equipment stat generation](../app/Game/Inventory/EquipmentStats.php)
-- [Combat Power](../app/Game/Combat/CombatPower.php)
+- [Character attributes and combat profiles](../../app/Game/Roster/CharacterAttributes.php)
+- [XP progression](../../app/Game/Roster/Progression.php) and [Guild Hall caps](../../app/Game/Guild/GuildHall.php)
+- [Combat rules](../../app/Game/Combat/CombatRules.php) and [Class skills](../../app/Game/Combat/ClassSkills.php)
+- [Equipment stat generation](../../app/Game/Inventory/EquipmentStats.php)
+- [Combat Power](../../app/Game/Combat/CombatPower.php)
