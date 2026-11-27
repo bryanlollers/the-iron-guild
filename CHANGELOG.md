@@ -1,0 +1,42 @@
+# Changelog
+
+This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/CONTRIBUTING.md) for versioning and release steps.
+
+## v0.1.0 · November 27, 2026
+
+Initial repository release.
+
+### Added
+
+- The core guild-management game includes recruitment, equipment, saved parties and raid groups, Guild Hall upgrades, research, achievements, a Workshop, 180 quests, and ten dungeons with Normal and Hard modes.
+- New quest and raid journals can download Replay JSON with turn order, actions, damage, healing, and raid objective results.
+- **Watch Replay** opens an interactive window sized to the available screen. It uses the guild parchment, shows combatant stats and raid checkpoints, and can close its window when returning to the journal.
+- Every displayed combat stat has a tooltip explaining its effect, including how Attack drives Cleric healing.
+- Guild Overview shows the combined Combat Power of the roster.
+- Dungeon raid bosses use Marked Strike. They target one adventurer every three turns before enrage, with damage scaling from 100% to 125% to 150% by raid tier.
+- A transparent, borderless footer sits just below the parchment and shows the build version on the right. It stays at the bottom of the viewport on short pages.
+- The local docs reader keeps navigation at `/docs` and provides copy buttons on themed code blocks.
+- The Makefile and local deployment guide cover frontend and full Docker deploys, migrations, seeding, and diagnostics. The contributor guide defines branching and release versioning.
+
+### Changed
+
+- Combat Replay uses name badges for turn order and highlights the acting combatant. It keeps one row available when the order is empty.
+- Replay cards use compact layouts with wrapped status overlays. Lane battles use one column per side, and shared battles use two per side on large screens. Normal playback gives players more time to read each action, and Recent Events expands on demand.
+- The construction card shows the Guild Hall level being built.
+- Adventurers start with 100 base HP and 50 base MP before attributes, gain both directly from levels, and spend fixed MP by skill rank.
+- Quest enemies gain flat Attack by quest level. Normal raid enemies use the quest Attack bonus for their suggested level, and Hard raid enemies gain +7 Attack.
+- Raid previews and journals label each stage as an Area or Boss. Split areas group combatants and entries by lane and turn. Shared fights appear in one section, and cross-lane actions identify the target’s lane.
+- Roster class headings use the same divider as the Achievements page.
+- Combat stat and locked-feature tooltips use the weapon tooltip style.
+- Raid groups use **Delete Raid Group** in the edit screen and confirmation dialog.
+- The frontend uses feature-based modules, with application routing and shared infrastructure in their own directories.
+- Gameplay, API, equipment, and catalog references reflect the current implementation.
+
+### Removed
+
+- Removed the standalone Bestiary, the remaining Quarry recipes, and the combat model label from the Contract Board.
+
+### Compatibility
+
+- Replay downloads and lane grouping require recorded replay data. Older journals keep their original layout.
+- Existing local databases need the Quarry retirement migration. Run `make deploy-migrate` to convert stored ore and pending job materials to their regular equivalents.
