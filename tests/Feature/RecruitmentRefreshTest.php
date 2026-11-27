@@ -102,7 +102,7 @@ class RecruitmentRefreshTest extends TestCase
         )));
 
         $this->seed();
-        $this->recordQuestOutcomes($guild, 'cellar-sweep', 3);
+        $this->recordQuestOutcomes($guild, 'roadside-watch', 1);
         $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1);
         for ($index = 0; $index < 3; $index++) {
             $guild->adventurers()->create(['name' => 'Guard', 'class_code' => 'warrior']);

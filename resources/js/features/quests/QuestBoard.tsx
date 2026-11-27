@@ -11,7 +11,7 @@ import type { Guild } from '../guild/guildTypes'
 import { expeditionApi } from '../expeditions/expeditionApi'
 import type { EquipmentTooltipItem } from '../inventory/inventoryApi'
 import { partyApi, type Party } from '../parties/partyApi'
-import { GuildModal, ReadState, buttonClass, fieldClass, panelClass } from '../../shared/components/guildUi'
+import { GuildModal, ReadState, buttonClass, fieldClass, linkClass, panelClass } from '../../shared/components/guildUi'
 import { GuildPage } from '../../shared/layouts/GuildPage'
 import { raidPhaseLabel } from '../combat/raidPhaseLabel'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
@@ -264,8 +264,10 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
       || difficultyRank[second.difficulty] - difficultyRank[first.difficulty])
   const levels = [...new Set(unlocked?.map((quest) => String(quest.suggested_level)))]
   const selectedLevel = levels.includes(level) ? level : 'all'
+  const requestedRaid = raid ? params.get('raid') : null
   const listed = unlocked?.filter((quest) => (selectedLevel === 'all' || String(quest.suggested_level) === selectedLevel)
-    && (difficulty === 'all' || quest.difficulty === difficulty))
+    && (difficulty === 'all' || quest.difficulty === difficulty)
+    && (!requestedRaid || quest.code === requestedRaid))
   const pageSize = 12
   const lastPage = Math.max(1, Math.ceil((listed?.length ?? 0) / pageSize))
   const page = Math.min(questPage, lastPage)
@@ -338,6 +340,7 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
   return (
     <GuildPage title="Contract Board" art={raid ? 'raids' : 'quests'}>
       {tabs}
+      {requestedRaid && <Link className={linkClass} to="/contract-board?tab=raids">Show all raids</Link>}
       {parties?.length === 0 && (
         <div className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-right">
           <p>{raid ? 'Form a raid group to enter a dungeon.' : 'Create a party to dispatch an expedition.'}</p>
@@ -364,7 +367,7 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
         </div>
       )}
       {!listed ? <ReadState error={error} retry={retry} /> : listed.length === 0 ? (
-        <p className="text-stone-300">No quests match these filters.</p>
+        <p className="text-stone-300">{requestedRaid ? 'This raid is unavailable.' : 'No quests match these filters.'}</p>
       ) : (
         <ul aria-label={raid ? 'Repeatable dungeon raids' : 'Repeatable quests'} className={raid ? 'grid gap-3' : 'grid gap-4 sm:grid-cols-2'}>
           {listed.slice((page - 1) * pageSize, page * pageSize).map((baseQuest) => {

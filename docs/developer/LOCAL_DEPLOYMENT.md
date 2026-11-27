@@ -26,6 +26,8 @@ make help
 
 ## Deploy source changes
 
+Password reset links use `APP_URL`, so set it to the address you open in your browser. With the default `log` mailer, a local reset email appears in `docker compose logs app`. For production, set `APP_URL` to the public HTTPS address and configure a delivery mailer such as `MAIL_MAILER=smtp` with your provider’s SMTP and sender settings.
+
 1. Start Docker Desktop and open PowerShell in the project directory. For a new installation, follow the one-time setup in the [README](../../README.md) first.
 
    ```powershell

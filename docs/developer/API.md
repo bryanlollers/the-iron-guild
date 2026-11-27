@@ -12,8 +12,10 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 
 | Method and path | Request and success response |
 | --- | --- |
-| POST /auth/register | display_name, email, password, password_confirmation, guild_name. Creates both records and signs in. 201 Session. |
+| POST /auth/register | display_name, email, password, password_confirmation, guild_name. Both names allow letters, digits, and spaces only. Creates both records and signs in. 201 Session. |
 | POST /auth/login | email, password. 200 Session. |
+| POST /auth/forgot-password | email. 204 for both known and unknown addresses. Sends a reset link for a matching account, subject to rate limits. |
+| POST /auth/reset-password | email, token, password, password_confirmation. 204 after changing the password. Invalid, expired, or used links return 422. |
 | POST /auth/logout | 204, ends session. |
 | GET /auth/me | 200 Session. |
 | GET /guild | 200 Guild. |
@@ -83,7 +85,7 @@ The journal includes `replay_available`. Replay files are recorded at settlement
 | --- | --- |
 | Session | user {id, display_name, email}, guild (Guild) |
 | Guild | id, name, achievement_title, gold, roster_count, active_expedition_id and active_expedition_quest_code for the next expedition due, active_expeditions (id, quest_code, quest_title, party_name, is_raid, started_at, due_at), hall (Hall) |
-| Hall | level, max_level, roster_capacity, upgrade_in_progress nullable {target_level, due_at}, next_upgrade nullable {target_level, cost_gold, duration_seconds, roster_capacity, recruitment {level, base_cost_gold}, quest_unlocks {from, to}, requirements [{code, current, required, met}]} |
+| Hall | level, max_level, roster_capacity, upgrade_in_progress nullable {target_level, due_at}, next_upgrade nullable {target_level, cost_gold, duration_seconds, roster_capacity, recruitment {level, base_cost_gold}, quest_unlocks {from, to}, requirements [{code, current, required, met, encounters?}]} . Each encounter requirement is satisfied by one settled victory among its encounters, represented as {code, title, suggested_level}. |
 | Adventurer | id, name, class_code, special_recruit, xp, level, level_cap, next_level_xp, traits, combat_profile, combat_power and its breakdown, legacy stats, busy, recovering_until, equipment |
 | Trait | code, name, rarity, stat, bonus. Current traits add to STR, VIT, INT, DEX, or AGI. |
 | Party | id, name, formation_type, second_formation_type, total_combat_power, locked, and members ordered by slot with identity, level, CP, and availability |

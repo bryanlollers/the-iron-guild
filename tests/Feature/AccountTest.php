@@ -60,6 +60,21 @@ class AccountTest extends TestCase
         $this->assertDatabaseCount('guilds', 0);
     }
 
+    public function test_registration_names_accept_letters_numbers_and_spaces(): void
+    {
+        $this->postJson('/api/v1/auth/register', array_replace($this->registration(), [
+            'display_name' => 'Warden@',
+            'guild_name' => 'Iron Watch!',
+        ]))->assertUnprocessable()->assertJsonValidationErrors(['display_name', 'guild_name']);
+
+        $this->postJson('/api/v1/auth/register', array_replace($this->registration(), [
+            'display_name' => 'Éowyn 2',
+            'guild_name' => '銀の騎士 7',
+        ]))->assertCreated()
+            ->assertJsonPath('data.user.display_name', 'Éowyn 2')
+            ->assertJsonPath('data.guild.name', '銀の騎士 7');
+    }
+
     public function test_login_and_logout_control_access_to_the_session(): void
     {
         $user = User::factory()->create(['email' => 'warden@example.com', 'password' => 'test-password-123']);

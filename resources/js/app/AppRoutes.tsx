@@ -1,6 +1,7 @@
 import { Link, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import type { Session } from '../features/auth/accountApi'
 import { AuthScreen } from '../features/auth/AuthScreen'
+import { PasswordResetScreen } from '../features/auth/PasswordResetScreen'
 import { AdventurerScreen, RosterScreen } from '../features/adventurers/RosterScreens'
 import { HallScreen } from '../features/guild/HallScreen'
 import { PartiesScreen, PartyScreen } from '../features/parties/PartyScreens'
@@ -104,6 +105,8 @@ export function AppRoutes({ session, setSession, refreshGuild, notifications, ac
     <Route path="/" element={<Navigate to={session ? '/guild' : '/login'} replace />} />
     <Route path="/login" element={session ? <Navigate to="/guild" replace /> : <AuthScreen key="login" register={false} onSession={setSession} />} />
     <Route path="/register" element={session ? <Navigate to="/guild" replace /> : <AuthScreen key="register" register onSession={setSession} />} />
+    <Route path="/forgot-password" element={session ? <Navigate to="/guild" replace /> : <PasswordResetScreen key="request" />} />
+    <Route path="/reset-password/:token" element={session ? <Navigate to="/guild" replace /> : <PasswordResetScreen key="reset" />} />
     <Route path="/guild" element={session ? <GuildOverview session={session} onGuildChanged={refreshGuild} /> : <Navigate to="/login" replace />} />
     <Route path="/adventurers" element={session ? <AdventurersPage guild={session.guild} onGuildChanged={refreshGuild} notifications={notifications} /> : <Navigate to="/login" replace />} />
     <Route path="/roster" element={<Navigate to="/adventurers" replace />} />

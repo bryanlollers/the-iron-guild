@@ -8,7 +8,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import type { Guild } from './guildTypes'
 import { guildApi } from './guildApi'
 import { GuildPage } from '../../shared/layouts/GuildPage'
-import { buttonClass, panelClass } from '../../shared/components/guildUi'
+import { buttonClass, linkClass, panelClass } from '../../shared/components/guildUi'
 import { formatCountdown } from '../../shared/utils/formatLabels'
 import { messageFor } from '../../shared/api/api'
 import { ResearchPanel } from '../research/ResearchPanel'
@@ -147,9 +147,22 @@ export function HallScreen({ guild, onGuildChanged, ...navigation }: HallNavigat
               <span className="text-xs tabular-nums text-stone-300">{requirementsMet} / {upgrade.requirements.length} met</span>
             </div>
             <ul className="parchment-inset divide-y divide-[var(--panel-divider)]">
-              {upgrade.requirements.map(({ code, quest, current, required, met }) => (
+              {upgrade.requirements.map(({ code, encounters, current, required, met }) => (
                 <li key={code} className="flex items-baseline justify-between gap-x-3 px-3 py-2 text-sm">
-                  <span className="min-w-0 break-words">{quest ? 'Win ' + quest.title : hallRequirementLabels[code]}</span>
+                  <div className="min-w-0 break-words">
+                    <p>{hallRequirementLabels[code]}</p>
+                    {encounters && encounters.length > 0 && <ul className="mt-1 space-y-1">
+                      {encounters.map((encounter) => (
+                        <li key={encounter.code}>
+                          <Link className={linkClass} to={code === 'normal_raid_win'
+                            ? '/contract-board?tab=raids&raid=' + encodeURIComponent(encounter.code)
+                            : `/contract-board?level=${encounter.suggested_level}&difficulty=${code === 'normal_quest_win' ? 'normal' : 'hard'}`}>
+                            {encounter.title} · Lv. {encounter.suggested_level}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>}
+                  </div>
                   {met
                     ? <span className="shrink-0 text-amber-200"><span aria-hidden="true">✓</span><span className="sr-only">Met</span></span>
                     : <span className="shrink-0 tabular-nums text-stone-300">{current.toLocaleString()} / {required.toLocaleString()}</span>}
@@ -185,9 +198,10 @@ export function HallScreen({ guild, onGuildChanged, ...navigation }: HallNavigat
 
 const hallRequirementLabels = {
   recruits: 'Adventurers recruited',
-  victories: 'Expedition victories',
-  distinct_quests: 'Different quests won',
-  hard_quest_win: 'Win the tier’s Hard quest',
+  hard_quest_win: 'Win the tier’s highest Hard quest',
+  normal_quest_win: 'Win one of these Normal quests',
+  additional_hard_quest_win: 'Win one more Hard quest',
+  normal_raid_win: 'Win the previous tier’s Normal raid',
 }
 
 function HallUpgradeUnlocks({ upgrade, maxLevel }: {
