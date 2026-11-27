@@ -2,6 +2,23 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.0 · November 27, 2026
+
+### Added
+
+- Guildmasters can request a password reset from the sign-in page. Reset links expire after one hour and can be used once.
+- Guild News on the sign-in page introduces the game, its early development status, and plans for the Siege.
+
+### Changed
+
+- New account and guild names accept letters, numbers, and spaces.
+- Guild Hall upgrades require a Normal and a Hard quest clear from the current tier. Higher tiers can require a second distinct Hard clear, and raid unlock milestones from Hall 6 onward require the previous tier’s Normal raid. Existing victories count, and the Hall links to eligible encounters.
+
+### Deployment
+
+- Run `make deploy`. This release requires no migration or seeding when upgrading from v0.2.0.
+- Configure outgoing mail and set `APP_URL` to the public HTTPS address for password reset links.
+
 ## v0.2.0 · November 27, 2026
 
 ### Added
