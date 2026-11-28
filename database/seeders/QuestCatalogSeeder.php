@@ -5,7 +5,9 @@ namespace Database\Seeders;
 use App\Game\DungeonCatalog;
 use App\Game\Inventory\EquipmentDrops;
 use App\Game\Inventory\EquipmentStats;
+use App\Game\Inventory\SiegeEquipment;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\SiegeCatalog;
 use App\Game\WorldCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -58,14 +60,15 @@ class QuestCatalogSeeder extends Seeder
         unset($quest);
 
         $raids = DungeonCatalog::rows($items, $materials, $quests);
-        $materials += $workshopMaterials;
-        DB::transaction(function () use ($items, $materials, $quests, $raids): void {
+        DB::transaction(function () use ($items, $workshopMaterials, $quests, $raids): void {
             foreach (array_chunk($items, 200) as $chunk) {
                 DB::table('item_definitions')->upsert(array_values($chunk), ['code']);
             }
-            DB::table('material_definitions')->upsert(array_values($materials), ['code']);
+            DB::table('item_definitions')->upsert(SiegeEquipment::definitions(), ['code']);
+            DB::table('material_definitions')->upsert(array_values($workshopMaterials), ['code']);
             DB::table('quests')->upsert($quests, ['code']);
             DB::table('quests')->upsert($raids, ['code']);
+            DB::table('quests')->upsert([SiegeCatalog::row()], ['code']);
         });
     }
 }

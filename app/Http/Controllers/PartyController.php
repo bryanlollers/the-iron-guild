@@ -15,7 +15,7 @@ class PartyController extends Controller
 {
     public function index(RosterPageRequest $request): JsonResponse
     {
-        $kind = $request->validate(['kind' => ['sometimes', 'in:quest,raid']])['kind'] ?? 'quest';
+        $kind = $request->validate(['kind' => ['sometimes', 'in:quest,raid,siege']])['kind'] ?? 'quest';
         $page = $request->user()->guild->parties()->where('kind', $kind)->with(['members.equipment.definition', 'members.guild'])->withExists('pendingExpeditions as locked')->orderBy('id')
             ->cursorPaginate($request->pageSize(), cursor: $request->pageCursor());
 
@@ -33,11 +33,12 @@ class PartyController extends Controller
             $request->user()->guild,
             null,
             $request->validated('name'),
-            $request->validated('member_ids'),
+            $request->validated('member_ids', []),
             $request->validated('kind'),
             $request->validated('formation_type'),
             secondFormation: $request->validated('second_formation_type'),
             firstPartySize: $request->validated('first_party_size') === null ? null : (int) $request->validated('first_party_size'),
+            siegeParties: $request->validated('siege_parties'),
         );
 
         return (new PartyResource($party))->response()->setStatusCode(201);
@@ -49,10 +50,11 @@ class PartyController extends Controller
             $request->user()->guild,
             $id,
             $request->validated('name'),
-            $request->validated('member_ids'),
+            $request->validated('member_ids', []),
             formationType: $request->validated('formation_type'),
             secondFormation: $request->validated('second_formation_type'),
             firstPartySize: $request->validated('first_party_size') === null ? null : (int) $request->validated('first_party_size'),
+            siegeParties: $request->validated('siege_parties'),
         ));
     }
 

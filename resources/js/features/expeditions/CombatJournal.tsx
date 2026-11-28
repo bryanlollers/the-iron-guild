@@ -78,10 +78,11 @@ function journalLines(events: JournalEvent[]) {
   return lines
 }
 
-function LaneJournal({ events, waves, eventText }: {
+function LaneJournal({ events, waves, eventText, siege }: {
   events: JournalEvent[]
   waves: JournalBattleWave[]
   eventText: (event: JournalEvent) => ReactNode
+  siege: boolean
 }) {
   const entries = new Map<number, JournalEvent[]>()
   const briefing: JournalEvent[] = []
@@ -119,7 +120,7 @@ function LaneJournal({ events, waves, eventText }: {
         : assignments.get(ally ? 'ally:' + slot : 'enemy:' + wave.number + ':' + slot)
 
       for (const event of waveEntries) {
-        if (event.kind === 'wave' || (event.kind === 'stage' && event.lane !== undefined)) continue
+        if (event.kind === 'wave' || (!siege && event.kind === 'stage' && event.lane !== undefined)) continue
         const actor = laneFor(event.actor_ally, event.actor_slot)
         const target = laneFor(event.target_ally, event.target_slot)
         const explicitLane = event.lane
@@ -135,7 +136,7 @@ function LaneJournal({ events, waves, eventText }: {
         const line = event.kind === 'opening_skill' && explicitLane !== undefined
           ? { ...event, text: event.text.replace(/^Lane \d+: /, '') }
           : event
-        turn.push({ event: line, targetLane: target && target !== lane ? target.name : undefined })
+        turn.push({ event: line, targetLane: !siege && target && target !== lane ? target.name : undefined })
         turns.set(event.round, turn)
         laneEntries.set(lane.number, turns)
       }
@@ -311,7 +312,7 @@ export function CombatJournal({ journal }: { journal: ExpeditionJournal }) {
           <a className={buttonClass} href={'/api/v1' + replayPath}>Download Replay JSON</a>
         </div>}
       </div>
-      {journal.battle_waves?.length ? <LaneJournal events={journal.events} waves={journal.battle_waves} eventText={eventText} /> : <ol className="panel-divided-list parchment-inset mt-3">
+      {journal.battle_waves?.length ? <LaneJournal events={journal.events} waves={journal.battle_waves} eventText={eventText} siege={journal.rewards.cleared_waves !== undefined} /> : <ol className="panel-divided-list parchment-inset mt-3">
         {journalLines(journal.events).map((event) => <li key={event.sequence} className="flex gap-3 py-3 text-sm">
           {event.round !== null && <span className="shrink-0 text-stone-400">{periodLabel} {event.round}</span>}
           <span className="min-w-0 break-words font-story leading-snug">{eventText(event)}</span>

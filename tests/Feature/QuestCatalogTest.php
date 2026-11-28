@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\EquipmentType;
+use App\Game\Inventory\SiegeEquipment;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\SiegeCatalog;
 use App\Models\Guild;
 use App\Models\ItemDefinition;
 use App\Models\Quest;
@@ -99,7 +101,8 @@ class QuestCatalogTest extends TestCase
         $this->assertSame(10800, (int) Quest::whereNull('raid_hall_level')->max('duration_seconds'));
         $this->assertSame(10800, Quest::findOrFail('frontier-60-hard')->duration_seconds);
         $this->assertSame(3320, Quest::findOrFail('frontier-30-normal')->duration_seconds);
-        $this->assertSame(20, Quest::whereNotNull('raid_hall_level')->count());
+        $this->assertSame(20, Quest::whereNotNull('raid_hall_level')->where('code', '<>', SiegeCatalog::CODE)->count());
+        $this->assertSame([18, 6, 1, 3, 4, 6, 2, 4], array_map('count', Quest::findOrFail(SiegeCatalog::CODE)->enemy_formation));
         $this->assertGreaterThan(375, $itemCount);
         $this->assertDatabaseCount('item_definitions', $itemCount);
         $names = ItemDefinition::query()->pluck('name')->map(static fn (string $name): string => mb_strtolower($name))->all();
@@ -154,7 +157,7 @@ class QuestCatalogTest extends TestCase
         }
         $raidItems = [];
         $raidDefinitions = ItemDefinition::whereNotNull('raid_code')->get()->keyBy('code');
-        foreach (Quest::whereNotNull('raid_hall_level')->get() as $raid) {
+        foreach (Quest::whereNotNull('raid_hall_level')->where('code', '<>', SiegeCatalog::CODE)->get() as $raid) {
             $baseReward = $raid->victoryGold((new Guild)->forceFill(['hall_level' => 30]));
             $this->assertSame(intdiv($raid->victory_gold * 5, 100), $baseReward['adventurer_pay'], $raid->code);
             $drops = $raid->loot_table['equipment'];
@@ -183,7 +186,10 @@ class QuestCatalogTest extends TestCase
             }
         }
         $this->assertCount($raidDefinitions->count(), $raidItems);
-        $this->assertFalse(ItemDefinition::whereNull('raid_code')->where('rarity', 'legendary')->exists());
+        $this->assertEqualsCanonicalizing(
+            array_column(SiegeEquipment::definitions(), 'code'),
+            ItemDefinition::whereNull('raid_code')->where('rarity', 'legendary')->pluck('code')->all(),
+        );
         foreach (range(20, 60) as $level) {
             $epicAccessories = Quest::findOrFail("frontier-$level-easy")->loot_table;
             $this->assertSame(['common' => 73, 'uncommon' => 22, 'rare' => 3, 'epic' => 2], $epicAccessories['rarity_weights']);

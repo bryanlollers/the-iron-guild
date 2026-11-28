@@ -6,6 +6,7 @@ use App\Game\Combat\CombatResult;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\SiegeCatalog;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -55,7 +56,8 @@ class Guild extends Model
             }
             $next['workshop_rarities'] = WorkshopCatalog::newlyUnlockedRarities($target);
             $next['raid_unlock'] = in_array($target, GuildHall::raidUnlockLevels(), true)
-                ? Quest::query()->where('raid_hall_level', $target)->where('code', 'not like', '%-hard')->first(['title', 'suggested_level'])?->toArray()
+                ? Quest::query()->where('raid_hall_level', $target)->where('code', '<>', SiegeCatalog::CODE)
+                    ->where('code', 'not like', '%-hard')->first(['title', 'suggested_level'])?->toArray()
                 : null;
         }
 

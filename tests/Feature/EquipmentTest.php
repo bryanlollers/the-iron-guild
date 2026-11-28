@@ -7,6 +7,7 @@ use App\Game\Roster\Progression;
 use App\Models\Expedition;
 use App\Models\Guild;
 use App\Models\ItemDefinition;
+use App\Models\Quest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -219,6 +220,34 @@ class EquipmentTest extends TestCase
             ->assertJsonPath('data.0.rarity', 'legendary')
             ->assertJsonPath('data.0.item_level', 70)
             ->assertJsonPath('data.0.minimum_level', 60);
+    }
+
+    public function test_siege_legendaries_exist_without_a_loot_or_gear_source(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $pieces = ItemDefinition::query()->where('item_level', 75)->get();
+
+        $this->assertCount(17, $pieces);
+        $this->assertSame(['weapon' => 8, 'body' => 4, 'charm' => 5], $pieces->countBy('slot')->all());
+        foreach ($pieces as $piece) {
+            $this->assertSame('legendary', $piece->effectiveRarity());
+            $this->assertSame(60, (int) $piece->minimum_level);
+            $this->assertNull($piece->raid_code);
+        }
+        foreach (Quest::query()->get(['reward_item_code', 'loot_table']) as $quest) {
+            $this->assertStringNotContainsString('siege-', $quest->reward_item_code ?? '');
+            $this->assertStringNotContainsString('siege-', json_encode($quest->loot_table, JSON_THROW_ON_ERROR));
+        }
+        $this->getJson('/api/v1/inventory/gear-sources?level=75')->assertUnprocessable()->assertJsonValidationErrors('level');
+        $this->getJson('/api/v1/inventory/gear-sources?level=70')->assertOk()->assertDontSee('siege-');
+
+        $wand = $this->item($guild, 'siege-cinderpoint', 'weapon');
+        $this->getJson('/api/v1/inventory/items?rarity=legendary')->assertOk()
+            ->assertJsonPath('data.0.id', $wand)
+            ->assertJsonPath('data.0.item_level', 75)
+            ->assertJsonPath('data.0.combat_bonuses.weapon_damage', 101)
+            ->assertJsonPath('data.0.combat_bonuses.speed', 12);
     }
 
     public function test_inventory_combines_filters_before_pagination(): void

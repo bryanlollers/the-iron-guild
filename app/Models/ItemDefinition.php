@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\EquipmentType;
+use App\Game\Inventory\SiegeEquipment;
 use App\Game\Roster\AdventurerClass;
+use App\Game\Roster\Progression;
 use Illuminate\Database\Eloquent\Model;
 
 class ItemDefinition extends Model
@@ -29,11 +31,20 @@ class ItemDefinition extends Model
 
     public function effectiveRarity(): string
     {
+        if ($this->itemLevel() === SiegeEquipment::ITEM_LEVEL && (int) $this->minimum_level === Progression::MAX_LEVEL
+            && SiegeEquipment::bonuses($this->code) !== null) {
+            return $this->rarity;
+        }
+
         return EquipmentStats::rarity($this->rarity, $this->itemLevel(), (int) $this->minimum_level, raid: $this->raid_code !== null);
     }
 
     public function combatBonuses(): array
     {
+        if ($this->itemLevel() === SiegeEquipment::ITEM_LEVEL && ($bonuses = SiegeEquipment::bonuses($this->code)) !== null) {
+            return $bonuses;
+        }
+
         $crafted = str_starts_with($this->code, 'forge-');
         $charmFocus = match (true) {
             $crafted && str_ends_with($this->code, '-ember-charm') => 'int',

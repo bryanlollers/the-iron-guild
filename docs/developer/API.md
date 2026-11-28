@@ -27,10 +27,10 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | GET /adventurers/{id} | 200 Adventurer. |
 | POST /adventurers | offer_id as a decimal string and the adventurer name. 201 Adventurer. A consumed, replaced, or other-guild offer returns 404. |
 | DELETE /adventurers/{id} | confirmation must be DISMISS. 204 on success. Returns equipped items to the guild stash, removes the adventurer from parties, deletes parties left empty, and retires the name for the guild. A pending expedition blocks dismissal with adventurer_busy. |
-| GET /parties | 200 paginated Party. Use `kind=quest` (default) or `kind=raid`. |
+| GET /parties | 200 paginated Party. Use `kind=quest` (default), `kind=raid`, or `kind=siege`. |
 | GET /parties/{id} | 200 Party. |
-| POST /parties | name, member_ids in slot order, optional kind and formation_type. For raid groups, first_party_size separates the two parties and second_formation_type sets the second formation. 201 Party. |
-| PUT /parties/{id} | name, member_ids in slot order, and optional formation fields. The saved kind is retained. 200 Party. |
+| POST /parties | name, member_ids in slot order, optional kind and formation_type. For raid groups, first_party_size separates the two parties and second_formation_type sets the second formation. Siege Groups use `kind=siege`, name, and siege_parties. 201 Party. |
+| PUT /parties/{id} | name, member_ids in slot order, and optional formation fields. Siege Groups use name and siege_parties. The saved kind is retained. 200 Party. |
 | DELETE /parties/{id} | 204. |
 | GET /quests | 200 array of Quest. Easy, Normal, and Hard accept one to four adventurers. Suggested levels are advisory. |
 | GET /dungeon-raids | Dungeon definitions. Use mode=hard for Hard raids. |
@@ -58,7 +58,8 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | GET /guild/notifications | Read guild notifications. |
 | PUT /guild/notifications/read | Mark notifications as read. |
 | GET /guild/activity | Paginated guild activity. |
-| POST /expeditions | party_id, quest_code, optional swap_lanes for raids, and Idempotency-Key header. 201 Expedition on creation, 200 current Expedition on replay. |
+| GET /siege | 200 Siege contract for the Contract Board. |
+| POST /expeditions | party_id, quest_code, optional swap_lanes for dungeon raids, and Idempotency-Key header. 201 Expedition on creation, 200 current Expedition on replay. For the Siege, use a saved Siege Group and the Siege contract code. |
 | GET /expeditions | Optional status pending or completed. 200 paginated Expedition. |
 | GET /expeditions/{id} | 200 Expedition. |
 | GET /expeditions/{id}/journal | 200 Journal once complete, 409 journal_pending while pending. |
@@ -66,6 +67,8 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | GET /docs/{document} | Local environment only. Returns titles, document, and rendered html as a top-level object. Unknown documents return 404. |
 
 Trim names, require 1–60 characters, and allow repeated adventurer and party names. Normalize email casing, validate address syntax and require uniqueness. Register with 12–72 UTF-8 password bytes, excluding null bytes, and matching confirmation. The offer determines the class, level, and cost. Regular parties contain up to four distinct owned adventurers. A raid dispatch requires two parties of four without shared members. Reject unknown catalog or slot values and mismatched equipment slots or incompatible equipment types with 422. Armor uses the body slot code and accessories use charm. An item already equipped to another adventurer returns 409.
+
+Creating or editing a Siege Group requires Guild Hall 30. `siege_parties` contains six ordered objects with `formation_type` and `member_ids`. Each party accepts zero to four member IDs in slot order, with at least one member across the group. IDs must belong to the guild and be unique across all six parties. Siege dispatch at Hall 30 requires all six parties to have four level-60 adventurers who are available for expedition duty.
 
 Dispatch requires a client-generated UUID key scoped to the guild, retained with the expedition. The request fingerprint includes party_id, quest_code, and the lane swap when applicable. Same key and input returns the original expedition even if it completed or the party was deleted. Same key with changed input returns 409. Send a fresh key only for a new expedition intent.
 
@@ -88,7 +91,7 @@ The journal includes `replay_available`. Replay files are recorded at settlement
 | Hall | level, max_level, roster_capacity, upgrade_in_progress nullable {target_level, due_at}, next_upgrade nullable {target_level, cost_gold, duration_seconds, roster_capacity, recruitment {level, base_cost_gold}, quest_unlocks {from, to}, requirements [{code, current, required, met, encounters?}]} . Each encounter requirement is satisfied by one settled victory among its encounters, represented as {code, title, suggested_level}. |
 | Adventurer | id, name, class_code, special_recruit, xp, level, level_cap, next_level_xp, traits, combat_profile, combat_power and its breakdown, legacy stats, busy, recovering_until, equipment |
 | Trait | code, name, rarity, stat, bonus. Current traits add to STR, VIT, INT, DEX, or AGI. |
-| Party | id, name, formation_type, second_formation_type, total_combat_power, locked, and members ordered by slot with identity, level, CP, and availability |
+| Party | id, name, formation_type, second_formation_type, total_combat_power, locked, and members ordered by slot with identity, level, CP, and availability. Siege Groups also include siege_formations in party order and use member slots 1–24 in blocks of four. |
 | Quest | code, title, briefing, duration_seconds, suggested_level, required_hall_level, victory_gold, victory_xp_per_member, difficulty, loot (version, material ranges, rarity_weights, eligible equipment), reward_item_code, reward_item_name |
 | Item | id, item_code, name, slot, equipment_type, item_level, minimum_level, rarity, allowed_classes, legacy bonuses {max_hp, power, armor}, combat_bonuses {weapon_damage, defense, magic_defense, attributes}, equipped_adventurer_id nullable |
 | Expedition | id, party_id nullable, party_name from snapshot, quest_code, quest_title from snapshot, status, outcome nullable, started_at, due_at, completed_at nullable, rewards nullable |

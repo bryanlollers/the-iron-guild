@@ -8,8 +8,8 @@ MySQL with InnoDB is authoritative for player state. Use Laravel migrations, for
 | guilds | id, user_id unique FK, name, gold unsigned, hall_level constrained to 1–30, nullable indexed hall_upgrade_due_at in UTC, active_expedition_id nullable, points to the next pending expedition due |
 | adventurers | id, guild_id FK, name, class_code, xp constrained to 0–70,800. Level derives from XP. Nullable trait_codes JSON stores up to two permanent bonuses used to derive stats. A dismissal sets deleted_at to retire the name and excludes the record from the live roster. |
 | recruitment_offers | id, guild_id FK, name, class_code, level, cost_gold (base fee), nullable trait_codes JSON, nullable lock_slot unique per guild. Guilds store recruitment_refresh_at in UTC. The total fee derives from the base fee and trait rarities. Ten per guild once initialized. The guild lock protects creation, consumption and invalidation on Hall upgrade. |
-| parties | id, guild_id FK, name, kind, formation_type, second_formation_type, first_party_size |
-| party_members | guild_id, party_id, adventurer_id, ordered slot. Regular parties use slots 1–4 and raid groups can use 1–8. PK (party_id, slot), unique (party_id, adventurer_id). |
+| parties | id, guild_id FK, name, kind, formation_type, second_formation_type, first_party_size, nullable siege_formations JSON for the six formations in Siege party order |
+| party_members | guild_id, party_id, adventurer_id, ordered slot. Regular parties use slots 1–4, raid groups can use 1–8, and Siege Groups use 1–24 in six blocks of four. PK (party_id, slot), unique (party_id, adventurer_id). |
 | quests | code PK, title, briefing, duration_seconds, suggested_level, difficulty, versioned loot_table JSON, enemy formation JSON, victory gold and XP, reward_item_code FK, outcome copy |
 | item_definitions | code PK, name, slot, equipment_type, item_level, minimum_level, rarity, HP/Power/Armor bonuses for combat v1. The equipment preview derives new bonuses from level, rarity, and type. |
 | material_definitions | code PK, name, rarity, minimum and maximum source levels |

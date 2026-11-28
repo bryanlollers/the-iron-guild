@@ -16,6 +16,30 @@ final class WorkshopTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_material_item_levels_follow_crafting_bands_and_normal_raid_levels(): void
+    {
+        $this->seed();
+
+        foreach ([
+            'bog-iron' => 2,
+            'forge-iron-ingot' => 2,
+            'ember-shard' => 4,
+            'forge-ember-shard-refined' => 4,
+            'frontier-31-stock' => 40,
+            'forge-embersteel-ingot' => 40,
+            'catalyst-husk-herald' => 21,
+            'catalyst-hollow-sovereign' => 60,
+        ] as $code => $itemLevel) {
+            $this->assertDatabaseHas('material_definitions', ['code' => $code, 'item_level' => $itemLevel]);
+        }
+
+        $user = User::factory()->create();
+        $user->guild()->create(['name' => 'Wardens']);
+        $processing = $this->actingAs($user)->getJson('/api/v1/workshop')->assertOk()->json('data.processing');
+
+        $this->assertSame(2, array_column($processing, 'item_level', 'material')['bog-iron']);
+    }
+
     public function test_ready_recipes_cover_all_unlocked_levels_and_require_stock_and_gold(): void
     {
         $this->seed();

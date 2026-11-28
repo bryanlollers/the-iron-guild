@@ -1,6 +1,8 @@
 # Development plan
 
-See [The Iron Guild](../player/THE_IRON_GUILD.md) for the playable game. The [Siege of the Iron Crown](ENDGAME.md) remains the major planned encounter. Its in-game preview is hidden while the design is being finalized.
+See [The Iron Guild](../player/THE_IRON_GUILD.md) for the playable game. The [Siege of the Iron Crown](ENDGAME.md) is available as a first-pass encounter at Guild Hall level 30. Siege equipment acquisition remains planned.
+
+[Base Game Lore](BASE_GAME_LORE.md) is the internal authority for base-game narrative and its boundaries. Keep it within internal project guidance. Player references may describe only lore cleared for the base game.
 
 ## Verification and planned coverage
 

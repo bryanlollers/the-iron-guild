@@ -9,7 +9,7 @@ export interface FormationMember {
   combat_power: number | null
 }
 
-export type PartyKind = 'quest' | 'raid'
+export type PartyKind = 'quest' | 'raid' | 'siege'
 
 export type FormationType = 'standard' | 'shield_wall' | 'spearhead' | 'assault'
 
@@ -25,6 +25,7 @@ export interface Party {
   kind: PartyKind
   formation_type: FormationType
   second_formation_type: FormationType | null
+  siege_formations?: FormationType[]
   id: string
   name: string
   locked: boolean
@@ -32,13 +33,14 @@ export interface Party {
   members: { slot: number; adventurer_id: string; name: string; class_code: ClassCode; level: number; combat_power: number; recovering_until: string | null; busy: boolean }[]
 }
 
-interface PartyInput {
+export interface PartyInput {
   kind?: PartyKind
   formation_type?: FormationType
   second_formation_type?: FormationType
   first_party_size?: number
   name: string
-  member_ids: string[]
+  member_ids?: string[]
+  siege_parties?: { formation_type: FormationType; member_ids: string[] }[]
 }
 
 export const partyApi = {

@@ -17,7 +17,7 @@ final class CombatReplay
     private int $actionId = 0;
 
     /** @param list<Fighter> $fighters */
-    public function startWave(int $wave, array $fighters, bool $split, ?int $enrageTurn): void
+    public function startWave(int $wave, array $fighters, bool $split, ?int $enrageTurn, ?array $assignments = null): void
     {
         $this->wave = $wave;
         $this->fighters = $fighters;
@@ -34,14 +34,28 @@ final class CombatReplay
                 'starting_hp' => $state['hp'], 'starting_mp' => $state['mp'],
             ];
             $this->states[$id] = $state;
-            if ($split) {
+            if ($split && $assignments === null) {
                 $lanes[] = ['combatant_id' => $id, 'lane' => 1 + intdiv($fighter->slot - 1, $fighter->ally ? 4 : 2)];
             }
         }
         $this->append('wave_started', [
             'fight' => $split ? 'split_lanes' : 'shared',
-            'lanes' => $lanes, 'enrage_turn' => $enrageTurn, 'states' => $this->states,
+            'lanes' => $assignments === null ? $lanes : $this->laneAssignments($assignments),
+            'enrage_turn' => $enrageTurn, 'states' => $this->states,
         ]);
+    }
+
+    public function moveLanes(int $turn, array $assignments): void
+    {
+        $this->append('lanes_changed', ['turn' => $turn, 'lanes' => $this->laneAssignments($assignments)]);
+    }
+
+    private function laneAssignments(array $assignments): array
+    {
+        return array_map(fn (array $assignment): array => [
+            'combatant_id' => $this->id($assignment['ally'], $assignment['slot']),
+            'lane' => $assignment['lane'],
+        ], $assignments);
     }
 
     /** @param list<Fighter> $queue */
@@ -74,7 +88,7 @@ final class CombatReplay
     {
         foreach ($events as $event) {
             $type = match ($event['kind']) {
-                'attack', 'critical', 'enrage_pulse' => 'damage',
+                'attack', 'critical', 'enrage_pulse', 'siege_volley', 'gatekeeper_execution' => 'damage',
                 'heal' => 'healing',
                 default => $event['kind'],
             };
@@ -82,6 +96,7 @@ final class CombatReplay
                 'move', 'skill_code', 'mp_spent', 'mp_restored', 'mp_saved', 'barrier_amount', 'blocked_damage',
                 'reason', 'magnitude', 'delay_ticks', 'delay_capped', 'stun_chance', 'stun_applied', 'boss_stuns',
                 'hp_before', 'hp_after', 'targeting_strategy', 'targeting_reason', 'scaling', 'impact_turn', 'strike_multiplier',
+                'text', 'lane',
             ]));
             if ($type === 'damage' || $type === 'healing') {
                 $fields['amount'] = abs($event['hp_after'] - $event['hp_before']);

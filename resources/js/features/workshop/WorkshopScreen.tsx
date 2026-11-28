@@ -244,7 +244,9 @@ function ProcessMaterials({ board, blocked, queueing, onStart, onSources, materi
   onSelect: (material: string, quantity: number) => void
   returnPath?: string
 }) {
-  const owned = board.processing.filter((entry) => (board.stock[entry.material] ?? 0) > 0)
+  const owned = board.processing
+    .filter((entry) => (board.stock[entry.material] ?? 0) > 0)
+    .sort((left, right) => right.item_level - left.item_level)
   const selected = owned.find((entry) => entry.material === materialCode)
   const quantity = board.batch_sizes.includes(requestedQuantity) ? requestedQuantity : 1
   const input = selected ? (board.stock[selected.material] ?? 0) : 0

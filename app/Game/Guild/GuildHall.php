@@ -95,9 +95,17 @@ final class GuildHall
 
     private static function constructionDuration(int $target): int
     {
-        $progress = ($target - 1) / (self::MAX_LEVEL - 1);
-        $intervals = (int) round(7 * 24 * 12 * $progress ** 2);
+        return (self::cumulativeConstructionIntervals($target) - self::cumulativeConstructionIntervals($target - 1)) * 300;
+    }
 
-        return $intervals * 300;
+    private static function cumulativeConstructionIntervals(int $level): int
+    {
+        $upgrades = $level - 1;
+        $totalUpgrades = self::MAX_LEVEL - 1;
+        $totalIntervals = 30 * 24 * 12;
+
+        // Normalize the sum of squared upgrade weights, then round cumulative time to five minutes.
+        return (int) round($totalIntervals * $upgrades * ($upgrades + 1) * (2 * $upgrades + 1)
+            / ($totalUpgrades * ($totalUpgrades + 1) * (2 * $totalUpgrades + 1)));
     }
 }
