@@ -1,4 +1,4 @@
-# The Iron Guild Player’s Manual v0.3.2
+# The Iron Guild Player’s Manual v0.3.3
 
 The Iron Guild is a single-player game about running an adventurers’ guild in Veyrland. Recruit adventurers, equip them, and send them on timed quests, dungeon raids, and Siege expeditions. You choose the lineup and prepare it before departure. Combat runs automatically, and the journal shows how your decisions played out.
 

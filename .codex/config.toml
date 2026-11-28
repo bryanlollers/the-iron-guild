@@ -1,4 +1,0 @@
-[agents]
-max_concurrent_threads_per_session = 4
-# Enforced by clients using the V1 multi-agent runtime.
-max_depth = 1
