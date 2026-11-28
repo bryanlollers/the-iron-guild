@@ -2,6 +2,22 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.1 · November 28, 2026
+
+### Added
+
+- The Siege of the Iron Crown appears on the Contract Board at Guild Hall 30. The eight-wave expedition requires six parties of four level-60 adventurers. The Siege Groups tab in Lineups is currently disabled.
+- A full Siege clear awards the **Crown Fallen, Iron Earned** achievement and **The Iron Guild** title.
+
+### Changed
+
+- Base Guild Hall construction from level 1 to 30 now totals 30 days before Supply Routes bonuses. The first upgrade takes five minutes and the last takes two days, 22 hours, and 45 minutes.
+- The Workshop lists owned processing materials from highest to lowest item level.
+
+### Deployment
+
+- Run `make deploy-seed` to apply the migrations and refresh the encounter, equipment, and material catalogs.
+
 ## v0.3.0 · November 27, 2026
 
 ### Added
