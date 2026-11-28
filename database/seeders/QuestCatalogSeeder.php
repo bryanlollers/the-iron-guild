@@ -64,7 +64,7 @@ class QuestCatalogSeeder extends Seeder
             foreach (array_chunk($items, 200) as $chunk) {
                 DB::table('item_definitions')->upsert(array_values($chunk), ['code']);
             }
-            DB::table('item_definitions')->upsert(SiegeEquipment::definitions(), ['code']);
+            DB::table('item_definitions')->upsert([...SiegeEquipment::definitions(), ...SiegeEquipment::exchangeDefinitions()], ['code']);
             DB::table('material_definitions')->upsert(array_values($workshopMaterials), ['code']);
             DB::table('quests')->upsert($quests, ['code']);
             DB::table('quests')->upsert($raids, ['code']);

@@ -296,8 +296,11 @@ class DungeonRaidTest extends TestCase
                 $item->forceFill(['item_code' => "raid-30-epic-$type"])->save();
             }
         }
+        $guild->forceFill(['research_ranks' => ['raid_appraisal' => 3]])->save();
         $hard = $dispatch('raid-bellkeeper-hard')->assertCreated()->json('data.id');
-        Expedition::findOrFail($hard)->forceFill(['seed' => hash('sha256', 'belfry-paired:2')])->save();
+        $hardExpedition = Expedition::findOrFail($hard);
+        $this->assertSame(15, $hardExpedition->input_snapshot['raid_appraisal_chance']);
+        $hardExpedition->forceFill(['seed' => hash('sha256', 'belfry-paired:2')])->save();
         $this->travel(Quest::findOrFail('raid-bellkeeper-hard')->duration_seconds)->seconds();
         $settlement->handle((int) $hard);
         $hardJournal = $this->getJson("/api/v1/expeditions/$hard/journal")->assertOk()

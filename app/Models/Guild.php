@@ -39,7 +39,6 @@ class Guild extends Model
         if ($hall->level < GuildHall::MAX_LEVEL) {
             $next = $hall->nextUpgrade($this->hallUpgradeRequirements($hall));
             $target = $next['target_level'];
-            $next['duration_seconds'] = ResearchCatalog::adjust($next['duration_seconds'], -$this->researchEffect('hall_time'));
             $next['research_unlock'] = match ($target) {
                 ResearchCatalog::UNLOCK_HALL_LEVEL => 'All Rank I projects',
                 ResearchCatalog::RANK_II_HALL_LEVEL => 'All Rank II projects',

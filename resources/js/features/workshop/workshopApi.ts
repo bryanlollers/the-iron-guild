@@ -50,6 +50,17 @@ export interface MaterialSources {
   }[]
 }
 
+interface SigilExchangeBoard {
+  balance: number
+  cost: number
+  items: (EquipmentTooltipItem & { code: string })[]
+}
+
+interface SigilExchangeResult {
+  balance: number
+  item: { id: string; code: string; name: string }
+}
+
 export const workshopApi = {
   board: (level?: number, readyOnly = false) => {
     const params = new URLSearchParams()
@@ -62,4 +73,7 @@ export const workshopApi = {
   moveUp: (id: string) => request<WorkshopJob>('/workshop/jobs/' + id + '/move-up', 'POST'),
   cancel: (id: string) => request<WorkshopJob>('/workshop/jobs/' + id, 'DELETE'),
   sources: (material: string) => request<MaterialSources>('/workshop/material-sources?' + new URLSearchParams({ material })),
+  sigilExchange: () => request<SigilExchangeBoard>('/workshop/sigil-exchange'),
+  exchangeSigils: (itemCode: string, idempotencyKey: string) =>
+    request<SigilExchangeResult>('/workshop/sigil-exchange', 'POST', { item_code: itemCode }, false, { idempotencyKey }),
 }

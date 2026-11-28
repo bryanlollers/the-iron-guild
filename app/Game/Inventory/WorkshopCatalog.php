@@ -3,6 +3,7 @@
 namespace App\Game\Inventory;
 
 use App\Game\Guild\GuildHall;
+use App\Game\Roster\Progression;
 use App\Game\WorldCatalog;
 
 final class WorkshopCatalog
@@ -137,6 +138,10 @@ final class WorkshopCatalog
             $materials[$catalyst['code']] = [...$catalyst, 'item_level' => $catalyst['source_level_min']];
         }
 
+        $maxLevel = GuildHall::questCap(GuildHall::MAX_LEVEL);
+        $materials[SiegeEquipment::SIGIL_CODE] = self::material(SiegeEquipment::SIGIL_CODE, SiegeEquipment::SIGIL_NAME, $maxLevel, $maxLevel, 'legendary')
+            + ['item_level' => $maxLevel];
+
         return array_map(static fn (array $material): array => $material + ['item_level' => null], $materials);
     }
 
@@ -159,11 +164,38 @@ final class WorkshopCatalog
         return self::material('catalyst-'.$boss['code'], $boss['gear_prefix'].' Catalyst', $level, $level, 'rare');
     }
 
+    private static function baseForgeGold(int $level, string $rarity): int
+    {
+        $baseGold = self::RECIPES[$rarity][5];
+        $surchargePerLevel = match ($rarity) {
+            'rare' => 10,
+            'epic' => 20,
+            'legendary' => 30,
+            default => 0,
+        };
+
+        return $baseGold + $level * 3 + max(0, $level - 20) * $surchargePerLevel;
+    }
+
+    /** @return array{code: string, name: string} */
+    public static function salvageMaterial(int $level, EquipmentType $type, string $itemCode): array
+    {
+        $materialLevel = max(1, min($level, Progression::MAX_LEVEL));
+        [$code, $name] = self::equipmentMaterial(self::band($materialLevel), $type);
+        $variant = self::charmVariant($materialLevel);
+        if ($type === EquipmentType::Charm && $variant !== null && str_starts_with($itemCode, 'forge-')
+            && str_ends_with($itemCode, '-'.$variant[0].'-charm')) {
+            $code = $variant[2];
+            $name = self::ACCESSORY_MATERIALS[$code][0];
+        }
+
+        return ['code' => $code, 'name' => $name];
+    }
+
     public static function recipes(int $level): array
     {
         $hall = GuildHall::requiredLevelForQuest($level);
-        [, , $metal, [$wood], [$leather], [$fiber], [$charm]] = self::band($level);
-        $accessoryMaterial = self::refinedAccessoryMaterial($charm);
+        $band = self::band($level);
         $catalyst = null;
         foreach (WorldCatalog::read('dungeon_bosses') as $boss) {
             if ($boss['hall'] <= $hall) {
@@ -172,32 +204,15 @@ final class WorkshopCatalog
         }
 
         $recipes = [];
-        $charmVariant = match (true) {
-            $level >= 3 && $level <= 4 => ['ember', 'Ember Charm', 'ember-shard'],
-            $level >= 9 && $level <= 10 => ['starfall', 'Starfall Charm', 'starfall-fragment'],
-            default => null,
-        };
-        foreach (self::RECIPES as $rarity => [$minimum, $ingots, $quantity, $catalysts, $minutes, $gold]) {
+        $charmVariant = self::charmVariant($level);
+        foreach (self::RECIPES as $rarity => [$minimum, $ingots, $quantity, $catalysts, $minutes]) {
             if ($level < $minimum || ($catalysts > 0 && $catalyst === null)) {
                 continue;
             }
-            $surchargePerLevel = match ($rarity) {
-                'rare' => 10,
-                'epic' => 20,
-                'legendary' => 30,
-                default => 0,
-            };
-            $recipeGold = $gold + $level * 3 + max(0, $level - 20) * $surchargePerLevel;
+            $recipeGold = self::baseForgeGold($level, $rarity);
             foreach (EquipmentType::cases() as $type) {
-                [$material, $amount] = match ($type) {
-                    EquipmentType::Sword, EquipmentType::Warhammer, EquipmentType::Mace, EquipmentType::Scepter,
-                    EquipmentType::Heavy, EquipmentType::Mail => ["forge-$metal-ingot", $ingots],
-                    EquipmentType::Bow, EquipmentType::Crossbow, EquipmentType::Staff, EquipmentType::Wand => ["forge-$wood-plank", $ingots],
-                    EquipmentType::Leather => ["forge-$leather-leather", $ingots],
-                    EquipmentType::Cloth => ["forge-$fiber-cloth", $ingots],
-                    EquipmentType::Charm, EquipmentType::Signet, EquipmentType::Brooch,
-                    EquipmentType::Focus, EquipmentType::Reliquary => [$accessoryMaterial, $quantity],
-                };
+                [, , $material] = self::equipmentMaterial($band, $type);
+                $amount = in_array($type, EquipmentType::accessories(), true) ? $quantity : $ingots;
                 $inputs = [$material => $amount];
                 if ($catalysts > 0) {
                     $inputs[$catalyst] = $catalysts;
@@ -217,7 +232,7 @@ final class WorkshopCatalog
                         default => ucfirst($rarity).' ',
                     };
                     $item['name'] = "Guild-Forged $mark $quality$name";
-                    unset($inputs[$accessoryMaterial]);
+                    unset($inputs[$material]);
                     $recipes[$item['code']] = [
                         'item' => $item, 'inputs' => [self::refinedAccessoryMaterial($ingredient) => $quantity] + $inputs,
                         'gold' => $recipeGold, 'minutes' => $minutes,
@@ -227,6 +242,33 @@ final class WorkshopCatalog
         }
 
         return $recipes;
+    }
+
+    /** @return array{string, string, string} Raw code, raw name, and refined code. */
+    private static function equipmentMaterial(array $band, EquipmentType $type): array
+    {
+        [, , $metal, [$wood, $woodName], [$leather, $leatherName], [$fiber, $fiberName], [$charm, $charmName]] = $band;
+        [$ore, $oreName] = self::METALS[$metal];
+
+        return match ($type) {
+            EquipmentType::Sword, EquipmentType::Warhammer, EquipmentType::Mace, EquipmentType::Scepter,
+            EquipmentType::Heavy, EquipmentType::Mail => [$ore, $oreName, "forge-$metal-ingot"],
+            EquipmentType::Bow, EquipmentType::Crossbow, EquipmentType::Staff, EquipmentType::Wand => [$wood, $woodName, "forge-$wood-plank"],
+            EquipmentType::Leather => [$leather, $leatherName, "forge-$leather-leather"],
+            EquipmentType::Cloth => [$fiber, $fiberName, "forge-$fiber-cloth"],
+            EquipmentType::Charm, EquipmentType::Signet, EquipmentType::Brooch,
+            EquipmentType::Focus, EquipmentType::Reliquary => [$charm, $charmName, self::refinedAccessoryMaterial($charm)],
+        };
+    }
+
+    /** @return array{string, string, string}|null */
+    private static function charmVariant(int $level): ?array
+    {
+        return match (true) {
+            $level >= 3 && $level <= 4 => ['ember', 'Ember Charm', 'ember-shard'],
+            $level >= 9 && $level <= 10 => ['starfall', 'Starfall Charm', 'starfall-fragment'],
+            default => null,
+        };
     }
 
     private static function band(int $level): array

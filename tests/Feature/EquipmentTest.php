@@ -7,7 +7,6 @@ use App\Game\Roster\Progression;
 use App\Models\Expedition;
 use App\Models\Guild;
 use App\Models\ItemDefinition;
-use App\Models\Quest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -222,22 +221,23 @@ class EquipmentTest extends TestCase
             ->assertJsonPath('data.0.minimum_level', 60);
     }
 
-    public function test_siege_legendaries_exist_without_a_loot_or_gear_source(): void
+    public function test_siege_and_exchange_legendaries_keep_their_stats_and_rarity_in_inventory(): void
     {
         $this->seed();
         $guild = $this->signIn();
-        $pieces = ItemDefinition::query()->where('item_level', 75)->get();
+        $pieces = ItemDefinition::query()->where('item_level', 75)->get()->keyBy('code');
 
-        $this->assertCount(17, $pieces);
-        $this->assertSame(['weapon' => 8, 'body' => 4, 'charm' => 5], $pieces->countBy('slot')->all());
+        $this->assertCount(34, $pieces);
+        $this->assertSame(['weapon' => 16, 'body' => 8, 'charm' => 10], $pieces->countBy('slot')->all());
         foreach ($pieces as $piece) {
             $this->assertSame('legendary', $piece->effectiveRarity());
             $this->assertSame(60, (int) $piece->minimum_level);
             $this->assertNull($piece->raid_code);
-        }
-        foreach (Quest::query()->get(['reward_item_code', 'loot_table']) as $quest) {
-            $this->assertStringNotContainsString('siege-', $quest->reward_item_code ?? '');
-            $this->assertStringNotContainsString('siege-', json_encode($quest->loot_table, JSON_THROW_ON_ERROR));
+            if (str_starts_with($piece->code, 'sigil-')) {
+                $original = $pieces->get(substr($piece->code, strlen('sigil-')));
+                $this->assertSame($original->combatBonuses(), $piece->combatBonuses());
+                $this->assertSame($original->equipment_type, $piece->equipment_type);
+            }
         }
         $this->getJson('/api/v1/inventory/gear-sources?level=75')->assertUnprocessable()->assertJsonValidationErrors('level');
         $this->getJson('/api/v1/inventory/gear-sources?level=70')->assertOk()->assertDontSee('siege-');
@@ -248,6 +248,9 @@ class EquipmentTest extends TestCase
             ->assertJsonPath('data.0.item_level', 75)
             ->assertJsonPath('data.0.combat_bonuses.weapon_damage', 101)
             ->assertJsonPath('data.0.combat_bonuses.speed', 12);
+        $exchangeWand = $this->item($guild, 'sigil-siege-cinderpoint', 'weapon');
+        $this->getJson('/api/v1/inventory/items?rarity=legendary')->assertOk()
+            ->assertJsonCount(2, 'data')->assertJsonFragment(['id' => $exchangeWand]);
     }
 
     public function test_inventory_combines_filters_before_pagination(): void
@@ -418,6 +421,67 @@ class EquipmentTest extends TestCase
         $this->assertDatabaseHas('inventory_items', ['id' => $replacement, 'equipped_adventurer_id' => $id]);
         $this->putJson("/api/v1/adventurers/{$outsider->id}/equipment/weapon", ['item_id' => $sword])->assertNotFound();
         $this->deleteJson($url)->assertNotFound();
+    }
+
+    public function test_stashed_equipment_salvage_previews_and_credits_materials_once(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $gold = $guild->gold;
+        $bow = $this->item($guild, 'siege-oath-of-the-last-watch', 'weapon');
+        $sell = "/api/v1/inventory/items/$bow/sell";
+        $salvage = "/api/v1/inventory/items/$bow/salvage";
+        $salvageReward = ['data' => ['materials' => [
+            ['code' => 'starfall-yew', 'name' => 'Starfall Yew', 'quantity' => 3],
+        ]]];
+
+        DB::table('guild_materials')->insert(['guild_id' => $guild->id, 'material_code' => 'starfall-yew', 'quantity' => 2]);
+        $this->getJson($sell)->assertNotFound();
+        $this->postJson($sell)->assertNotFound();
+        $this->getJson($salvage)->assertOk()->assertExactJson($salvageReward);
+        $this->assertSame($gold, $guild->fresh()->gold);
+        $this->assertDatabaseHas('guild_materials', ['guild_id' => $guild->id, 'material_code' => 'starfall-yew', 'quantity' => 2]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $bow]);
+
+        $this->postJson($salvage)->assertUnprocessable()->assertJsonValidationErrors('confirmation');
+        $this->postJson($salvage, ['confirmation' => 'SALVAGE'])->assertOk()->assertExactJson($salvageReward);
+        $this->postJson($salvage)->assertNotFound();
+        $this->assertSame($gold, $guild->fresh()->gold);
+        $this->assertDatabaseHas('guild_materials', ['guild_id' => $guild->id, 'material_code' => 'starfall-yew', 'quantity' => 5]);
+        $this->assertDatabaseCount('guild_materials', 1);
+        $this->assertDatabaseMissing('inventory_items', ['id' => $bow]);
+    }
+
+    public function test_equipped_and_foreign_equipment_cannot_be_salvaged(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $member = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
+        $item = $this->item($guild, 'iron-sidearm', 'weapon');
+        $this->putJson("/api/v1/adventurers/{$member->id}/equipment/weapon", ['item_id' => $item])->assertOk();
+        $baseUrl = "/api/v1/inventory/items/$item";
+
+        $this->getJson("$baseUrl/salvage")->assertConflict()->assertJsonPath('code', 'item_equipped');
+        $this->postJson("$baseUrl/salvage")->assertConflict()->assertJsonPath('code', 'item_equipped');
+        $this->deleteJson("/api/v1/adventurers/{$member->id}/equipment/weapon")->assertSuccessful();
+
+        $this->signIn();
+        $this->getJson("$baseUrl/salvage")->assertNotFound();
+        $this->postJson("$baseUrl/salvage")->assertNotFound();
+        $this->assertDatabaseHas('inventory_items', ['id' => $item, 'guild_id' => $guild->id]);
+    }
+
+    public function test_epic_salvage_requires_typed_confirmation_but_common_salvage_does_not(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $epic = $this->item($guild, 'gear-50-50-epic-staff', 'weapon');
+        $common = $this->item($guild, 'iron-sidearm', 'weapon');
+
+        $this->postJson("/api/v1/inventory/items/$epic/salvage", ['confirmation' => 'salvage'])
+            ->assertUnprocessable()->assertJsonValidationErrors('confirmation');
+        $this->postJson("/api/v1/inventory/items/$epic/salvage", ['confirmation' => 'SALVAGE'])->assertOk();
+        $this->postJson("/api/v1/inventory/items/$common/salvage")->assertOk();
     }
 
     private function item(Guild $guild, string $code, string $slot): string

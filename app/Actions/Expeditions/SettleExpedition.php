@@ -12,6 +12,7 @@ use App\Game\Combat\CombatSimulator;
 use App\Game\Combat\JournalRenderer;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\QuestLoot;
+use App\Game\Inventory\SiegeEquipment;
 use App\Game\Roster\AdventurerClass;
 use App\Game\Roster\Progression;
 use App\Models\Expedition;
@@ -88,13 +89,16 @@ class SettleExpedition
             $fallenSlots = array_column($result->events, 'fallen_ally_slot');
             $rewards = $this->reward($guild, $snapshot, $result->outcome === CombatResult::VICTORY, hex2bin($expedition->seed), $fallenSlots, $completedAt->addMinutes($snapshot['recovery_minutes'] ?? 60));
             if ($siege) {
-                $rewards['cleared_waves'] = $result->clearedWaves;
+                $rewards = [...$rewards, ...$this->grantSiegeRewards($guild, $result, hex2bin($expedition->seed))];
             }
             $awardedXp = array_sum(array_column($rewards['xp_awards'], 'xp_gained'));
             $loot = $rewards['loot'];
             $text = $siege ? 'Siege areas cleared: '.count($result->clearedWaves).' of '.count($snapshot['waves']).'.' : ($loot === null
                 ? "The party earned $awardedXp XP in total."
                 : "The party brought back {$rewards['gold']} gold and {$loot['name']}, and earned $awardedXp XP in total.");
+            if (($rewards['siege_loot'] ?? []) !== []) {
+                $text .= ' Equipment recovered: '.implode(', ', array_column($rewards['siege_loot'], 'name')).'.';
+            }
             if ($rewards['materials'] !== []) {
                 $materials = array_map(static fn (array $stack): string => $stack['quantity'].' × '.$stack['name'], $rewards['materials']);
                 $text .= ' Materials recovered: '.implode(', ', $materials).'.';
@@ -202,16 +206,13 @@ class SettleExpedition
         if ($victory && ! isset($snapshot['siege_formations'])) {
             $guild->gold += $gold;
             $legacy = ($snapshot['loot_table'] ?? null) === null;
-            $rolled = $legacy ? ['item' => $snapshot['item'], 'materials' => []] : $this->loot->roll($snapshot['loot_table'], $seed);
+            $rolled = $legacy ? ['item' => $snapshot['item'], 'materials' => []]
+                : $this->loot->roll($snapshot['loot_table'], $seed, $snapshot['raid_appraisal_chance'] ?? 0);
             $item = $rolled['item'];
             $materials = $rolled['materials'];
             $this->bonusMaterial($materials, $seed, $snapshot['salvage_chance'] ?? 0, catalyst: false);
             $this->bonusMaterial($materials, $seed, $snapshot['catalyst_chance'] ?? 0, catalyst: true);
-            foreach ($materials as $stack) {
-                $identity = ['guild_id' => $guild->id, 'material_code' => $stack['code']];
-                $current = DB::table('guild_materials')->where($identity)->value('quantity') ?? 0;
-                DB::table('guild_materials')->updateOrInsert($identity, ['quantity' => $current + $stack['quantity']]);
-            }
+            $this->creditMaterials($guild, $materials);
             $loot = [
                 'item_id' => (string) DB::table('inventory_items')->insertGetId([
                     'guild_id' => $guild->id, 'item_code' => $item['code'], 'slot' => $item['slot'],
@@ -225,6 +226,36 @@ class SettleExpedition
         return ['gold' => $gold, ...($adventurerPay > 0 ? [
             'gross_gold' => $grossGold, 'adventurer_pay' => $adventurerPay, 'pay_awards' => $payAwards,
         ] : []), 'xp_awards' => $awards, 'loot' => $loot, 'materials' => $materials];
+    }
+
+    /**
+     * @return array{cleared_waves: list<int>, siege_loot: list<array{wave: int, item_id: string, item_code: string, name: string}>, materials: list<array{code: string, name: string, rarity: string, quantity: int}>}
+     */
+    private function grantSiegeRewards(Guild $guild, CombatResult $result, string $seed): array
+    {
+        $rolled = SiegeEquipment::rollRewards($result->clearedWaves, $result->outcome === CombatResult::VICTORY, $seed);
+        $loot = [];
+        foreach ($rolled['equipment'] as $definition) {
+            $item = $guild->inventoryItems()->forceCreate(['item_code' => $definition['code'], 'slot' => $definition['slot']]);
+            $loot[] = ['wave' => $definition['wave'], 'item_id' => (string) $item->id, 'item_code' => $definition['code'], 'name' => $definition['name']];
+        }
+
+        $materials = $rolled['sigils'] === 0 ? [] : [[
+            'code' => SiegeEquipment::SIGIL_CODE, 'name' => SiegeEquipment::SIGIL_NAME, 'rarity' => 'legendary', 'quantity' => $rolled['sigils'],
+        ]];
+        $this->creditMaterials($guild, $materials);
+
+        return ['cleared_waves' => $result->clearedWaves, 'siege_loot' => $loot, 'materials' => $materials];
+    }
+
+    /** @param list<array{code: string, name: string, rarity: string, quantity: int}> $materials */
+    private function creditMaterials(Guild $guild, array $materials): void
+    {
+        foreach ($materials as $stack) {
+            $identity = ['guild_id' => $guild->id, 'material_code' => $stack['code']];
+            $current = DB::table('guild_materials')->where($identity)->value('quantity') ?? 0;
+            DB::table('guild_materials')->updateOrInsert($identity, ['quantity' => $current + $stack['quantity']]);
+        }
     }
 
     private function bonusMaterial(array &$materials, string $seed, int $chance, bool $catalyst): void

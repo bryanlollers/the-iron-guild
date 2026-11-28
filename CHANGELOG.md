@@ -11,7 +11,7 @@ This changelog records published releases. Pull requests capture player-facing c
 
 ### Changed
 
-- Base Guild Hall construction from level 1 to 30 now totals 30 days before Supply Routes bonuses. The first upgrade takes five minutes and the last takes two days, 22 hours, and 45 minutes.
+- Base Guild Hall construction from level 1 to 30 now totals 30 days. The first upgrade takes five minutes and the last takes two days, 22 hours, and 45 minutes.
 - The Workshop lists owned processing materials from highest to lowest item level.
 
 ### Deployment

@@ -187,7 +187,7 @@ class QuestCatalogTest extends TestCase
         }
         $this->assertCount($raidDefinitions->count(), $raidItems);
         $this->assertEqualsCanonicalizing(
-            array_column(SiegeEquipment::definitions(), 'code'),
+            array_column([...SiegeEquipment::definitions(), ...SiegeEquipment::exchangeDefinitions()], 'code'),
             ItemDefinition::whereNull('raid_code')->where('rarity', 'legendary')->pluck('code')->all(),
         );
         foreach (range(20, 60) as $level) {

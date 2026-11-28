@@ -1,6 +1,6 @@
 # The Iron Guild — Base Game Lore
 
-**Status:** Established Canon  
+**Status:** WIP  
 **Scope:** Base Game  
 **Setting:** Veyrland  
 **Central Theme:** Conquest  

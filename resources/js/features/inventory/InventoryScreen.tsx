@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { EquipmentTooltip, equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from './EquipmentTooltip'
 import { Link, useSearchParams } from 'react-router-dom'
 import { request, messageFor } from '../../shared/api/api'
-import { inventoryApi, type AutoEquipPlan, type Item, type EquipmentSlot, type EquipmentTooltipItem } from './inventoryApi'
+import { inventoryApi, type AutoEquipPlan, type EquipmentSalvagePayout, type Item, type EquipmentSlot, type EquipmentTooltipItem } from './inventoryApi'
 import type { ClassCode } from '../combat/combatProfile'
 import type { ToastMessage } from '../notifications/GuildNotifications'
 import { buttonClass, fieldClass, GuildModal, linkClass, panelClass, ReadState } from '../../shared/components/guildUi'
@@ -13,7 +13,11 @@ import { useGuildRead } from '../../shared/hooks/useGuildRead'
 
 const rarities = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary']
 
-export function InventoryScreen({ showToast }: { showToast: (message: ToastMessage) => void }) {
+interface InventoryScreenProps {
+  showToast: (message: ToastMessage) => void
+}
+
+export function InventoryScreen({ showToast }: InventoryScreenProps) {
   const [params] = useSearchParams()
   const lookup = params.get('tab') === 'gear-sources'
   return (
@@ -27,7 +31,7 @@ export function InventoryScreen({ showToast }: { showToast: (message: ToastMessa
   )
 }
 
-function InventoryContents({ showToast }: { showToast: (message: ToastMessage) => void }) {
+function InventoryContents({ showToast }: InventoryScreenProps) {
   const [slot, setSlot] = useState('all')
   const [rarity, setRarity] = useState('all')
   const [classCode, setClassCode] = useState<ClassCode | 'all'>('all')
@@ -37,6 +41,14 @@ function InventoryContents({ showToast }: { showToast: (message: ToastMessage) =
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
+  const [salvageItem, setSalvageItem] = useState<Item | null>(null)
+
+  function handleSalvaged(payout: EquipmentSalvagePayout) {
+    setSalvageItem(null)
+    setRevision((previous) => previous + 1)
+    materials.retry()
+    showToast({ title: 'Equipment Salvaged', message: `You received ${salvagePayoutLabel(payout)}.` })
+  }
 
   async function unequipAll() {
     setBusy(true)
@@ -92,7 +104,9 @@ function InventoryContents({ showToast }: { showToast: (message: ToastMessage) =
           </select>
         </label>
       </div>
-      <InventoryEquipment key={[slot, rarity, classCode, location, revision].join(':')} slot={slot} rarity={rarity} classCode={classCode} location={location} />
+      <InventoryEquipment key={[slot, rarity, classCode, location, revision].join(':')} slot={slot} rarity={rarity} classCode={classCode} location={location}
+        onSalvageRequested={setSalvageItem} />
+      {salvageItem && <EquipmentSalvageModal item={salvageItem} onClose={() => setSalvageItem(null)} onConfirmed={handleSalvaged} />}
       <GuildModal dialogRef={dialog} title="Unequip All Equipment?" busy={busy}>
         <p className="mt-3">Return all worn weapons, armor, and accessories to the stash, regardless of the filters above. Adventurers on expeditions keep their equipment.</p>
         {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
@@ -271,8 +285,9 @@ function SourceItems({ items }: { items: SourceItem[] }) {
   </ul>
 }
 
-function InventoryEquipment({ slot, rarity, classCode, location }: {
+function InventoryEquipment({ slot, rarity, classCode, location, onSalvageRequested }: {
   slot: string; rarity: string; classCode: ClassCode | 'all'; location: 'stash' | 'equipped' | 'all'
+  onSalvageRequested: (item: Item) => void
 }) {
   const filtered = [slot, rarity, classCode, location].some((value) => value !== 'all')
   const loadPage = useCallback((cursor?: string) => inventoryApi.inventory(
@@ -327,7 +342,9 @@ function InventoryEquipment({ slot, rarity, classCode, location }: {
                       Equipped by <Link className={linkClass} to={'/roster/' + item.equipped_adventurer_id}>{item.equipped_adventurer_name}</Link>
                     </> : item.equipped_adventurer_id ? 'Equipped' : 'In stash'}
                   </p>
-                  {item.raid_code && <p className="text-stone-300">Raid-exclusive Drop</p>}
+                  {!item.equipped_adventurer_id && <button type="button" className={linkClass} onClick={() => onSalvageRequested(item)}>
+                    Salvage<span className="sr-only"> {equipmentDisplayName(item.name)}</span>
+                  </button>}
                 </div>
               </li>
             )
@@ -339,4 +356,66 @@ function InventoryEquipment({ slot, rarity, classCode, location }: {
       {cursor && <button className={buttonClass} disabled={loading} onClick={() => void more()}>Load More Equipment</button>}
     </>
   )
+}
+
+function salvagePayoutLabel(payout: EquipmentSalvagePayout): string {
+  return payout.materials.map(({ name, quantity }) => `${quantity.toLocaleString()} × ${name}`).join(', ')
+}
+
+function EquipmentSalvageModal({ item, onClose, onConfirmed }: {
+  item: Item
+  onClose: () => void
+  onConfirmed: (payout: EquipmentSalvagePayout) => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const load = useCallback(() => inventoryApi.previewSalvage(item.id), [item.id])
+  const { data: payout, error: previewError, retry } = useGuildRead(load)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const confirmationId = useId()
+  const requiresConfirmation = item.rarity === 'epic' || item.rarity === 'legendary'
+  const confirmationWord = 'SALVAGE'
+  const canConfirm = Boolean(payout) && !busy && (!requiresConfirmation || confirmation === confirmationWord)
+
+  useEffect(() => {
+    const modal = dialog.current
+    if (modal && !modal.open) modal.showModal()
+  }, [])
+
+  async function confirm() {
+    if (!canConfirm) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = await inventoryApi.salvageEquipment(item.id, requiresConfirmation ? confirmation : undefined)
+      dialog.current?.close()
+      onConfirmed(result)
+    } catch (failure) {
+      setError(messageFor(failure))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <GuildModal dialogRef={dialog} title="Salvage this equipment?" busy={busy} onClose={onClose}>
+    <p className="mt-3 font-semibold" data-equipment-rarity={item.rarity}>{equipmentDisplayName(item.name)}</p>
+    <p className="text-sm">{rarityLabel(item.rarity)} · Item level {item.item_level}</p>
+    <div className="mt-3">
+      {payout ? <p className="font-semibold">You receive {salvagePayoutLabel(payout)}.</p> : <ReadState error={previewError} retry={retry} />}
+    </div>
+    <p className="mt-3 text-sm">This permanently removes the item and cannot be undone.</p>
+    {requiresConfirmation && payout && <div className="mt-3">
+      <label className="block text-sm" htmlFor={confirmationId}>Type <strong>{confirmationWord}</strong> to confirm.</label>
+      <input id={confirmationId} className={fieldClass + ' mt-1'} value={confirmation} disabled={busy}
+        onChange={(event) => setConfirmation(event.target.value)} autoComplete="off" spellCheck={false} />
+    </div>}
+    {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+    <div className="mt-4 flex flex-wrap justify-end gap-2">
+      <button type="button" autoFocus className={buttonClass} disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
+      <button type="button" className={buttonClass} disabled={!canConfirm} onClick={() => void confirm()}>
+        {busy ? 'Salvaging…' : 'Salvage Item'}
+      </button>
+    </div>
+  </GuildModal>
 }

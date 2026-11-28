@@ -68,6 +68,20 @@ final class GuildHall
         }
 
         $next = new self($target);
+
+        return [
+            'target_level' => $target,
+            'cost_gold' => self::constructionCost($target),
+            'duration_seconds' => self::constructionDuration($target),
+            'roster_capacity' => $next->capacity(),
+            'recruitment' => ['level' => $next->recruitLevel(), 'base_cost_gold' => $next->recruitmentBaseFee()],
+            'quest_unlocks' => ['from' => self::questCap($this->level) + 1, 'to' => self::questCap($target)],
+            'requirements' => $requirements,
+        ];
+    }
+
+    private static function constructionCost(int $target): int
+    {
         $baseCost = match ($target) {
             2 => 80,
             3 => 160,
@@ -76,21 +90,17 @@ final class GuildHall
         $costProgress = ($target - 2) / (self::MAX_LEVEL - 2);
         $costIncrease = 5 * (int) round(71100 * $costProgress ** 3 / 5);
 
-        return [
-            'target_level' => $target,
-            'cost_gold' => match ($target) {
-                5 => 1600,
-                6 => 1700,
-                7 => 2750,
-                8 => 3000,
-                default => $baseCost + $costIncrease,
-            },
-            'duration_seconds' => self::constructionDuration($target),
-            'roster_capacity' => $next->capacity(),
-            'recruitment' => ['level' => $next->recruitLevel(), 'base_cost_gold' => $next->recruitmentBaseFee()],
-            'quest_unlocks' => ['from' => self::questCap($this->level) + 1, 'to' => self::questCap($target)],
-            'requirements' => $requirements,
-        ];
+        $cost = match ($target) {
+            5 => 1600,
+            6 => 1700,
+            7 => 2750,
+            8 => 3000,
+            default => $baseCost + $costIncrease,
+        };
+        $lateGameProgress = max(0, $target - 5) / (self::MAX_LEVEL - 5);
+        $multiplier = 1 + 2 * $lateGameProgress ** 2;
+
+        return 5 * (int) round($cost * $multiplier / 5);
     }
 
     private static function constructionDuration(int $target): int

@@ -135,7 +135,7 @@ class ExpeditionTest extends TestCase
         Bus::fake();
         [$guild, $party, $member] = $this->createParty(0);
         [, , $second] = $this->createParty(0, $guild);
-        $guild->forceFill(['hall_level' => 30, 'research_ranks' => ['str' => 3, 'recovery' => 2, 'gold' => 3, 'quest_time' => 3]])->save();
+        $guild->forceFill(['hall_level' => 30, 'research_ranks' => ['str' => 3, 'recovery' => 2, 'gold' => 3, 'quest_time' => 3, 'raid_appraisal' => 3]])->save();
         $lineup = [
             'name' => 'Wardens', 'member_ids' => [$member, $second], 'formation_type' => 'shield_wall',
         ];
@@ -162,6 +162,7 @@ class ExpeditionTest extends TestCase
             ->assertJsonPath('data.formation_type', 'shield_wall')->json('data.id');
         $expedition = Expedition::findOrFail($id);
         $snapshot = $expedition->input_snapshot;
+        $this->assertArrayNotHasKey('raid_appraisal_chance', $snapshot);
         $profile = $guild->adventurers()->findOrFail($member)->combatProfile();
         $this->assertSame(15, $profile['attributes']['str']);
         $this->assertSame($profile['derived']['attack'], $snapshot['members'][0]['combat']['attack']);
