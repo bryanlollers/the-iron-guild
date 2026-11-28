@@ -117,10 +117,10 @@ function Journal({ expedition }: { expedition: Expedition }) {
   return (
     <>
       <section className={panelClass}>
-        <h2 className="panel-heading">Rewards</h2>
-        <p className="mt-2 text-stone-300">{data.rewards.adventurer_pay ? formatGold(data.rewards.gold) + ' gold added to treasury' : formatGold(data.rewards.gold) + ' gold'} · {totalXp} XP earned by the party
+        <h2 className="panel-heading">{data.rewards.cleared_waves ? 'Siege Results' : 'Rewards'}</h2>
+        {data.rewards.cleared_waves ? <p className="mt-2 text-stone-300">{data.rewards.cleared_waves.length} / 8 areas cleared</p> : <p className="mt-2 text-stone-300">{data.rewards.adventurer_pay ? formatGold(data.rewards.gold) + ' gold added to treasury' : formatGold(data.rewards.gold) + ' gold'} · {totalXp} XP earned by the party
           {loot && <> · {equipment ? <EquipmentTooltip item={equipment} inline /> : equipmentDisplayName(loot.name)}</>}
-        </p>
+        </p>}
         {!!data.rewards.adventurer_pay && <details className="mt-2 text-sm text-stone-300">
           <summary className="cursor-pointer">
             {formatGold(data.rewards.gross_gold ?? data.rewards.gold + data.rewards.adventurer_pay)} gold earned &middot; {formatGold(data.rewards.adventurer_pay)} gold paid to adventurers
@@ -148,8 +148,9 @@ export function ExpeditionScreen({ id, onGuildChanged }: { id: string; onGuildCh
   const returnTo = location.state?.returnTo
   const fromLog = returnTo === '/contract-board?tab=expeditions' || returnTo === '/guild/hall?tab=expeditions'
   const fromBoard = !fromLog && typeof returnTo === 'string' && (returnTo === '/contract-board' || returnTo.startsWith('/contract-board?'))
-  const backTo = fromBoard ? returnTo : !fromLog && expedition?.is_raid ? '/contract-board?tab=raids' : '/contract-board?tab=expeditions'
-  const backLabel = fromBoard ? 'Back to Contract Board' : !fromLog && expedition?.is_raid ? 'Back to Dungeon Raids' : 'Back to Expedition Logs'
+  const returnToSiege = !fromLog && Boolean(expedition?.siege_formations)
+  const backTo = fromBoard ? returnTo : returnToSiege ? '/contract-board?tab=siege' : !fromLog && expedition?.is_raid ? '/contract-board?tab=raids' : '/contract-board?tab=expeditions'
+  const backLabel = fromBoard ? 'Back to Contract Board' : returnToSiege ? 'Back to Siege' : !fromLog && expedition?.is_raid ? 'Back to Dungeon Raids' : 'Back to Expedition Logs'
   const pending = expedition?.status === 'pending'
   const clock = useServerClock(pending)
   const deadline = expedition ? Date.parse(expedition.due_at) : 0
@@ -208,7 +209,13 @@ export function ExpeditionScreen({ id, onGuildChanged }: { id: string; onGuildCh
         <>
           <section className={panelClass}>
             <p className="break-words text-stone-300">{expedition.party_name} · <span className={pending ? 'availability-status' : undefined}>{statusLabel(expedition)}</span></p>
-            {expedition.second_formation_type ? <div className="mt-3 grid gap-4 lg:grid-cols-2">
+            {expedition.siege_formations ? <div className="mt-3 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+              {expedition.siege_formations.map((formation, index) => <section key={index} className="expedition-lane min-w-0">
+                <h2 className="text-sm font-semibold">Party {'ABCDEF'[index]}</h2>
+                <p className="text-sm text-stone-300">{formationNames[formation]} Formation</p>
+                <FormationList members={expedition.members.slice(index * 4, index * 4 + 4).map((member) => ({ ...member, slot: member.slot - index * 4 }))} />
+              </section>)}
+            </div> : expedition.second_formation_type ? <div className="mt-3 grid gap-4 lg:grid-cols-2">
               {[0, 4].map((start) => <section key={start} className="expedition-lane min-w-0">
                 <h2 className="text-sm font-semibold">{expedition.lanes?.[start / 4] ?? (start === 0 ? 'Lane 1' : 'Lane 2')} · Party {(start === 0) !== Boolean(expedition.swapped_lanes) ? 'A' : 'B'}</h2>
                 <p className="text-sm text-stone-300">{start === 0 ? formationName : formationNames[expedition.second_formation_type!]} Formation</p>

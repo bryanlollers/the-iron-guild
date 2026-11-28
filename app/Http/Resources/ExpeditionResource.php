@@ -29,7 +29,7 @@ class ExpeditionResource extends JsonResource
             'party_id' => $this->party_id === null ? null : (string) $this->party_id,
             'party_name' => $this->input_snapshot['party_name'],
             'formation_type' => $this->input_snapshot['formation_type'] ?? 'standard',
-            ...array_intersect_key($this->input_snapshot, array_flip(['second_formation_type', 'swapped_lanes'])),
+            ...array_intersect_key($this->input_snapshot, array_flip(['second_formation_type', 'swapped_lanes', 'siege_formations'])),
             ...isset($this->input_snapshot['lane_plan']) ? ['lanes' => DungeonCatalog::LANE_NAMES] : [],
             'members' => $members,
             'quest_code' => $this->quest_code,

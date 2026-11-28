@@ -65,6 +65,16 @@ class ExpeditionJournalResource extends JsonResource
                 }
 
                 $waves[$wave] = ['number' => $wave, 'lanes' => $lanes];
+            } elseif ($event['type'] === 'lanes_changed') {
+                foreach ($event['lanes'] as $assignment) {
+                    $lane = $assignment['lane'];
+                    $id = $assignment['combatant_id'];
+                    $members = &$waves[$wave]['lanes'][$lane]['combatants'];
+                    if (! in_array($id, array_column($members, 'id'), true)) {
+                        $members[] = array_intersect_key($combatants[$id], array_flip(['id', 'name', 'side']));
+                    }
+                    unset($members);
+                }
             } elseif ($event['type'] === 'lane_ended') {
                 $waves[$wave]['lanes'][$event['lane']]['result'] = ['turn' => $event['turn'], 'cleared' => $event['cleared']];
             } elseif ($event['type'] === 'objective_resolved') {

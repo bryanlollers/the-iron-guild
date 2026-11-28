@@ -38,17 +38,18 @@ class GuildManagementTest extends TestCase
             7480, 9325, 11455, 13890, 16650, 19745, 23205, 27050, 31290,
             35950, 41050, 46610, 52650, 59185, 66235, 73825, 81965, 90685, 100000,
         ], $costs);
-        $this->assertSame(600, $durations[2]);
-        $this->assertSame(3000, $durations[3]);
-        $this->assertSame(5 * 3600, $durations[6]);
-        $this->assertLessThan(7 * 86400, $durations[29]);
-        $this->assertSame(7 * 86400, $durations[30]);
+        $this->assertSame([
+            300, 1200, 2700, 4800, 7800, 10800, 14700, 19500, 24600, 30300,
+            36600, 43500, 51300, 59400, 68100, 77700, 87600, 98100, 109500, 121200,
+            133500, 146700, 160200, 174600, 189300, 204900, 220800, 237600, 254700,
+        ], array_values($durations));
+        $this->assertSame(30 * 86400, array_sum($durations));
 
         $guild = $this->signIn();
-        $guild->forceFill(['hall_level' => 29, 'research_ranks' => ['hall_time' => 3]])->save();
+        $guild->forceFill(['hall_level' => 29, 'research_ranks' => ['hall_time' => 2]])->save();
         $this->getJson('/api/v1/guild')->assertOk()
             ->assertJsonPath('data.hall.next_upgrade.cost_gold', 100000)
-            ->assertJsonPath('data.hall.next_upgrade.duration_seconds', 514080);
+            ->assertJsonPath('data.hall.next_upgrade.duration_seconds', 229230);
     }
 
     public function test_special_recruits_have_reserved_slots_and_keep_their_bonuses_after_hiring(): void
@@ -323,10 +324,10 @@ class GuildManagementTest extends TestCase
         $this->recordQuestOutcomes($guild, 'roadside-watch', 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertOk()->assertJsonPath('data.roster_capacity', 6)
-            ->assertJsonPath('data.upgrade_in_progress.due_at', now('UTC')->addMinutes(10)->toISOString());
+            ->assertJsonPath('data.upgrade_in_progress.due_at', now('UTC')->addMinutes(5)->toISOString());
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])->assertOk();
         $this->assertSame(270, $guild->refresh()->gold);
-        $this->travel(599)->seconds();
+        $this->travel(299)->seconds();
         $this->getJson('/api/v1/guild/hall')->assertJsonPath('data.level', 1);
         $this->travel(1)->seconds();
         $this->artisan('hall:complete-upgrades')->assertSuccessful();
@@ -455,6 +456,48 @@ class GuildManagementTest extends TestCase
             ->assertJsonPath('data.0.total_combat_power', $totalPower);
         $this->deleteJson('/api/v1/parties/'.$party)->assertNoContent();
         $this->assertDatabaseCount('party_members', 1);
+    }
+
+    public function test_siege_groups_save_six_ordered_parties_at_maximum_hall_level(): void
+    {
+        $guild = $this->signIn();
+        $adventurers = [];
+        for ($index = 1; $index <= 24; $index++) {
+            $adventurers[] = (string) $guild->adventurers()->create(['name' => "Guard $index", 'class_code' => 'warrior'])->id;
+        }
+        $parties = array_map(
+            static fn (array $ids): array => ['formation_type' => 'standard', 'member_ids' => $ids],
+            array_chunk($adventurers, 4),
+        );
+        $payload = ['name' => 'Crown Company', 'kind' => 'siege', 'siege_parties' => $parties];
+        $this->postJson('/api/v1/parties', $payload)->assertConflict()->assertJsonPath('code', 'siege_locked');
+
+        $guild->forceFill(['hall_level' => GuildHall::MAX_LEVEL])->save();
+        $parties[5]['formation_type'] = 'shield_wall';
+        $payload['siege_parties'] = $parties;
+        $this->postJson('/api/v1/parties', $payload)->assertConflict()->assertJsonPath('code', 'formation_locked');
+        $guild->forceFill(['research_ranks' => ['speed' => 1]])->save();
+
+        $created = $this->postJson('/api/v1/parties', $payload)->assertCreated()
+            ->assertJsonPath('data.kind', 'siege')
+            ->assertJsonPath('data.siege_formations', array_column($parties, 'formation_type'))
+            ->assertJsonCount(24, 'data.members');
+        $this->assertSame(range(1, 24), array_column($created->json('data.members'), 'slot'));
+        $id = $created->json('data.id');
+        $this->getJson('/api/v1/parties?kind=siege')->assertOk()->assertJsonPath('data.0.id', $id);
+        $this->getJson('/api/v1/parties?kind=raid')->assertOk()->assertJsonCount(0, 'data');
+
+        unset($payload['kind']);
+        $payload['siege_parties'][5]['member_ids'] = [$adventurers[0]];
+        $this->putJson("/api/v1/parties/$id", $payload)->assertUnprocessable();
+        $payload['siege_parties'][5]['member_ids'] = [$adventurers[23]];
+        $payload['siege_parties'][0]['member_ids'] = [];
+        $updated = $this->putJson("/api/v1/parties/$id", $payload)->assertOk();
+        $this->assertSame([...range(5, 20), 21], array_column($updated->json('data.members'), 'slot'));
+        $this->getJson("/api/v1/parties/$id")->assertJsonPath('data.members.16.adventurer_id', $adventurers[23]);
+
+        $this->deleteJson("/api/v1/parties/$id")->assertNoContent();
+        $this->assertDatabaseCount('adventurers', 24);
     }
 
     private function signIn(int $gold = 120): Guild

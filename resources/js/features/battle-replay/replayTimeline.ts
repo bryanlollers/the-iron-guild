@@ -48,6 +48,7 @@ interface ReplayEvent {
   cleared?: boolean
   met?: boolean
   deadline?: number
+  text?: string
 }
 
 export interface ReplayData {
@@ -113,6 +114,10 @@ export function buildReplayFrames(events: ReplayEvent[]) {
         frame.order = event.order ?? []
         frame.remaining = frame.order
         break
+      case 'lanes_changed':
+        frame.lanes = Object.fromEntries((event.lanes ?? []).map(({ combatant_id, lane }) => [combatant_id, lane]))
+        frame.laneResults = {}
+        break
       case 'action':
         frame.remaining = frame.remaining.slice(frame.remaining.indexOf(event.actor_id ?? '') + 1)
         break
@@ -139,11 +144,13 @@ export function replayLabel(code: string) {
 }
 
 export function replayEventText(event: ReplayEvent, name: (id: string) => string, lane: (number: number) => string) {
+  if (event.text) return event.text
   const actor = event.actor_id ? name(event.actor_id) : ''
   const target = event.target_id ? name(event.target_id) : ''
   const skill = replayLabel(event.skill ?? event.skill_code ?? event.move ?? 'skill')
   switch (event.type) {
     case 'wave_started': return ''
+    case 'lanes_changed': return ''
     case 'turn_started': return 'Turn ' + event.turn + ' begins'
     case 'action': return event.skill === 'stun_skip' ? actor + ' skips an action while stunned' : actor + ' uses ' + skill
     case 'skill': return ''

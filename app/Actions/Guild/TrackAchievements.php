@@ -5,6 +5,7 @@ namespace App\Actions\Guild;
 use App\Game\Combat\CombatResult;
 use App\Game\Guild\GuildHall;
 use App\Game\Roster\Progression;
+use App\Game\SiegeCatalog;
 use App\Game\WorldCatalog;
 use App\Models\Expedition;
 use App\Models\Guild;
@@ -34,6 +35,7 @@ final class TrackAchievements
         'hard-dungeons' => 'Conqueror of the Deep',
         'guild-scholar' => 'Guild Scholar',
         'masterwork' => 'Master Artisan',
+        'crown-fallen-iron-earned' => 'The Iron Guild',
     ];
 
     public function board(Guild $guild, ?string $category = null): array
@@ -101,6 +103,8 @@ final class TrackAchievements
             $add('normal-dungeons', 'Dungeon Delver', 'Raids', 'Clear every 10-man dungeon on Normal.', $count, count($normal), $normal === [] ? null : max($normal));
             $add('first-hard', 'Against the Odds', 'Raids', 'Clear any 10-man dungeon on Hard.', 1, count($hard), $hard === [] ? null : min($hard));
             $add('hard-dungeons', 'Conqueror of the Deep', 'Raids', 'Clear every 10-man dungeon on Hard.', $count, count($hard), $hard === [] ? null : max($hard));
+            $siegeDate = $wins[SiegeCatalog::CODE] ?? null;
+            $add('crown-fallen-iron-earned', 'Crown Fallen, Iron Earned', 'Endgame', 'Conquer the Iron Crown and defeat the Iron Sovereign.', 1, (int) ($siegeDate !== null), $siegeDate);
             foreach ([
                 ['back-together', 'Back Together', 'Quests', 'Win a Hard quest with all four adventurers surviving.', 4],
                 ['ten-strong', 'Ten Strong', 'Raids', 'Win a Hard raid with all ten adventurers surviving.', 10],

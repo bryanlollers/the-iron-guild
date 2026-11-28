@@ -38,7 +38,7 @@ class SettleExpedition
             return;
         }
         $version = (int) $expedition->ruleset_version;
-        if (! in_array($version, [CombatSimulator::REPLAY_VERSION, CombatSimulator::MARKED_STRIKE_VERSION], true)) {
+        if (! in_array($version, [CombatSimulator::REPLAY_VERSION, CombatSimulator::MARKED_STRIKE_VERSION, CombatSimulator::SIEGE_VERSION], true)) {
             throw new LogicException('Unsupported expedition ruleset version.');
         }
 
@@ -47,7 +47,10 @@ class SettleExpedition
         $formation = fn (array $sources): array => array_map($this->combatant(...), $sources);
         $allies = $formation($snapshot['members']);
         $seed = hex2bin($expedition->seed);
-        if (isset($snapshot['waves'])) {
+        $siege = $version === CombatSimulator::SIEGE_VERSION;
+        if ($siege) {
+            $result = $this->combat->simulateSiege($allies, array_map($formation, $snapshot['waves']), $seed, $replay);
+        } elseif (isset($snapshot['waves'])) {
             $result = $this->combat->simulateLanes(
                 $allies, array_map($formation, $snapshot['waves']), $seed, $snapshot['lane_plan'],
                 swapped: $snapshot['swapped_lanes'] ?? false,
@@ -74,7 +77,7 @@ class SettleExpedition
             ...$replay->export(),
         ];
 
-        DB::transaction(function () use ($expedition, $snapshot, $result, $entries, $replayPayload): void {
+        DB::transaction(function () use ($expedition, $snapshot, $result, $entries, $replayPayload, $siege): void {
             $guild = Guild::query()->lockForUpdate()->findOrFail($expedition->guild_id);
             $expedition = $guild->expeditions()->lockForUpdate()->findOrFail($expedition->id);
             if (! $this->isDue($expedition)) {
@@ -84,11 +87,14 @@ class SettleExpedition
             $completedAt = now('UTC')->toImmutable();
             $fallenSlots = array_column($result->events, 'fallen_ally_slot');
             $rewards = $this->reward($guild, $snapshot, $result->outcome === CombatResult::VICTORY, hex2bin($expedition->seed), $fallenSlots, $completedAt->addMinutes($snapshot['recovery_minutes'] ?? 60));
+            if ($siege) {
+                $rewards['cleared_waves'] = $result->clearedWaves;
+            }
             $awardedXp = array_sum(array_column($rewards['xp_awards'], 'xp_gained'));
             $loot = $rewards['loot'];
-            $text = $loot === null
+            $text = $siege ? 'Siege areas cleared: '.count($result->clearedWaves).' of '.count($snapshot['waves']).'.' : ($loot === null
                 ? "The party earned $awardedXp XP in total."
-                : "The party brought back {$rewards['gold']} gold and {$loot['name']}, and earned $awardedXp XP in total.";
+                : "The party brought back {$rewards['gold']} gold and {$loot['name']}, and earned $awardedXp XP in total.");
             if ($rewards['materials'] !== []) {
                 $materials = array_map(static fn (array $stack): string => $stack['quantity'].' × '.$stack['name'], $rewards['materials']);
                 $text .= ' Materials recovered: '.implode(', ', $materials).'.';
@@ -106,7 +112,7 @@ class SettleExpedition
             ])->save();
             $guild->updateNextExpedition();
             $raid = isset($snapshot['waves']);
-            $group = $raid ? 'Raid group' : 'Party';
+            $group = $siege ? 'Siege Group' : ($raid ? 'Raid group' : 'Party');
             $kind = $raid ? 'raid_completed' : 'expedition_completed';
             $outcome = $result->outcome === CombatResult::VICTORY ? 'Victory' : 'Defeat';
             $guild->recordActivity($kind, "$group {$snapshot['party_name']} returned from {$snapshot['quest_title']}. $outcome.");
@@ -193,7 +199,7 @@ class SettleExpedition
         }
         $loot = null;
         $materials = [];
-        if ($victory) {
+        if ($victory && ! isset($snapshot['siege_formations'])) {
             $guild->gold += $gold;
             $legacy = ($snapshot['loot_table'] ?? null) === null;
             $rolled = $legacy ? ['item' => $snapshot['item'], 'materials' => []] : $this->loot->roll($snapshot['loot_table'], $seed);

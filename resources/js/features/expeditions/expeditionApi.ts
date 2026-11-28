@@ -2,12 +2,15 @@ import { request } from '../../shared/api/api'
 import type { EquipmentTooltipItem, MaterialStack } from '../inventory/inventoryApi'
 import type { FormationType, FormationMember } from '../parties/partyApi'
 
+export const siegeQuestCode = 'raid-iron-crown-siege'
+
 export interface Rewards {
   gold: number
   gross_gold?: number
   adventurer_pay?: number
   pay_awards?: { adventurer_id: string; name: string; gold: number }[]
   materials?: MaterialStack[]
+  cleared_waves?: number[]
   xp_awards: { adventurer_id: string; xp_gained: number; level_before: number; level_after: number }[]
   loot: { item_id: string; item_code: string; name: string; equipment?: EquipmentTooltipItem } | null
 }
@@ -18,6 +21,7 @@ export interface Expedition {
   formation_type: FormationType | 'vanguard' | 'rear_guard'
   members: FormationMember[]
   second_formation_type?: FormationType
+  siege_formations?: FormationType[]
   swapped_lanes?: boolean
   lanes?: [string, string]
   quest_code: string
