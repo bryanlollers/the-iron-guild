@@ -1,6 +1,6 @@
 # Development plan
 
-See [The Iron Guild](../player/THE_IRON_GUILD.md) for the playable game. The [Siege of the Iron Crown](ENDGAME.md) is available as a first-pass encounter at Guild Hall level 30. Siege equipment acquisition remains planned.
+See [The Iron Guild](../player/THE_IRON_GUILD.md) for the playable game. The [Siege of the Iron Crown](ENDGAME.md) opens at Guild Hall level 30. Cleared waves award Legendary equipment or Iron Crown Sigils, which can be traded for equivalent gear in the Workshop.
 
 [Base Game Lore](BASE_GAME_LORE.md) is the internal authority for base-game narrative and its boundaries. Keep it within internal project guidance. Player references may describe only lore cleared for the base game.
 

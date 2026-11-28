@@ -11,6 +11,7 @@ export interface Rewards {
   pay_awards?: { adventurer_id: string; name: string; gold: number }[]
   materials?: MaterialStack[]
   cleared_waves?: number[]
+  siege_loot?: { wave: number; item_id: string; item_code: string; name: string; equipment?: EquipmentTooltipItem }[]
   xp_awards: { adventurer_id: string; xp_gained: number; level_before: number; level_after: number }[]
   loot: { item_id: string; item_code: string; name: string; equipment?: EquipmentTooltipItem } | null
 }

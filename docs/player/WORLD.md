@@ -4,6 +4,8 @@ Veyrland is the continent where The Iron Guild takes place. The guild registers 
 
 ![Veyrland Continent, a golden parchment map of the ten regions](../../resources/images/veyrland-continent.png)
 
+*This map is a work-in-progress visual concept of Veyrland, the world of The Iron Guild. Its design may change.*
+
 ## Regions
 
 | Region | Quest levels | Conflict and local economy |

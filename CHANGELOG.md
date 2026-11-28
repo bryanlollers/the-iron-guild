@@ -2,6 +2,24 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.2 · November 28, 2026
+
+### Added
+
+- Guild Hall 30 unlocks **Siege Groups** in Lineups, where you can save six ordered parties for the Siege of the Iron Crown.
+- Every cleared Siege wave rolls for Legendary gear at settlement, with a 25% chance on victory and 10% on defeat. Each missed equipment roll awards one **Iron Crown Sigil**, and a full clear awards one additional Sigil.
+- At Guild Hall 30, **Workshop → Exchange Sigils** trades five Iron Crown Sigils for a chosen piece from 17 Battle-Tested alternatives with stats matching their Siege drop counterparts.
+- Salvage stashed equipment for raw crafting materials. The confirmation previews the exact payout. Epic and Legendary items require typing `SALVAGE` to confirm.
+
+### Changed
+
+- Late-game Guild Hall upgrades cost more gold. The final upgrade costs 300,000 gold, and total base construction time is still 30 days.
+- The Player’s Manual follows the in-game screen and tab order. The World of Veyrland guide identifies its continent map as a work in progress.
+
+### Deployment
+
+- Run `make deploy-seed` to migrate existing research data and seed the Siege exchange equipment and Iron Crown Sigil.
+
 ## v0.3.1 · November 28, 2026
 
 ### Added
@@ -11,7 +29,7 @@ This changelog records published releases. Pull requests capture player-facing c
 
 ### Changed
 
-- Base Guild Hall construction from level 1 to 30 now totals 30 days before Supply Routes bonuses. The first upgrade takes five minutes and the last takes two days, 22 hours, and 45 minutes.
+- Base Guild Hall construction from level 1 to 30 now totals 30 days. The first upgrade takes five minutes and the last takes two days, 22 hours, and 45 minutes.
 - The Workshop lists owned processing materials from highest to lowest item level.
 
 ### Deployment

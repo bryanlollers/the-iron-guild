@@ -13,6 +13,8 @@ import { GuildPage } from '../../shared/layouts/GuildPage'
 import { messageFor } from '../../shared/api/api'
 import { rarityLabel } from '../inventory/equipmentLabels'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
+import { SigilExchange } from './SigilExchange'
+import { Tooltip } from '../../shared/components/Tooltip'
 
 const jobNames = { process: 'Processing', smelt: 'Smelting', forge: 'Crafting' }
 const slots = { weapon: 'Weapon', body: 'Armor', charm: 'Accessory' }
@@ -37,6 +39,8 @@ function workshopPath(params: URLSearchParams, changes: Record<string, string | 
 export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuildChanged: () => void }) {
   const [params, setParams] = useSearchParams()
   const processing = params.get('tab') === 'process'
+  const exchangeUnlocked = guild.hall.level >= guild.hall.max_level
+  const exchanging = exchangeUnlocked && params.get('tab') === 'exchange'
   const readyOnly = params.get('recipes') === 'ready'
   const requested = Number(params.get('level'))
   const level = Number.isInteger(requested) && requested >= 1 && requested <= 60 ? requested : undefined
@@ -107,6 +111,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   }
   const craftPath = workshopPath(params, { tab: null, material: null, quantity: null })
   const processPath = workshopPath(params, { tab: 'process', material: null, quantity: null })
+  const exchangePath = workshopPath(params, { tab: 'exchange', material: null, quantity: null })
 
   function updateSelection(changes: Record<string, string | number | null>) {
     setParams(workshopParams(params, changes), { replace: true })
@@ -120,11 +125,13 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   return (
     <GuildPage title="Workshop" art="workshop">
       <nav className="page-tabs" aria-label="Workshop stations">
-        <Link to={craftPath} aria-current={!processing ? 'page' : undefined}>Craft Equipment</Link>
+        <Link to={craftPath} aria-current={!processing && !exchanging ? 'page' : undefined}>Craft Equipment</Link>
         <Link to={processPath} aria-current={processing ? 'page' : undefined}>Process Materials</Link>
+        {exchangeUnlocked ? <Link to={exchangePath} aria-current={exchanging ? 'page' : undefined}>Exchange Sigils</Link>
+          : <Tooltip locked description={`Unlocks at Guild Hall level ${guild.hall.max_level}.`}>Exchange Sigils</Tooltip>}
       </nav>
-      {errorText && <p role="alert" className="text-red-300">{errorText}</p>}
-      {!data ? <ReadState error={error} retry={retry} /> : <>
+      {!exchanging && errorText && <p role="alert" className="text-red-300">{errorText}</p>}
+      {exchanging ? <SigilExchange onExchanged={() => { retry(); onGuildChanged() }} /> : !data ? <ReadState error={error} retry={retry} /> : <>
         {processing ? <ProcessMaterials board={data} blocked={stationBlock('process')} queueing={!!active} onStart={start} onSources={showSources}
           materialCode={params.get('material')} requestedQuantity={Number(params.get('quantity'))}
           onSelect={(material, quantity) => updateSelection({ material, quantity })}

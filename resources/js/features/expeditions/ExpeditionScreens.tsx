@@ -129,6 +129,11 @@ function Journal({ expedition }: { expedition: Expedition }) {
             {data.rewards.pay_awards?.map((award) => <li key={award.adventurer_id}>{award.name} &middot; {formatGold(award.gold)} gold</li>)}
           </ul>
         </details>}
+        {!!data.rewards.siege_loot?.length && <ul aria-label="Siege equipment recovered" className="mt-2 text-stone-300">
+          {data.rewards.siege_loot.map((item) => <li key={item.item_id}>
+            Wave {item.wave} · {item.equipment ? <EquipmentTooltip item={item.equipment} inline /> : equipmentDisplayName(item.name)}
+          </li>)}
+        </ul>}
         {!!data.rewards.materials?.length && <ul aria-label="Materials recovered" className="mt-2 text-stone-300">
           {data.rewards.materials.map((material) => <li key={material.code}>{material.quantity} × {material.name}</li>)}
         </ul>}

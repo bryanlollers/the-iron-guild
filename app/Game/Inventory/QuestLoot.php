@@ -6,7 +6,7 @@ use LogicException;
 
 final class QuestLoot
 {
-    public function roll(array $table, string $seed): array
+    public function roll(array $table, string $seed, int $appraisalChance = 0): array
     {
         if (! in_array($table['version'], [1, 2], true)) {
             throw new LogicException('Unsupported loot rules version.');
@@ -25,7 +25,12 @@ final class QuestLoot
 
         if ($table['version'] === 2) {
             $weights = $table['rarity_weights'];
-            $roll = $this->uniform($seed, 'v2:rarity', array_sum($weights));
+            $totalWeight = array_sum($weights);
+            $roll = $this->uniform($seed, 'v2:rarity', $totalWeight);
+            if ($appraisalChance > 0 && $this->uniform($seed, 'v2:appraisal:chance', 100) < $appraisalChance) {
+                // Higher rolls map to the same or a higher rarity in the ordered weights below.
+                $roll = max($roll, $this->uniform($seed, 'v2:appraisal:rarity', $totalWeight));
+            }
             foreach (['common', 'uncommon', 'rare', 'epic', 'legendary'] as $rarity) {
                 $roll -= $weights[$rarity] ?? 0;
                 if ($roll < 0) {

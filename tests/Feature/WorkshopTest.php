@@ -16,6 +16,46 @@ final class WorkshopTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_iron_crown_sigil_exchange_grants_the_chosen_piece_and_credits_each_request_once(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $guild = $user->guild()->create(['name' => 'Wardens']);
+        $this->actingAs($user);
+        $url = '/api/v1/workshop/sigil-exchange';
+        $code = 'sigil-siege-crowncleaver';
+        $headers = ['Idempotency-Key' => (string) Str::uuid()];
+
+        $guild->forceFill(['hall_level' => 29])->save();
+        $this->getJson($url)->assertConflict()->assertJsonPath('code', 'sigil_exchange_locked');
+        $this->postJson($url, ['item_code' => $code], $headers)->assertConflict()->assertJsonPath('code', 'sigil_exchange_locked');
+        $guild->forceFill(['hall_level' => 30])->save();
+        $this->postJson($url, ['item_code' => $code], $headers)->assertConflict()->assertJsonPath('code', 'insufficient_sigils');
+
+        $stock = ['guild_id' => $guild->id, 'material_code' => 'iron-crown-sigil'];
+        DB::table('guild_materials')->insert([
+            $stock + ['quantity' => 11],
+            ['guild_id' => $guild->id, 'material_code' => 'bog-iron', 'quantity' => 2],
+        ]);
+        $this->start(['kind' => 'process', 'material' => 'bog-iron', 'quantity' => 1])->assertCreated();
+        $this->getJson($url)->assertOk()->assertJsonPath('data.balance', 11)
+            ->assertJsonPath('data.cost', 5)->assertJsonCount(17, 'data.items')
+            ->assertJsonFragment(['code' => $code, 'name' => "The Iron Guild's Battle-Tested Sword"]);
+        $this->postJson($url, ['item_code' => 'siege-crowncleaver'], $headers)->assertUnprocessable();
+        $this->postJson($url, ['item_code' => $code])->assertUnprocessable();
+
+        $purchase = $this->postJson($url, ['item_code' => $code], $headers)->assertCreated()
+            ->assertJsonPath('data.balance', 6)->assertJsonPath('data.item.code', $code)->json('data.item');
+        $this->postJson($url, ['item_code' => $code], $headers)->assertOk()
+            ->assertJsonPath('data.balance', 6)->assertJsonPath('data.item.id', $purchase['id']);
+        $this->postJson($url, ['item_code' => 'sigil-siege-crownbreaker'], $headers)->assertConflict()
+            ->assertJsonPath('code', 'idempotency_conflict');
+        $this->assertDatabaseCount('inventory_items', 1);
+        $this->assertDatabaseHas('inventory_items', ['guild_id' => $guild->id, 'item_code' => $code, 'equipped_adventurer_id' => null]);
+        $this->assertDatabaseHas('guild_materials', $stock + ['quantity' => 6]);
+        $this->getJson('/api/v1/workshop')->assertOk()->assertJsonCount(1, 'data.jobs')->assertJsonPath('data.jobs.0.kind', 'process');
+    }
+
     public function test_material_item_levels_follow_crafting_bands_and_normal_raid_levels(): void
     {
         $this->seed();

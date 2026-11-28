@@ -318,4 +318,32 @@ final class EquipmentStatsTest extends TestCase
             }
         }
     }
+
+    public function test_raid_appraisal_applies_a_second_rarity_roll_without_changing_materials(): void
+    {
+        $loot = new QuestLoot;
+        $table = [
+            'version' => 2,
+            'materials' => [['code' => 'iron', 'name' => 'Iron', 'rarity' => 'common', 'min' => 1, 'max' => 3]],
+            'rarity_weights' => ['rare' => 50, 'epic' => 25, 'legendary' => 25],
+            'equipment' => [
+                ['code' => 'rare-sword', 'rarity' => 'rare'],
+                ['code' => 'epic-sword', 'rarity' => 'epic'],
+                ['code' => 'legendary-sword', 'rarity' => 'legendary'],
+            ],
+        ];
+
+        foreach (['18' => [5, 'rare', 'legendary'], '52' => [10, 'rare', 'legendary'], '68' => [15, 'epic', 'legendary']] as $seed => [$chance, $before, $after]) {
+            $seed = (string) $seed;
+            $original = $loot->roll($table, $seed);
+            $appraised = $loot->roll($table, $seed, $chance);
+            $this->assertSame($before, $original['item']['rarity']);
+            $this->assertSame($after, $appraised['item']['rarity']);
+            $this->assertSame($original['materials'], $appraised['materials']);
+            $this->assertSame($original, $loot->roll($table, $seed, $chance - 5));
+        }
+        $this->assertSame($loot->roll($table, '3'), $loot->roll($table, '3', 15));
+        $legacyTable = [...$table, 'version' => 1, 'equipment' => [['code' => 'legacy-sword', 'weight' => 100]]];
+        $this->assertSame($loot->roll($legacyTable, '18'), $loot->roll($legacyTable, '18', 15));
+    }
 }
