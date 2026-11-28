@@ -28,6 +28,12 @@ final class Fighter
 
     public int $pendingDelay = 0;
 
+    public int $defensePercent = 100;
+
+    public int $incomingPhysicalPercent = 100;
+
+    public int $incomingMagicPercent = 100;
+
     public array $cooldowns = [];
 
     public array $triggered = [];
@@ -49,6 +55,14 @@ final class Fighter
     public function isAlive(): bool
     {
         return $this->hp > 0;
+    }
+
+    public function resetForWave(): void
+    {
+        $this->nextHeal = $this->actions = $this->nextTick = $this->successfulStuns = $this->pendingDelay = 0;
+        $this->healingReceivedPercent = 100;
+        $this->delayed = $this->stunned = false;
+        $this->cooldowns = $this->triggered = $this->effects = [];
     }
 
     public function stunChance(int $percent): int

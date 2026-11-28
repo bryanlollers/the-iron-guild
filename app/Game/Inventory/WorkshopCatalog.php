@@ -67,12 +67,12 @@ final class WorkshopCatalog
     public static function processing(): array
     {
         $recipes = [];
-        foreach (self::BANDS as [$first, , $metal, $wood, $leather, $fiber]) {
+        foreach (self::BANDS as [$first, $last, $metal, $wood, $leather, $fiber]) {
             [$ore, $name, $ingotName, $minutes] = self::METALS[$metal];
             $recipe = [
                 'material' => $ore, 'name' => $name,
                 'output' => "forge-$metal-ingot", 'output_name' => $ingotName.' Ingot', 'method' => 'Smelt',
-                'minimum_level' => $first, 'minutes' => $minutes,
+                'minimum_level' => $first, 'item_level' => $last, 'minutes' => $minutes,
             ];
             $recipes[$ore] = $recipe;
             $alternative = match ($metal) {
@@ -92,7 +92,7 @@ final class WorkshopCatalog
                 $recipes[$code] = [
                     'material' => $code, 'name' => $label, 'output' => "forge-$code-$suffix",
                     'output_name' => $outputName, 'method' => $method,
-                    'minimum_level' => $first, 'minutes' => max(3, $minutes - 2),
+                    'minimum_level' => $first, 'item_level' => $last, 'minutes' => max(3, $minutes - 2),
                 ];
             }
         }
@@ -101,7 +101,7 @@ final class WorkshopCatalog
             $recipes[$code] = [
                 'material' => $code, 'name' => $name,
                 'output' => self::refinedAccessoryMaterial($code), 'output_name' => $outputName, 'method' => $method,
-                'minimum_level' => $minimum, 'minutes' => 3,
+                'minimum_level' => $minimum, 'item_level' => self::band($minimum)[1], 'minutes' => 3,
             ];
         }
 
@@ -128,14 +128,16 @@ final class WorkshopCatalog
             if ($raw !== null) {
                 $code = $recipe['output'];
                 $materials[$code] ??= self::material($code, $recipe['output_name'], $raw['source_level_min'], $raw['source_level_max'], $raw['rarity']);
+                $materials[$recipe['material']]['item_level'] = $recipe['item_level'];
+                $materials[$code]['item_level'] = $recipe['item_level'];
             }
         }
         foreach (WorldCatalog::read('dungeon_bosses') as $boss) {
             $catalyst = self::catalyst($boss);
-            $materials[$catalyst['code']] = $catalyst;
+            $materials[$catalyst['code']] = [...$catalyst, 'item_level' => $catalyst['source_level_min']];
         }
 
-        return $materials;
+        return array_map(static fn (array $material): array => $material + ['item_level' => null], $materials);
     }
 
     public static function questMaterials(int $level, string $difficulty): array

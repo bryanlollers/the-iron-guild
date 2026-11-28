@@ -84,6 +84,7 @@ Route::prefix('api/v1')->group(function (): void {
         Route::put('/guild/notifications/read', [GuildNotificationController::class, 'markRead']);
         Route::get('/quests', [QuestController::class, 'index']);
         Route::get('/dungeon-raids', [QuestController::class, 'raids']);
+        Route::get('/siege', [QuestController::class, 'siege']);
         Route::get('/expeditions', [ExpeditionController::class, 'index']);
         Route::post('/expeditions', [ExpeditionController::class, 'store']);
         Route::get('/expeditions/{id}', [ExpeditionController::class, 'show'])->whereNumber('id');

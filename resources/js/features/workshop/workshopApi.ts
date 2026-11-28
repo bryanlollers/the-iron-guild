@@ -23,7 +23,7 @@ export interface WorkshopBoard {
   hall_level: number
   gold: number
   stock: Record<string, number>
-  processing: { material: string; name: string; output: string; output_name: string; method: string; minutes: number }[]
+  processing: { material: string; name: string; output: string; output_name: string; method: string; minutes: number; item_level: number }[]
   batch_sizes: number[]
   recipes: (EquipmentTooltipItem & {
     code: string

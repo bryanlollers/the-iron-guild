@@ -27,6 +27,7 @@ class PartyResource extends JsonResource
             'kind' => $this->kind,
             'formation_type' => $this->formation_type->value,
             'second_formation_type' => $this->second_formation_type?->value,
+            ...($this->kind === 'siege' ? ['siege_formations' => $this->siege_formations] : []),
             'members' => $members->all(),
             'total_combat_power' => $members->sum('combat_power'),
             'locked' => (bool) $this->locked,

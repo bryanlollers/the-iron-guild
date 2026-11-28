@@ -15,7 +15,7 @@ class Party extends Model
 
     protected function casts(): array
     {
-        return ['formation_type' => FormationType::class, 'second_formation_type' => FormationType::class];
+        return ['formation_type' => FormationType::class, 'second_formation_type' => FormationType::class, 'siege_formations' => 'array'];
     }
 
     public function pendingExpeditions(): HasMany

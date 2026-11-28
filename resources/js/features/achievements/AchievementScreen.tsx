@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { request, messageFor } from '../../shared/api/api'
 import { buttonClass, fieldClass, panelClass, ReadState } from '../../shared/components/guildUi'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
-import { siegePreviewEnabled } from '../quests/siegePreview'
 
-const categories = ['Hall', 'Roster', 'Workshop', 'Research', 'Quests', 'Raids'] as const
+const categories = ['Hall', 'Roster', 'Workshop', 'Research', 'Quests', 'Raids', 'Endgame'] as const
 type Category = typeof categories[number]
 
 interface Achievement {
@@ -23,18 +22,6 @@ interface Achievement {
 interface AchievementBoard {
   achievements: Achievement[]
   selected_title: string | null
-}
-
-const siegePreview: Omit<Achievement, 'category'> = {
-  code: 'crown-fallen-iron-earned',
-  name: 'Crown Fallen, Iron Earned',
-  description: 'Complete The Siege of the Iron Crown.',
-  target: 1,
-  progress: 0,
-  earned_at: null,
-  dungeon: null,
-  mode: null,
-  title: 'The Iron Guild',
 }
 
 const loadAchievements = () => request<AchievementBoard>('/guild/achievements')
@@ -91,6 +78,7 @@ export function AchievementPanel({ onGuildChanged }: { onGuildChanged: () => voi
       </section>
       {categories.map((category) => {
         const entries = data.achievements.filter((achievement) => achievement.category === category)
+        if (entries.length === 0) return null
         const heading = 'achievements-' + category.toLowerCase()
         return <section key={category} aria-labelledby={heading}>
           <div className="achievement-section-header mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2">
@@ -104,16 +92,6 @@ export function AchievementPanel({ onGuildChanged }: { onGuildChanged: () => voi
           </ul>
         </section>
       })}
-      {siegePreviewEnabled && <section aria-labelledby="achievements-endgame">
-        <div className="achievement-section-header mb-3 pb-2">
-          <h2 id="achievements-endgame" className="panel-heading">Endgame</h2>
-        </div>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          <li className={panelClass + ' achievement-card'} data-earned={false}>
-            <AchievementEntry achievement={siegePreview} />
-          </li>
-        </ul>
-      </section>}
     </>}
   </>
 }

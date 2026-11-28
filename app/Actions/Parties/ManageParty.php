@@ -13,9 +13,9 @@ use Illuminate\Validation\ValidationException;
 
 class ManageParty
 {
-    public function save(Guild $guild, ?string $partyId, string $name, array $memberIds, ?string $kind = null, ?string $formationType = null, ?string $secondFormation = null, ?int $firstPartySize = null): Party
+    public function save(Guild $guild, ?string $partyId, string $name, array $memberIds, ?string $kind = null, ?string $formationType = null, ?string $secondFormation = null, ?int $firstPartySize = null, ?array $siegeParties = null): Party
     {
-        return DB::transaction(function () use ($guild, $partyId, $name, $memberIds, $kind, $formationType, $secondFormation, $firstPartySize): Party {
+        return DB::transaction(function () use ($guild, $partyId, $name, $memberIds, $kind, $formationType, $secondFormation, $firstPartySize, $siegeParties): Party {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->getKey());
             $party = $partyId === null
                 ? $guild->parties()->make()
@@ -26,6 +26,22 @@ class ManageParty
             $party->kind = $party->exists ? $party->kind : ($kind ?? 'quest');
             if ($party->kind === 'raid' && $guild->hall()->level < GuildHall::RAID_UNLOCK_LEVEL) {
                 throw new GuildConflict('raids_locked', 'Raid groups unlock at Guild Hall level 3.');
+            }
+            if ($party->kind === 'siege' && $guild->hall()->level < GuildHall::MAX_LEVEL) {
+                throw new GuildConflict('siege_locked', 'Siege Groups unlock at the maximum Guild Hall level.');
+            }
+            if (($party->kind === 'siege') !== ($siegeParties !== null)) {
+                throw ValidationException::withMessages(['siege_parties' => 'Only Siege Groups use the six-party lineup.']);
+            }
+            if ($siegeParties !== null) {
+                foreach ($siegeParties as $partyIndex => $siegeParty) {
+                    foreach ($siegeParty['member_ids'] as $slot => $memberId) {
+                        $memberIds[$partyIndex * 4 + $slot] = $memberId;
+                    }
+                }
+                if ($memberIds === []) {
+                    throw ValidationException::withMessages(['siege_parties' => 'Choose at least one adventurer.']);
+                }
             }
             if ($party->kind === 'quest' && count($memberIds) > 4) {
                 throw ValidationException::withMessages(['member_ids' => 'Quest parties can have at most four adventurers.']);
@@ -42,13 +58,15 @@ class ManageParty
             if (($party->kind === 'raid' && $secondFormation === null) || ($secondFormation === null && $firstPartySize !== null)) {
                 throw ValidationException::withMessages(['second_formation_type' => 'Choose two four-slot parties and a formation for each.']);
             }
-            foreach ([$formationType, $secondFormation] as $selection) {
+            $siegeFormations = $siegeParties === null ? null : array_column($siegeParties, 'formation_type');
+            foreach ([$formationType, $secondFormation, ...($siegeFormations ?? [])] as $selection) {
                 if ($selection !== null && ($rank = FormationType::from($selection)->requiredRank()) > $guild->formationDrillsRank()) {
                     throw new GuildConflict('formation_locked', 'Complete Formation Drills Rank '.['I', 'II', 'III'][$rank - 1].' to unlock this formation.');
                 }
             }
 
             $party->second_formation_type = $secondFormation;
+            $party->siege_formations = $siegeFormations;
             $party->name = $name;
             if ($formationType !== null) {
                 $party->formation_type = $formationType;
@@ -79,7 +97,7 @@ class ManageParty
             $remaining = $party->members->except($adventurer->getKey())->modelKeys();
             if ($remaining === []) {
                 $this->removeParty($guild, $party);
-            } elseif ($party->second_formation_type !== null) {
+            } elseif ($party->second_formation_type !== null || $party->kind === 'siege') {
                 $party->members()->detach($adventurer->getKey());
             } else {
                 $this->replaceLineup($guild, $party, $remaining);

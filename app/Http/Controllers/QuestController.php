@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Guild\UpgradeHall;
 use App\Game\Combat\CombatResult;
 use App\Game\Guild\GuildHall;
+use App\Game\SiegeCatalog;
 use App\Http\Resources\QuestResource;
 use App\Models\Expedition;
 use App\Models\Quest;
@@ -13,6 +14,11 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class QuestController extends Controller
 {
+    public function siege(): QuestResource
+    {
+        return new QuestResource(Quest::query()->findOrFail(SiegeCatalog::CODE));
+    }
+
     public function raids(Request $request, UpgradeHall $upgrades): AnonymousResourceCollection
     {
         $guild = $upgrades->completeDue($request->user()->guild()->firstOrFail());
@@ -22,6 +28,7 @@ class QuestController extends Controller
             return QuestResource::collection([]);
         }
         $raids = Quest::query()->with('rewardItem')
+            ->where('code', '<>', SiegeCatalog::CODE)
             ->where('code', $hard ? 'like' : 'not like', '%-hard')
             ->whereIn('raid_hall_level', GuildHall::raidUnlockLevels())
             ->where('raid_hall_level', '<=', $guild->hall()->level)

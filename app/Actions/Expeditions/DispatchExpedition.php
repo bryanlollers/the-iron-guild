@@ -11,6 +11,7 @@ use App\Game\DungeonCatalog;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
+use App\Game\SiegeCatalog;
 use App\Models\Adventurer;
 use App\Models\Expedition;
 use App\Models\Guild;
@@ -49,11 +50,12 @@ class DispatchExpedition
                 throw new GuildConflict('expedition_active', 'A group has already been dispatched to this quest or dungeon.');
             }
             $raid = $quest->raid_hall_level !== null;
+            $siege = $quest->code === SiegeCatalog::CODE;
             if ($raid && ! in_array($quest->raid_hall_level, GuildHall::raidUnlockLevels(), true)) {
                 throw new GuildConflict('raid_unavailable', 'This dungeon is no longer available for dispatch.');
             }
-            if ($party->kind !== ($raid ? 'raid' : 'quest')) {
-                throw ValidationException::withMessages(['party_id' => $raid ? 'Choose a raid group.' : 'Choose a quest party.']);
+            if ($party->kind !== ($siege ? 'siege' : ($raid ? 'raid' : 'quest'))) {
+                throw ValidationException::withMessages(['party_id' => $siege ? 'Choose a Siege Group.' : ($raid ? 'Choose a raid group.' : 'Choose a quest party.')]);
             }
 
             $requiredHallLevel = $quest->requiredHallLevel();
@@ -88,18 +90,23 @@ class DispatchExpedition
                 throw new GuildConflict('quest_dispatch_limit', "All $questLimit quest dispatch slots are in use. Wait for an expedition to finish.");
             }
 
-            $layout = $raid ? DungeonCatalog::laneLayout($questCode, true) : null;
+            $layout = $raid && ! $siege ? DungeonCatalog::laneLayout($questCode, true) : null;
             if ($layout !== null) {
                 $layout['marked_strike_damage'] = DungeonCatalog::markedStrikeDamage($quest->raid_hall_level);
             }
-            if (($raid && ($party->second_formation_type === null
+            if ($siege && ($swapLanes || count($party->siege_formations ?? []) !== 6
+                || $party->members->pluck('pivot.slot')->map(static fn ($slot): int => (int) $slot)->all() !== range(1, SiegeCatalog::SIZE)
+                || $party->members->contains(fn (Adventurer $member): bool => $member->level() !== $quest->suggested_level))) {
+                throw ValidationException::withMessages(['party_id' => "The Siege requires six full parties of level {$quest->suggested_level} adventurers in saved order."]);
+            }
+            if (($raid && ! $siege && ($party->second_formation_type === null
                 || $party->members->where('pivot.slot', '<=', 4)->count() !== 4))
                 || ($swapLanes && ! $raid)) {
                 throw ValidationException::withMessages(['party_id' => $raid
                     ? 'Choose a split raid group with four members in each party.'
                     : 'Choose a lineup matching this expedition format.']);
             }
-            if ($raid && (
+            if ($raid && ! $siege && (
                 $party->members->count() !== 8
                 || $party->members->contains(fn (Adventurer $member): bool => $member->level() < $quest->suggested_level)
             )) {
@@ -120,12 +127,17 @@ class DispatchExpedition
             $partyFormation = $party->formation_type->requiredRank() <= $formationRank ? $party->formation_type : FormationType::Standard;
             $secondFormation = $party->second_formation_type !== null && $party->second_formation_type->requiredRank() <= $formationRank
                 ? $party->second_formation_type : FormationType::Standard;
+            $siegeFormations = array_map(static function (string $value) use ($formationRank): FormationType {
+                $formation = FormationType::from($value);
+
+                return $formation->requiredRank() <= $formationRank ? $formation : FormationType::Standard;
+            }, $party->siege_formations ?? []);
             $members = $party->members;
             if ($swapLanes) {
                 $members = $members->slice(4)->concat($members->take(4))->values();
             }
-            $waves = $raid ? array_map($formation, $quest->enemy_formation) : [];
-            if ($raid) {
+            $waves = $siege ? $quest->enemy_formation : ($raid ? array_map($formation, $quest->enemy_formation) : []);
+            if ($layout !== null) {
                 $waves = DungeonCatalog::laneWaves($waves, $layout, $normalRaid !== null, turnBased: true, suggestedLevel: $quest->suggested_level);
             }
             $now = now('UTC')->toImmutable();
@@ -136,14 +148,15 @@ class DispatchExpedition
                 'status' => Expedition::PENDING,
                 'started_at' => $now->format('Y-m-d H:i:s.u'),
                 'due_at' => $now->addSeconds(ResearchCatalog::adjust($quest->duration_seconds, -$guild->researchEffect($raid ? 'raid_time' : 'quest_time'))),
-                'ruleset_version' => $raid ? CombatSimulator::MARKED_STRIKE_VERSION : CombatSimulator::REPLAY_VERSION,
+                'ruleset_version' => $siege ? CombatSimulator::SIEGE_VERSION : ($raid ? CombatSimulator::MARKED_STRIKE_VERSION : CombatSimulator::REPLAY_VERSION),
                 'seed' => bin2hex(random_bytes(32)),
                 'dispatch_key' => $key,
                 'request_hash' => $fingerprint,
                 'input_snapshot' => [
                     'party_name' => $party->name,
                     'formation_type' => ($swapLanes ? $secondFormation : $partyFormation)->value,
-                    ...($raid ? ['raid_layout' => 'lanes-v1', 'lane_plan' => $layout, 'swapped_lanes' => $swapLanes, 'second_formation_type' => ($swapLanes ? $partyFormation : $secondFormation)->value] : []),
+                    ...($layout !== null ? ['raid_layout' => 'lanes-v1', 'lane_plan' => $layout, 'swapped_lanes' => $swapLanes, 'second_formation_type' => ($swapLanes ? $partyFormation : $secondFormation)->value] : []),
+                    ...($siege ? ['siege_formations' => array_map(static fn (FormationType $formation): string => $formation->value, $siegeFormations)] : []),
                     'members' => $members->map(static fn (Adventurer $member): array => [
                         'id' => (string) $member->id,
                         'name' => $member->name,
@@ -157,31 +170,33 @@ class DispatchExpedition
                             'bonuses' => $item->bonuses(),
                         ])->all(),
                         ...$member->effectiveStats(),
-                        'combat' => ($raid && $member->pivot->slot > 4 ? $secondFormation : $partyFormation)->apply(
-                            CombatRules::ally($member->combatProfile(), $member->level(), withSkills: true),
-                            $raid ? ($member->pivot->slot - 1) % 4 + 1 : $member->pivot->slot,
-                            $raid ? 4 : $party->members->count(),
-                        ),
+                        'combat' => ($siege
+                            ? ($siegeFormations[intdiv($member->pivot->slot - 1, 4)] ?? FormationType::Standard)
+                            : ($raid && $member->pivot->slot > 4 ? $secondFormation : $partyFormation))->apply(
+                                CombatRules::ally($member->combatProfile(), $member->level(), withSkills: true),
+                                $raid ? ($member->pivot->slot - 1) % 4 + 1 : $member->pivot->slot,
+                                $raid ? 4 : $party->members->count(),
+                            ),
                     ])->all(),
                     'quest_title' => $quest->title,
-                    'difficulty' => $raid ? ($normalRaid === null ? 'normal' : 'hard') : $quest->difficulty,
+                    'difficulty' => $siege ? 'siege' : ($raid ? ($normalRaid === null ? 'normal' : 'hard') : $quest->difficulty),
                     'briefing' => $quest->briefing,
                     'victory_text' => $quest->victory_text,
                     'defeat_text' => $quest->defeat_text,
                     ...($raid
-                        ? ['waves' => $waves]
-                        : ['enemies' => CombatRules::questFormation($quest->enemy_formation, $quest->suggested_level, $quest->difficulty, $quest->code)]),
+                            ? ['waves' => $waves]
+                            : ['enemies' => CombatRules::questFormation($quest->enemy_formation, $quest->suggested_level, $quest->difficulty, $quest->code)]),
                     ...$quest->victoryGold($guild),
                     'xp' => ResearchCatalog::adjust($quest->victory_xp_per_member, $guild->researchEffect('xp')),
                     'recovery_minutes' => ResearchCatalog::adjust(60, -$guild->researchEffect('recovery')),
                     'salvage_chance' => $guild->researchEffect($raid ? 'raid_salvage' : 'quest_salvage'),
                     'catalyst_chance' => $raid ? $guild->researchEffect('catalyst') : 0,
                     'loot_table' => $quest->loot_table,
-                    'item' => ['code' => $quest->rewardItem->code, 'name' => $quest->rewardItem->name, 'slot' => $quest->rewardItem->slot],
+                    'item' => $siege ? null : ['code' => $quest->rewardItem->code, 'name' => $quest->rewardItem->name, 'slot' => $quest->rewardItem->slot],
                 ],
             ])->save();
             $guild->updateNextExpedition();
-            $group = $raid ? 'Raid group' : 'Party';
+            $group = $siege ? 'Siege Group' : ($raid ? 'Raid group' : 'Party');
             $kind = $raid ? 'raid_started' : 'expedition_started';
             $guild->recordActivity($kind, "$group {$party->name} set out for {$quest->title}.");
 

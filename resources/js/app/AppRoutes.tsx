@@ -5,8 +5,7 @@ import { PasswordResetScreen } from '../features/auth/PasswordResetScreen'
 import { AdventurerScreen, RosterScreen } from '../features/adventurers/RosterScreens'
 import { HallScreen } from '../features/guild/HallScreen'
 import { PartiesScreen, PartyScreen } from '../features/parties/PartyScreens'
-import { ContractBoardTabs, QuestBoard, SiegePreview } from '../features/quests/QuestBoard'
-import { siegePreviewEnabled } from '../features/quests/siegePreview'
+import { ContractBoardTabs, QuestBoard } from '../features/quests/QuestBoard'
 import { ExpeditionHistory, ExpeditionScreen } from '../features/expeditions/ExpeditionScreens'
 import { RecruitmentScreen } from '../features/recruitment/RecruitmentScreen'
 import { InventoryScreen } from '../features/inventory/InventoryScreen'
@@ -46,7 +45,8 @@ function ContractBoardRoute({ guild, onGuildChanged, notifications }: {
   notifications: Pick<ReturnType<typeof useGuildNotifications>, 'unread' | 'markSectionsRead'>
 }) {
   const [params] = useSearchParams()
-  const raid = params.get('tab') === 'raids'
+  const tab = params.get('tab')
+  const mode = tab === 'raids' || tab === 'siege' ? tab : 'quests'
   const activeKey = guild.active_expeditions.map(({ id }) => id).join(',')
   const navigation = {
     raidUnread: !!notifications.unread.raids,
@@ -54,21 +54,13 @@ function ContractBoardRoute({ guild, onGuildChanged, notifications }: {
     onRaidsOpened: () => void notifications.markSectionsRead(['raids']),
     onLogOpened: () => void notifications.markSectionsRead(['expeditions', 'raids']),
   }
-  if (params.get('tab') === 'siege') {
-    if (!siegePreviewEnabled) return <ContractBoardRedirect />
-
-    return <GuildPage title="Contract Board" art="raids">
-      <ContractBoardTabs tab="siege" hallLevel={guild.hall.level} {...navigation} />
-      <SiegePreview />
-    </GuildPage>
-  }
-  if (params.get('tab') === 'expeditions') {
+  if (tab === 'expeditions') {
     return <GuildPage title="Contract Board" art="expeditions">
-      <ContractBoardTabs tab="expeditions" hallLevel={guild.hall.level} {...navigation} />
+      <ContractBoardTabs tab="expeditions" hallLevel={guild.hall.level} maxHallLevel={guild.hall.max_level} {...navigation} />
       <ExpeditionHistory key={activeKey} activeExpeditions={guild.active_expeditions} />
     </GuildPage>
   }
-  return <QuestBoard key={params.toString() + ':' + activeKey} raid={raid} guild={guild} onGuildChanged={onGuildChanged} {...navigation} />
+  return <QuestBoard key={params.toString() + ':' + activeKey} mode={mode} guild={guild} onGuildChanged={onGuildChanged} {...navigation} />
 }
 
 function ContractBoardRedirect({ raid = false }: { raid?: boolean }) {

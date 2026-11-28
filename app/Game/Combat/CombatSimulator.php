@@ -3,6 +3,7 @@
 namespace App\Game\Combat;
 
 use App\Game\Roster\AdventurerClass;
+use App\Game\SiegeCatalog;
 use InvalidArgumentException;
 
 final class CombatSimulator
@@ -11,12 +12,14 @@ final class CombatSimulator
 
     public const MARKED_STRIKE_VERSION = 13;
 
+    public const SIEGE_VERSION = 14;
+
     private const ROUND_LIMIT = 20;
 
     public static function modelName(int $version): string
     {
         // Saved journals still report the model that produced their events.
-        return in_array($version, [8, 9, 10, 11, self::REPLAY_VERSION, self::MARKED_STRIKE_VERSION], true)
+        return in_array($version, [8, 9, 10, 11, self::REPLAY_VERSION, self::MARKED_STRIKE_VERSION, self::SIEGE_VERSION], true)
             ? 'turn-based' : 'timeline';
     }
 
@@ -39,6 +42,138 @@ final class CombatSimulator
         $enemies = $this->formation($enemies, false);
 
         return $this->simulateTurnBased($allies, $enemies, $seed, new OpeningSkills, replay: $replay);
+    }
+
+    public function simulateSiege(array $allies, array $waves, string $seed, ?CombatReplay $replay = null): CombatResult
+    {
+        if (count($allies) !== SiegeCatalog::SIZE || array_map('count', $waves) !== [18, 6, 1, 3, 4, 6, 2, 4] || strlen($seed) !== 32) {
+            throw new InvalidArgumentException('A Siege needs six parties of four, eight configured areas, and a 32-byte seed.');
+        }
+
+        $fighters = $this->formation($allies, true);
+        $events = $clearedWaves = [];
+        foreach ($waves as $index => $enemies) {
+            $wave = $index + 1;
+            foreach ($fighters as $fighter) {
+                $fighter->resetForWave();
+            }
+            $events[] = ['kind' => 'wave', 'wave' => $wave, 'text' => SiegeCatalog::WAVE_NAMES[$index].' begins.'];
+            $battle = new SiegeBattle($wave, $fighters, $this->formation($enemies, false));
+            $result = $this->simulateSiegeArea($battle, hash_hmac('sha256', "siege:$wave", $seed, true), $replay);
+            array_push($events, ...$result->events);
+            if ($result->outcome === CombatResult::DEFEAT) {
+                return new CombatResult(CombatResult::DEFEAT, $events, $clearedWaves);
+            }
+
+            $clearedWaves[] = $wave;
+            foreach ($this->living($fighters) as $fighter) {
+                $maxHp = $fighter->combatant->maxHp;
+                $maxMp = $fighter->combatant->profile['max_mp'] ?? 0;
+                $fighter->hp = min($maxHp, $fighter->hp + intdiv($maxHp * 3, 10));
+                $fighter->mp = min($maxMp, $fighter->mp + intdiv($maxMp * 3, 10));
+            }
+            $recovery = ['kind' => 'stage', 'wave' => $wave, 'text' => 'Area cleared. Survivors recover 30% of their maximum HP and MP.'];
+            $events[] = $recovery;
+            $replay?->recordEffects($result->events[array_key_last($result->events)]['round'] ?? 0, [$recovery]);
+        }
+
+        return new CombatResult(CombatResult::VICTORY, $events, $clearedWaves);
+    }
+
+    private function simulateSiegeArea(SiegeBattle $battle, string $seed, ?CombatReplay $replay): CombatResult
+    {
+        $fighters = [...$battle->allies, ...$battle->enemies];
+        usort($fighters, static fn (Fighter $a, Fighter $b): int => ($b->combatant->speed <=> $a->combatant->speed)
+            ?: ($b->ally <=> $a->ally) ?: ($a->slot <=> $b->slot));
+        $events = [];
+        $attackIndexes = array_fill(0, 6, 0);
+        $lanes = $battle->replayLanes();
+        $replay?->startWave($battle->wave, $fighters, true, $battle->wave === 8 ? SiegeBattle::SOVEREIGN_ENRAGE : null, $lanes);
+
+        for ($turn = 1; $turn <= self::ROUND_LIMIT; $turn++) {
+            if (($deadline = $battle->deadline($turn)) !== null) {
+                $effects = [['kind' => 'stage', 'round' => $turn, 'wave' => $battle->wave, 'text' => $deadline]];
+                foreach ($this->living($battle->allies) as $fighter) {
+                    $fighter->hp = 0;
+                    $effects[] = $this->event('defeat', null, $turn, $battle->enemies[0], $fighter, 0) + ['wave' => $battle->wave];
+                }
+                $replay?->startTurn($turn, []);
+                $replay?->recordEffects($turn, $effects);
+
+                return new CombatResult(CombatResult::DEFEAT, [...$events, ...$effects]);
+            }
+
+            $effects = $battle->startTurn($turn, $this->event(...));
+            $updatedLanes = $battle->replayLanes();
+            if ($lanes !== $updatedLanes) {
+                $replay?->moveLanes($turn, $updatedLanes);
+                $lanes = $updatedLanes;
+            }
+            array_push($events, ...$this->siegeEvents($battle, $effects));
+            $queue = array_values(array_filter($fighters, $battle->canAct(...)));
+            if ($queue === []) {
+                $replay?->recordEffects($turn, $effects);
+
+                return new CombatResult(CombatResult::DEFEAT, $events);
+            }
+            usort($queue, static fn (Fighter $a, Fighter $b): int => $a->nextTick <=> $b->nextTick);
+            foreach ($queue as $fighter) {
+                $fighter->delayed = false;
+                $fighter->pendingDelay = 0;
+            }
+            $replay?->startTurn($turn, $queue);
+            $replay?->recordEffects($turn, $effects);
+
+            foreach ($queue as $actor) {
+                if (! $battle->canAct($actor)) {
+                    continue;
+                }
+                $actor->nextTick += $actor->initiativeInterval;
+                $actor->actions++;
+                $lane = $battle->lane($actor);
+                $opening = $battle->opening($actor);
+                $laneSeed = hash_hmac('sha256', "lane:$lane", $seed, true);
+                if ($actor->stunned) {
+                    $actor->stunned = false;
+                    $action = [$this->event('stun_skip', null, $turn, $actor, $actor, $actor->hp)];
+                } elseif ($actor->ally && ($activation = $opening->activate($actor, $turn, $battle->wave)) !== null) {
+                    $action = [$activation];
+                } else {
+                    $battle->updateDefense();
+                    $action = $battle->specialAction($actor, $turn, $laneSeed, $attackIndexes[$lane], $this->strikeV2(...), $this->event(...))
+                        ?? $this->standardAction($actor, $battle->livingInLane($lane, $actor->ally),
+                            $battle->livingInLane($lane, ! $actor->ally), null, $opening,
+                            $laneSeed, $attackIndexes[$lane], $turn, $battle->wave, replay: $replay !== null);
+                }
+                $after = $battle->afterAction($turn, $action);
+                $replay?->action($actor, $turn, $action);
+                if ($after !== []) {
+                    $replay?->recordEffects($turn, $after);
+                }
+                array_push($events, ...$this->siegeEvents($battle, [...$action, ...$after], $lane));
+                if ($battle->cleared() || $this->living($battle->allies) === []) {
+                    return new CombatResult($battle->cleared() ? CombatResult::VICTORY : CombatResult::DEFEAT, $events);
+                }
+            }
+
+            $effects = $battle->finishTurn($turn, $this->event(...));
+            $replay?->recordEffects($turn, $effects);
+            array_push($events, ...$this->siegeEvents($battle, $effects));
+            if ($this->living($battle->allies) === []) {
+                return new CombatResult(CombatResult::DEFEAT, $events);
+            }
+        }
+
+        $events[] = ['kind' => 'stage', 'wave' => $battle->wave, 'round' => self::ROUND_LIMIT, 'text' => 'The Siege force could not clear the area before the combat limit.'];
+
+        return new CombatResult(CombatResult::DEFEAT, $events);
+    }
+
+    private function siegeEvents(SiegeBattle $battle, array $events, ?int $lane = null): array
+    {
+        return array_map(static fn (array $event): array => $event + [
+            'wave' => $battle->wave, ...($lane === null ? [] : ['lane' => $lane]),
+        ], $events);
     }
 
     public function simulateLanes(array $allies, array $waves, string $seed, array $layout, bool $swapped = false, ?CombatReplay $replay = null, ?int $markedStrikeDamage = null): CombatResult
@@ -253,72 +388,13 @@ final class CombatSimulator
             }
             $supportAllies = $splitBoss && $actor->ally && in_array($class, [AdventurerClass::Warrior, AdventurerClass::Cleric], true)
                 ? $this->living($targetingOrder ?? $allies) : null;
-            $choice = SkillStrategy::choose($actor, $friends, $opponents, $supportAllies, $actionOpening);
+            $attackEvents = $this->standardAction($actor, $friends, $opponents, $supportAllies, $actionOpening,
+                $actionSeed, $attackIndex, $round, $wave, $splitBoss, $targetingOrder, $replay !== null);
             $affectedLane = $lane;
-            $cleric = ! $actor->ally && ($actor->combatant->profile['cleric_stun'] ?? false)
-                ? array_find($opponents, static fn (Fighter $target): bool => $target->combatant->class === AdventurerClass::Cleric)
-                : null;
-
-            if ($cleric !== null) {
-                $chance = $cleric->stunChance(30);
-                $roll = unpack('N', hash_hmac('sha256', 'cleric-stun:'.$attackIndex++, $actionSeed, true))[1] % 10000;
-                $applied = $roll < $chance;
-                $cleric->stunned = $cleric->stunned || $applied;
-                $events[] = [
-                    ...$this->event('cleric_stun', null, $round, $actor, $cleric, $cleric->hp),
-                    'wave' => $wave,
-                    'stun_chance' => $chance,
-                    'stun_applied' => $applied,
-                ];
-            } elseif ($choice !== null) {
-                [$skill, $targets] = $choice;
-                $journalTarget = $splitBoss && $skill['code'] === 'stand_together' ? $targets[1] : $targets[0];
-                $events[] = [
-                    ...$this->event('skill', $skill['name'], $round, $actor, $journalTarget, $journalTarget->hp),
-                    'mp_spent' => $skill['mp_cost'],
-                    ...($replay === null ? [] : ['skill_code' => $skill['code']]),
-                    ...array_intersect_key($skill, ['scaling' => true, 'mp_saved' => true]),
-                    ...($skill['code'] === 'sanctuary' && ($actor->combatant->profile['skill_rework'] ?? false)
-                        ? ['barrier_amount' => max(1, intdiv($actor->combatant->profile['healing'] * $skill['effect'], 100))] : []),
-                    ...($splitBoss && in_array($skill['code'], ['sanctuary', 'stand_together'], true) ? ['support_target' => true] : []),
-                ];
-                $restoredHp = false;
-                foreach ($targets as $target) {
-                    $before = $target->hp;
-                    array_push($events, ...$this->performSkill($skill, $actor, $target, $round, $actionSeed, $attackIndex, $actionOpening));
-                    $restoredHp = $restoredHp || $target->hp > $before;
-                }
-                $renewal = $actor->combatant->profile['skills']['divine_renewal'] ?? null;
-                if ($restoredHp && $renewal !== null) {
-                    $maxMp = $actor->combatant->profile['max_mp'];
-                    $restoredMp = min($maxMp - $actor->mp, intdiv($maxMp * $renewal['effect'] + 99, 100));
-                    $actor->mp += $restoredMp;
-                    if ($restoredMp > 0) {
-                        $events[] = [
-                            ...$this->event('mp_restore', $renewal['name'], $round, $actor, $actor, $actor->hp),
-                            'mp_restored' => $restoredMp,
-                        ];
-                    }
-                }
-            } elseif ($class === AdventurerClass::Cleric && ! isset($actor->combatant->profile['skills']['mend'])
-                && $actor->actions >= $actor->nextHeal && ($patient = $this->patient($supportAllies ?? $friends)) !== null) {
-                $actor->nextHeal = $actor->actions + 3;
-                $events[] = $this->healV2($actor, $patient, $actor->combatant->profile['healing'], $round);
-            } elseif ($opponents !== []) {
-                $targeting = [];
-                if (! $actor->ally) {
-                    $targeting = EnemyTargeting::resolve($actor, $targetingOrder ?? $opponents, $opponents,
-                        $actionSeed, $attackIndex, $round, $actionOpening, $splitBoss);
-                    $target = $targeting['target'];
-                    unset($targeting['target']);
-                    if ($laneSeeds !== null) {
-                        $affectedLane = $laneOf($target);
-                    }
-                } else {
-                    $target = $this->attackTarget($class, $opponents);
-                }
-                array_push($events, ...$this->strikeV2($actor, $target, $round, $actionSeed, $attackIndex++, opening: $actionOpening, targeting: $targeting));
+            if (! $actor->ally && $laneSeeds !== null && isset($attackEvents[0]['targeting_strategy'])) {
+                $affectedLane = intdiv($attackEvents[0]['target_slot'] - 1, 4);
             }
+            array_push($events, ...$attackEvents);
 
             array_push($events, ...$actionOpening->refresh($round, $wave));
             $replay?->action($actor, $round, array_slice($events, $actionStart));
@@ -333,6 +409,77 @@ final class CombatSimulator
                 }
             }
         }
+    }
+
+    private function standardAction(Fighter $actor, array $friends, array $opponents, ?array $supportAllies, OpeningSkills $actionOpening,
+        string $actionSeed, int &$attackIndex, int $round, int $wave, bool $splitBoss = false, ?array $targetingOrder = null, bool $replay = false): array
+    {
+        $events = [];
+        $class = $actor->combatant->class;
+        $choice = SkillStrategy::choose($actor, $friends, $opponents, $supportAllies, $actionOpening);
+        $cleric = ! $actor->ally && ($actor->combatant->profile['cleric_stun'] ?? false)
+            ? array_find($opponents, static fn (Fighter $target): bool => $target->combatant->class === AdventurerClass::Cleric)
+            : null;
+
+        if ($cleric !== null) {
+            $chance = $cleric->stunChance(30);
+            $roll = unpack('N', hash_hmac('sha256', 'cleric-stun:'.$attackIndex++, $actionSeed, true))[1] % 10000;
+            $applied = $roll < $chance;
+            $cleric->stunned = $cleric->stunned || $applied;
+            $events[] = [
+                ...$this->event('cleric_stun', null, $round, $actor, $cleric, $cleric->hp),
+                'wave' => $wave,
+                'stun_chance' => $chance,
+                'stun_applied' => $applied,
+            ];
+        } elseif ($choice !== null) {
+            [$skill, $targets] = $choice;
+            $journalTarget = $splitBoss && $skill['code'] === 'stand_together' ? $targets[1] : $targets[0];
+            $events[] = [
+                ...$this->event('skill', $skill['name'], $round, $actor, $journalTarget, $journalTarget->hp),
+                'mp_spent' => $skill['mp_cost'],
+                ...(! $replay ? [] : ['skill_code' => $skill['code']]),
+                ...array_intersect_key($skill, ['scaling' => true, 'mp_saved' => true]),
+                ...($skill['code'] === 'sanctuary' && ($actor->combatant->profile['skill_rework'] ?? false)
+                    ? ['barrier_amount' => max(1, intdiv($actor->combatant->profile['healing'] * $skill['effect'], 100))] : []),
+                ...($splitBoss && in_array($skill['code'], ['sanctuary', 'stand_together'], true) ? ['support_target' => true] : []),
+            ];
+            $restoredHp = false;
+            foreach ($targets as $target) {
+                $before = $target->hp;
+                array_push($events, ...$this->performSkill($skill, $actor, $target, $round, $actionSeed, $attackIndex, $actionOpening));
+                $restoredHp = $restoredHp || $target->hp > $before;
+            }
+            $renewal = $actor->combatant->profile['skills']['divine_renewal'] ?? null;
+            if ($restoredHp && $renewal !== null) {
+                $maxMp = $actor->combatant->profile['max_mp'];
+                $restoredMp = min($maxMp - $actor->mp, intdiv($maxMp * $renewal['effect'] + 99, 100));
+                $actor->mp += $restoredMp;
+                if ($restoredMp > 0) {
+                    $events[] = [
+                        ...$this->event('mp_restore', $renewal['name'], $round, $actor, $actor, $actor->hp),
+                        'mp_restored' => $restoredMp,
+                    ];
+                }
+            }
+        } elseif ($class === AdventurerClass::Cleric && ! isset($actor->combatant->profile['skills']['mend'])
+            && $actor->actions >= $actor->nextHeal && ($patient = $this->patient($supportAllies ?? $friends)) !== null) {
+            $actor->nextHeal = $actor->actions + 3;
+            $events[] = $this->healV2($actor, $patient, $actor->combatant->profile['healing'], $round);
+        } elseif ($opponents !== []) {
+            $targeting = [];
+            if (! $actor->ally) {
+                $targeting = EnemyTargeting::resolve($actor, $targetingOrder ?? $opponents, $opponents,
+                    $actionSeed, $attackIndex, $round, $actionOpening, $splitBoss);
+                $target = $targeting['target'];
+                unset($targeting['target']);
+            } else {
+                $target = $this->attackTarget($class, $opponents);
+            }
+            array_push($events, ...$this->strikeV2($actor, $target, $round, $actionSeed, $attackIndex++, opening: $actionOpening, targeting: $targeting));
+        }
+
+        return $events;
     }
 
     private function performSkill(array $skill, Fighter $actor, Fighter $target, int $round, string $seed, int &$attackIndex, ?OpeningSkills $opening): array
@@ -421,6 +568,11 @@ final class CombatSimulator
         $before = $target->hp;
         $attack = CombatRules::attack($actor, $target, $seed, $index, $skill, $opening);
         ['damage' => $damage, 'move' => $move, 'critical' => $critical, 'blockedDamage' => $blockedDamage] = $attack;
+        $incomingPercent = ($skill['damage_type'] ?? $actor->combatant->profile['damage_type'] ?? 'physical') === 'magic'
+            ? $target->incomingMagicPercent : $target->incomingPhysicalPercent;
+        if ($damage > 0 && $incomingPercent !== 100) {
+            $damage = max(1, intdiv($damage * $incomingPercent, 100));
+        }
         $target->damage($damage, $target->ally ? ($opening?->amount(AdventurerClass::Cleric) ?? 0) : 0);
         $kind = ($attack['immune'] ?? false) ? 'immune' : ($damage === 0 ? 'miss' : ($critical ? 'critical' : 'attack'));
         $events = [];

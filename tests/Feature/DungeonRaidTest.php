@@ -8,6 +8,7 @@ use App\Game\Combat\CombatSimulator;
 use App\Game\DungeonCatalog;
 use App\Game\Roster\AdventurerClass;
 use App\Game\Roster\Progression;
+use App\Game\SiegeCatalog;
 use App\Models\Expedition;
 use App\Models\ItemDefinition;
 use App\Models\Quest;
@@ -66,7 +67,8 @@ class DungeonRaidTest extends TestCase
         $this->seed();
         $hardQuests = Quest::whereNull('raid_hall_level')->where('difficulty', 'hard')->get()
             ->groupBy(static fn (Quest $quest): int => $quest->requiredHallLevel());
-        $raids = Quest::whereNotNull('raid_hall_level')->where('code', 'not like', '%-hard')->orderBy('raid_hall_level')->get();
+        $raids = Quest::whereNotNull('raid_hall_level')->where('code', '<>', SiegeCatalog::CODE)
+            ->where('code', 'not like', '%-hard')->orderBy('raid_hall_level')->get();
 
         $this->assertSame(range(3, 30, 3), $raids->pluck('raid_hall_level')->all());
         $this->assertSame([6540, 8040, 9840, 11340, 13140, 14640, 16500, 18000, 19800, 21600], $raids->pluck('duration_seconds')->all());
@@ -88,7 +90,7 @@ class DungeonRaidTest extends TestCase
     public function test_only_the_six_approved_hard_bosses_receive_the_new_pulse_curve(): void
     {
         $this->seed();
-        $raids = Quest::query()->whereNotNull('raid_hall_level')->get();
+        $raids = Quest::query()->whereNotNull('raid_hall_level')->where('code', '<>', SiegeCatalog::CODE)->get();
         $affected = [];
         $pressureTotals = [];
 

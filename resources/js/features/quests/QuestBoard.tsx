@@ -15,7 +15,6 @@ import { GuildModal, ReadState, buttonClass, fieldClass, linkClass, panelClass }
 import { GuildPage } from '../../shared/layouts/GuildPage'
 import { raidPhaseLabel } from '../combat/raidPhaseLabel'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
-import { siegePreviewEnabled } from './siegePreview'
 
 interface Quest {
   code: string
@@ -38,6 +37,7 @@ interface Quest {
   }
   enrage_round?: number | null
   enrage_initial_healing?: number | null
+  siege_wipe_turn?: number
   marked_strike_damage?: number
   normal_cleared?: boolean
   difficulty: 'easy' | 'normal' | 'hard'
@@ -140,8 +140,8 @@ type ContractBoardNotifications = {
   onLogOpened: () => void
 }
 
-export function ContractBoardTabs({ tab, hallLevel, raidUnread, logUnread, onRaidsOpened, onLogOpened }:
-  ContractBoardNotifications & { tab: 'quests' | 'raids' | 'siege' | 'expeditions'; hallLevel: number }) {
+export function ContractBoardTabs({ tab, hallLevel, maxHallLevel, raidUnread, logUnread, onRaidsOpened, onLogOpened }:
+  ContractBoardNotifications & { tab: 'quests' | 'raids' | 'siege' | 'expeditions'; hallLevel: number; maxHallLevel: number }) {
   return <nav className="page-tabs" aria-label="Contract Board sections">
     <Link to="/contract-board" aria-current={tab === 'quests' ? 'page' : undefined}>Quests</Link>
     {hallLevel >= 3
@@ -149,7 +149,9 @@ export function ContractBoardTabs({ tab, hallLevel, raidUnread, logUnread, onRai
         Dungeon Raids {raidUnread && <NotificationDot />}
       </Link>
       : <Tooltip locked description="Unlocks at Guild Hall level 3.">Dungeon Raids</Tooltip>}
-    {siegePreviewEnabled && <Link to="/contract-board?tab=siege" aria-current={tab === 'siege' ? 'page' : undefined}>Siege</Link>}
+    {hallLevel >= maxHallLevel
+      ? <Link to="/contract-board?tab=siege" aria-current={tab === 'siege' ? 'page' : undefined}>Siege</Link>
+      : <Tooltip locked description={`Unlocks at Guild Hall level ${maxHallLevel}.`}>Siege</Tooltip>}
     <Link className="relative" to="/contract-board?tab=expeditions" aria-current={tab === 'expeditions' ? 'page' : undefined}
       onClick={onLogOpened}>
       Expedition Logs {logUnread && <NotificationDot />}
@@ -159,7 +161,7 @@ export function ContractBoardTabs({ tab, hallLevel, raidUnread, logUnread, onRai
 
 const siegeWaves = [
   { name: 'The Gate Watch', lanes: [
-    ['Lanes 1–6 · One party per lane', 'One enemy ignores Taunt and attacks a random adventurer in this lane.'],
+    ['Lanes 1–3 · Parties A+B, C+D, and E+F', 'Each pair shares support while fighting two Gate Guards and four Watch Attackers. Clear all three lanes to advance.'],
   ] },
   { name: 'The Siege Engines', lanes: [
     ['Lanes 1–6 · One party per lane', 'The engine hits its lane for 12% Max HP at the end of Turn 3 and every two turns after that. Destroy it by the end of the turn to cancel the volley.'],
@@ -171,39 +173,42 @@ const siegeWaves = [
     ['Lane 1 · Parties 1 and 2', 'The Bastion takes 20% less physical damage.'],
     ['Lane 2 · Parties 3 and 4', 'The Bastion takes 20% less magic damage.'],
     ['Lane 3 · Parties 5 and 6', 'The Bastion takes 30% less damage from attacks.'],
-  ], note: 'From Turn 4, each Bastion gains a shield each turn worth 10% of its Max HP per other surviving Bastion. Parties that clear their lane reinforce the lane with the lowest-HP surviving Bastion.' },
+  ], note: 'From Turn 4, each Bastion gains a shield each turn worth 10% of its Max HP per other surviving Bastion. Cleared parties reinforce the lowest-HP surviving Bastion on the next turn.' },
   { name: 'The Crown Forgebinder', lanes: [
     ['Lanes 1–3 · Parties 1+2, 3+4, and 5+6', 'Each living attendant grants the boss +10% Defense and +10% Magic Defense. Defeat the attendant to remove its bonus and free the pair to join the boss fight.'],
-    ['Forgebinder · Raid-wide targeting', 'The boss starts attacking after the first attendant falls and the cleared pair joins the fight. With no active Taunt, the boss targets a random living adventurer anywhere in the raid.'],
+    ['Forgebinder · Shared fight', 'Each cleared pair joins the boss fight on the next turn. The Forgebinder’s normal attacks target living adventurers in that fight and can be redirected by Taunt.'],
   ] },
   { name: 'The Hollow Guard', lanes: [
-    ['Lanes 1–6 · One party per lane', 'Each Guard alternates a physical strike on the first living adventurer and a magical strike on the second. A sole survivor takes both.'],
+    ['Lanes 1–6 · One party per lane', 'Odd turns target the first living adventurer with a physical strike. Even turns target the second with a magical strike. Both bypass Taunt. A sole survivor takes either strike.'],
   ] },
   { name: 'The Crown’s Twin Regents', lanes: [
-    ['Lane 1 · Parties 1, 4, and 5', 'Defeat the first Regent.'],
-    ['Lane 2 · Parties 2, 3, and 6', 'Defeat the second Regent.'],
-  ], note: 'When one Regent falls, its parties can reinforce the other lane. Defeat the surviving Regent by the end of the second turn after the first falls, or the raid wipes.' },
+    ['Lane 1 · Parties A, B, and C', 'Defeat the first Regent.'],
+    ['Lane 2 · Parties D, E, and F', 'Defeat the second Regent.'],
+  ], note: 'When one Regent falls, its parties reinforce the other lane on the next turn. Defeat the surviving Regent by the end of the second turn after the first falls, or the raid wipes.' },
   { name: 'The Iron Sovereign', lanes: [
-    ['Shared fight · All parties', 'The Sovereign shields itself at 70% and 35% HP. Excess damage carries through each threshold. From Turn 9, enrage hits every living adventurer and suppresses healing, even while the raid is split.'],
-    ['Guard lanes · Parties 1+2, 3+4, and 5+6', 'While shielded, the Sovereign spends its turn stunning one random adventurer anywhere in the raid for one action without dealing damage. Parties that clear early wait for all guard lanes to finish.'],
+    ['Shared fight · All parties', 'The Sovereign shields itself at 70% and 35% HP. Excess damage carries through each threshold, and every triggered guard phase must clear.'],
+    ['Guard lanes · Parties A+B, C+D, and E+F', 'Each lane faces one guard. While shielded, the living Sovereign spends its action stunning one random adventurer across the raid. Parties that clear early wait for all guard lanes to finish.'],
   ] },
 ]
 
-export function SiegePreview() {
+function SiegeCard({ quest, activeId, canStart, onStart }: {
+  quest: Quest; activeId?: string; canStart: boolean; onStart: () => void
+}) {
   return <article className={panelClass}>
     <div className="flex items-start justify-between gap-3">
-      <h2 className="font-serif text-xl font-semibold">The Siege of the Iron Crown</h2>
-      <span className="shrink-0 text-xl font-semibold tabular-nums">Lv. 60</span>
+      <h2 className="font-serif text-xl font-semibold">{quest.title}</h2>
+      <span className="shrink-0 text-xl font-semibold tabular-nums">Lv. {quest.suggested_level}</span>
     </div>
-    <p className="mt-1 font-story text-base leading-snug text-stone-300">Rally six parties, break the Crown’s defenses, and face the Iron Sovereign.</p>
+    <p className="mt-1 font-story text-base leading-snug text-stone-300">{quest.briefing}</p>
     <dl className="panel-divider parchment-inset mt-3 grid grid-cols-2 gap-x-4 gap-y-2 py-2 text-sm sm:grid-cols-4 [&_dd]:font-semibold">
-      <div><dt className="text-stone-400">Duration</dt><dd>12 hours</dd></div>
-      <div><dt className="text-stone-400">Guild Hall</dt><dd>Level 30</dd></div>
-      <div><dt className="text-stone-400">Raid Size</dt><dd>24 adventurers</dd></div>
+      <div><dt className="text-stone-400">Duration</dt><dd>{durationLabel(quest.duration_seconds)}</dd></div>
+      <div><dt className="text-stone-400">Guild Hall</dt><dd>Level {quest.required_hall_level}</dd></div>
+      <div><dt className="text-stone-400">Raid Size</dt><dd>{quest.raid_size ?? 24} adventurers</dd></div>
       <div><dt className="text-stone-400">Lineup</dt><dd>6 parties of 4</dd></div>
     </dl>
     <section className="parchment-inset mt-3 px-3 py-2 text-sm">
       <h3 className="font-serif font-semibold">What to Expect</h3>
+      <p className="mt-1">Surviving adventurers recover 30% of their maximum HP and MP after each cleared wave. Fallen adventurers sit out the rest of the Siege.</p>
       <ol className="mt-2 divide-y divide-[var(--panel-divider)]">
         {siegeWaves.map(({ name, lanes, note }, index) => <li key={name} className="py-2">
           <h4 className="font-semibold">{raidPhaseLabel(index, siegeWaves.length)} &middot; {name}</h4>
@@ -211,16 +216,25 @@ export function SiegePreview() {
             <strong>{assignment}</strong> &mdash; {pressure}
           </p>)}
           {note && <p className="mt-1">{note}</p>}
+          {index === siegeWaves.length - 1 && <p className="mt-1">
+            Enrage hits the entire raid from Turn {quest.enrage_round ?? 9}. Healing received drops to {quest.enrage_initial_healing ?? 25}% on the first pulse and zero on the next turn. If the encounter remains unresolved when Turn {quest.siege_wipe_turn ?? 12} begins, the entire raid wipes.
+          </p>}
         </li>)}
       </ol>
     </section>
-    <div className="mt-4 flex justify-end">
-      <button type="button" className={buttonClass} disabled>Start Siege</button>
+    <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+      {activeId
+        ? <Link className={buttonClass} to={'/expeditions/' + activeId} state={{ returnTo: '/contract-board?tab=siege' }}>View Active Siege</Link>
+        : <button type="button" className={buttonClass} disabled={!canStart} onClick={onStart}>Start Siege</button>}
     </div>
   </article>
 }
 
-export function QuestBoard({ guild, onGuildChanged, raid = false, ...notifications }: ContractBoardNotifications & { guild: Guild; onGuildChanged: () => void; raid?: boolean }) {
+export function QuestBoard({ guild, onGuildChanged, mode = 'quests', ...notifications }: ContractBoardNotifications & {
+  guild: Guild; onGuildChanged: () => void; mode?: 'quests' | 'raids' | 'siege'
+}) {
+  const raid = mode !== 'quests'
+  const siege = mode === 'siege'
   const [params] = useSearchParams()
   const hardUnlocked = guild.hall.level >= guild.hall.max_level
   const [raidModes, setRaidModes] = useState<Record<string, 'normal' | 'hard'>>({})
@@ -228,9 +242,14 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
     request<Quest[]>('/dungeon-raids'), partyApi.parties(undefined, 'raid'),
     hardUnlocked ? request<Quest[]>('/dungeon-raids?mode=hard') : [],
   ]), [hardUnlocked, guild.active_expeditions])
-  const { data, error, retry } = useGuildRead(raid ? loadRaids : loadBoard)
+  const loadSiege = useCallback(() => Promise.all([
+    hardUnlocked ? request<Quest>('/siege').then((quest) => [quest]) : [],
+    hardUnlocked ? partyApi.parties(undefined, 'siege') : { data: [], meta: { next_cursor: null } },
+    [] as Quest[],
+  ]), [hardUnlocked])
+  const { data, error, retry } = useGuildRead(siege ? loadSiege : raid ? loadRaids : loadBoard)
   const memberCount = (quest: Quest) => quest.raid_size ?? 4
-  const partyName = raid ? 'Raid Group' : 'Party'
+  const partyName = siege ? 'Siege Group' : raid ? 'Raid Group' : 'Party'
   const requirements = (quest: Quest) => `Requires ${memberCount(quest)} adventurers, all level ${quest.suggested_level} or higher.`
   const dialog = useRef<HTMLDialogElement>(null)
   const [dispatchQuest, setDispatchQuest] = useState<Quest>()
@@ -264,17 +283,19 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
       || difficultyRank[second.difficulty] - difficultyRank[first.difficulty])
   const levels = [...new Set(unlocked?.map((quest) => String(quest.suggested_level)))]
   const selectedLevel = levels.includes(level) ? level : 'all'
-  const requestedRaid = raid ? params.get('raid') : null
+  const requestedRaid = mode === 'raids' ? params.get('raid') : null
   const listed = unlocked?.filter((quest) => (selectedLevel === 'all' || String(quest.suggested_level) === selectedLevel)
     && (difficulty === 'all' || quest.difficulty === difficulty)
     && (!requestedRaid || quest.code === requestedRaid))
   const pageSize = 12
   const lastPage = Math.max(1, Math.ceil((listed?.length ?? 0) / pageSize))
   const page = Math.min(questPage, lastPage)
-  const meetsRequirements = (party: Party, quest: Quest) => !raid || (
-    party.members.length === memberCount(quest)
-    && (party.second_formation_type != null) === (quest.raid_size === 8) && party.members.every((member) => member.level >= quest.suggested_level)
-  )
+  const meetsRequirements = (party: Party, quest: Quest) => {
+    if (!raid) return true
+    if (party.members.length !== memberCount(quest) || !party.members.every((member) => member.level >= quest.suggested_level)) return false
+    return siege ? party.kind === 'siege' && party.siege_formations?.length === 6
+      : (party.second_formation_type != null) === (quest.raid_size === 8)
+  }
   const canDispatch = dispatchQuest && dispatchQuest.normal_cleared !== false && selectedParty && !questLimitReached && !dispatchedQuests.has(dispatchQuest.code)
     && !isAway(selectedParty) && !hallLocked(dispatchQuest)
     && !isRecovering(selectedParty) && meetsRequirements(selectedParty, dispatchQuest)
@@ -292,7 +313,7 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
     setLoadingMore(true)
     setFailure('')
     try {
-      const page = await partyApi.parties(cursor, raid ? 'raid' : 'quest')
+      const page = await partyApi.parties(cursor, siege ? 'siege' : raid ? 'raid' : 'quest')
       setMoreParties((previous) => [...previous, ...page.data])
       setNextCursor(page.meta.next_cursor)
     } catch (error) {
@@ -331,7 +352,10 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
     }
   }
 
-  const tabs = <ContractBoardTabs tab={raid ? 'raids' : 'quests'} hallLevel={guild.hall.level} {...notifications} />
+  const tabs = <ContractBoardTabs tab={mode} hallLevel={guild.hall.level} maxHallLevel={guild.hall.max_level} {...notifications} />
+  if (siege && !hardUnlocked) return (
+    <GuildPage title="Contract Board" art="raids">{tabs}<p className={panelClass}>Siege unlocks at Guild Hall level {guild.hall.max_level}.</p></GuildPage>
+  )
   if (raid && guild.hall.level < 3) return (
     <GuildPage title="Contract Board" art="raids">{tabs}<p className={panelClass}>Dungeon Raids unlock at Guild Hall level 3.</p></GuildPage>
   )
@@ -343,7 +367,7 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
       {requestedRaid && <Link className={linkClass} to="/contract-board?tab=raids">Show all raids</Link>}
       {parties?.length === 0 && (
         <div className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-right">
-          <p>{raid ? 'Form a raid group to enter a dungeon.' : 'Create a party to dispatch an expedition.'}</p>
+          <p>{siege ? 'Form a Siege Group to start the Siege.' : raid ? 'Form a raid group to enter a dungeon.' : 'Create a party to dispatch an expedition.'}</p>
         </div>
       )}
       {quests && !raid && (
@@ -366,7 +390,10 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
           </p>
         </div>
       )}
-      {!listed ? <ReadState error={error} retry={retry} /> : listed.length === 0 ? (
+      {siege ? quests?.[0] ? <SiegeCard quest={quests[0]} canStart={hasParty} onStart={() => chooseParty(quests[0])}
+        activeId={guild.active_expeditions.find((expedition) => expedition.quest_code === quests[0].code)?.id} />
+        : <ReadState error={error} retry={retry} />
+        : !listed ? <ReadState error={error} retry={retry} /> : listed.length === 0 ? (
         <p className="text-stone-300">{requestedRaid ? 'This raid is unavailable.' : 'No quests match these filters.'}</p>
       ) : (
         <ul aria-label={raid ? 'Repeatable dungeon raids' : 'Repeatable quests'} className={raid ? 'grid gap-3' : 'grid gap-4 sm:grid-cols-2'}>
@@ -494,7 +521,7 @@ export function QuestBoard({ guild, onGuildChanged, raid = false, ...notificatio
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" className={buttonClass} disabled={dispatching} onClick={() => dialog.current?.close()}>Cancel</button>
             <button type="submit" className={buttonClass} disabled={!canDispatch || dispatching}>
-              {dispatching ? 'Dispatching…' : raid ? 'Dispatch Raid Group' : 'Dispatch Party'}
+            {dispatching ? 'Dispatching…' : 'Dispatch ' + partyName}
             </button>
           </div>
         </form>

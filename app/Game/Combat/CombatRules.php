@@ -214,6 +214,9 @@ final class CombatRules
         }
         $critical = $hit && ! $markedStrike && unpack('n', substr($roll, 4))[1] % 10000 < 100 * $crit;
         $defense = $magic ? $defender['magic_defense'] : $target->combatant->armor;
+        if ($target->defensePercent !== 100) {
+            $defense = (int) floor($defense * $target->defensePercent / 100);
+        }
         $debuff = $target->effect($magic ? 'magic_defense' : 'physical_defense');
         $retainedDefense = 100 - ($debuff['amount'] ?? 0);
         if (isset($defender['defense_scale'])) {
