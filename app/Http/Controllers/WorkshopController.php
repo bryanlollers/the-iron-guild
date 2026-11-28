@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Guild\UpgradeHall;
+use App\Actions\Workshop\ExchangeSiegeSigils;
 use App\Actions\Workshop\ManageWorkshop;
 use App\Game\Combat\CombatResult;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Http\Requests\ExchangeSiegeSigilsRequest;
 use App\Http\Requests\StartWorkshopJobRequest;
 use App\Models\Expedition;
 use App\Models\ItemDefinition;
@@ -19,6 +21,18 @@ use Illuminate\Support\Facades\DB;
 
 final class WorkshopController extends Controller
 {
+    public function sigilExchange(Request $request, ExchangeSiegeSigils $exchange): JsonResponse
+    {
+        return response()->json(['data' => $exchange->catalog($request->user()->guild()->firstOrFail())]);
+    }
+
+    public function exchangeSigils(ExchangeSiegeSigilsRequest $request, ExchangeSiegeSigils $exchange): JsonResponse
+    {
+        $result = $exchange->handle($request->user()->guild, $request->validated('item_code'), $request->validated('request_key'));
+
+        return response()->json(['data' => ['balance' => $result['balance'], 'item' => $result['item']]], $result['created'] ? 201 : 200);
+    }
+
     public function materialSources(Request $request, UpgradeHall $upgrades): JsonResponse
     {
         $code = $request->validate(['material' => ['required', 'string', 'max:80']])['material'];

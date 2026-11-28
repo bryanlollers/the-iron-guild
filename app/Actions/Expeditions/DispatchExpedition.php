@@ -191,6 +191,7 @@ class DispatchExpedition
                     'recovery_minutes' => ResearchCatalog::adjust(60, -$guild->researchEffect('recovery')),
                     'salvage_chance' => $guild->researchEffect($raid ? 'raid_salvage' : 'quest_salvage'),
                     'catalyst_chance' => $raid ? $guild->researchEffect('catalyst') : 0,
+                    ...($raid && ! $siege ? ['raid_appraisal_chance' => $guild->researchEffect('raid_appraisal')] : []),
                     'loot_table' => $quest->loot_table,
                     'item' => $siege ? null : ['code' => $quest->rewardItem->code, 'name' => $quest->rewardItem->name, 'slot' => $quest->rewardItem->slot],
                 ],

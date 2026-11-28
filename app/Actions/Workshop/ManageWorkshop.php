@@ -97,7 +97,7 @@ final class ManageWorkshop
         return DB::transaction(function () use ($guild, $id, $cancel): WorkshopJob {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->id);
             $this->settleLocked($guild);
-            $job = $guild->workshopJobs()->findOrFail($id);
+            $job = $guild->workshopJobs()->whereIn('kind', ['smelt', 'process', 'forge'])->findOrFail($id);
             if ($cancel && $job->cancelled_at !== null) {
                 return $job;
             }

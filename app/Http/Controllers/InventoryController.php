@@ -7,6 +7,7 @@ use App\Actions\Inventory\AutoEquip;
 use App\Actions\Inventory\ChangeEquipment;
 use App\Actions\Inventory\FindEquipmentOptions;
 use App\Actions\Inventory\FindGearSources;
+use App\Actions\Inventory\SalvageEquipment;
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\EquipmentType;
 use App\Game\Inventory\SiegeEquipment;
@@ -25,6 +26,18 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
+    public function previewSalvage(Request $request, SalvageEquipment $equipment, string $id): JsonResponse
+    {
+        return response()->json(['data' => $equipment->preview($request->user()->guild, $id)]);
+    }
+
+    public function salvage(Request $request, SalvageEquipment $equipment, string $id): JsonResponse
+    {
+        $input = $request->validate(['confirmation' => ['nullable', 'string']]);
+
+        return response()->json(['data' => $equipment->handle($request->user()->guild, $id, $input['confirmation'] ?? null)]);
+    }
+
     public function gearSources(Request $request, FindGearSources $sources, UpgradeHall $upgrades): JsonResponse
     {
         $input = $request->validate([
@@ -78,7 +91,7 @@ class InventoryController extends Controller
         $standardRaidMaxLevel = EquipmentStats::STANDARD_RAID_MAX_ITEM_LEVEL;
         $raidMaxLevel = EquipmentStats::MAX_RAID_ITEM_LEVEL;
         $siegeLevel = SiegeEquipment::ITEM_LEVEL;
-        $siegeCodes = array_column(SiegeEquipment::definitions(), 'code');
+        $siegeCodes = array_column([...SiegeEquipment::definitions(), ...SiegeEquipment::exchangeDefinitions()], 'code');
         $siegePlaceholders = implode(', ', array_fill(0, count($siegeCodes), '?'));
         $legendaryEligible = "minimum_level = $maxLevel AND (
             COALESCE(item_level, minimum_level) = $maxLevel

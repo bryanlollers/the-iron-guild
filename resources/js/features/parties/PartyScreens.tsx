@@ -240,11 +240,15 @@ function PartyForm({ roster, party, kind, formationDrillsRank, onSave, onDelete 
   )
 }
 
-export function PartiesScreen({ hallLevel, formationDrillsRank }: { hallLevel: number; formationDrillsRank: number }) {
+export function PartiesScreen({ hallLevel, maxHallLevel, formationDrillsRank }: { hallLevel: number; maxHallLevel: number; formationDrillsRank: number }) {
   const [params] = useSearchParams()
   const raidsUnlocked = hallLevel >= 3
+  const siegeUnlocked = hallLevel >= maxHallLevel
   const requested = params.get('kind')
-  const kind = raidsUnlocked && requested === 'raid' ? 'raid' : 'quest'
+  let kind: PartyKind = 'quest'
+  if ((requested === 'raid' && raidsUnlocked) || (requested === 'siege' && siegeUnlocked)) {
+    kind = requested
+  }
   return (
     <GuildPage title="Lineups" art="parties">
       <nav className="page-tabs" aria-label="Lineup types">
@@ -254,7 +258,11 @@ export function PartiesScreen({ hallLevel, formationDrillsRank }: { hallLevel: n
         ) : (
           <Tooltip locked description="Unlocks at Guild Hall level 3.">Raid Groups</Tooltip>
         )}
-        <Tooltip locked description="The Siege Groups tab is currently unavailable.">Siege Groups</Tooltip>
+        {siegeUnlocked ? (
+          <Link aria-current={kind === 'siege' ? 'page' : undefined} to={partiesPath('siege')}>Siege Groups</Link>
+        ) : (
+          <Tooltip locked description={`Unlocks at Guild Hall level ${maxHallLevel}.`}>Siege Groups</Tooltip>
+        )}
       </nav>
       <PartyList key={kind} kind={kind} formationDrillsRank={formationDrillsRank} />
     </GuildPage>

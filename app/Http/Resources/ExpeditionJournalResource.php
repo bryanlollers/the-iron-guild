@@ -16,6 +16,16 @@ class ExpeditionJournalResource extends JsonResource
         if ($loot !== null && ($definition = ItemDefinition::find($loot['item_code'])) !== null) {
             $rewards['loot']['equipment'] = $definition->equipmentDetails(($this->input_snapshot['loot_table'] ?? null) === null);
         }
+        if (! empty($rewards['siege_loot'])) {
+            $definitions = ItemDefinition::whereKey(array_column($rewards['siege_loot'], 'item_code'))->get()->keyBy('code');
+            foreach ($rewards['siege_loot'] as &$drop) {
+                $definition = $definitions->get($drop['item_code']);
+                if ($definition !== null) {
+                    $drop['equipment'] = $definition->equipmentDetails();
+                }
+            }
+            unset($drop);
+        }
         $combatModel = CombatSimulator::modelName((int) $this->ruleset_version);
         $events = array_map(static function (array $event) use ($combatModel): array {
             if ($event['kind'] === 'wave') {

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\Expeditions\SettleExpedition;
 use App\Game\Combat\CombatSimulator;
+use App\Game\Inventory\SiegeEquipment;
 use App\Game\Roster\Progression;
 use App\Game\SiegeCatalog;
 use App\Models\Expedition;
@@ -51,10 +52,20 @@ class SiegeExpeditionTest extends TestCase
         app(SettleExpedition::class)->handle($expedition->id);
 
         $this->assertDatabaseCount('expedition_journals', 1);
-        $this->assertDatabaseCount('inventory_items', 0);
+        $this->assertDatabaseCount('inventory_items', 3);
+        $this->assertDatabaseHas('guild_materials', ['guild_id' => $expedition->guild_id, 'material_code' => SiegeEquipment::SIGIL_CODE, 'quantity' => 6]);
         $this->getJson('/api/v1/expeditions/'.$expedition->id.'/journal')->assertOk()
             ->assertJsonPath('data.outcome', 'victory')
             ->assertJsonPath('data.rewards.cleared_waves', range(1, 8))
+            ->assertJsonPath('data.rewards.siege_loot.*.wave', [6, 7, 8])
+            ->assertJsonPath('data.rewards.siege_loot.*.item_code', [
+                'siege-mantle-of-the-silent-bastion', 'siege-mail-of-the-unbroken-oath', 'siege-oath-of-the-last-watch',
+            ])
+            ->assertJsonPath('data.rewards.siege_loot.2.equipment.rarity', 'legendary')
+            ->assertJsonPath('data.rewards.siege_loot.2.equipment.item_level', SiegeEquipment::ITEM_LEVEL)
+            ->assertJsonPath('data.rewards.materials.0.code', SiegeEquipment::SIGIL_CODE)
+            ->assertJsonPath('data.rewards.materials.0.quantity', 6)
+            ->assertJsonPath('data.rewards.gold', 0)
             ->assertJsonPath('data.replay_available', true)
             ->assertJsonCount(8, 'data.battle_waves');
         $this->getJson('/api/v1/expeditions/'.$expedition->id.'/replay')->assertOk()
@@ -75,6 +86,10 @@ class SiegeExpeditionTest extends TestCase
         $expedition->refresh();
         $this->assertSame('defeat', $expedition->outcome);
         $this->assertSame(range(1, 7), $expedition->reward_summary['cleared_waves']);
+        $this->assertSame([6], array_column($expedition->reward_summary['siege_loot'], 'wave'));
+        $this->assertSame(['siege-mantle-of-the-silent-bastion'], array_column($expedition->reward_summary['siege_loot'], 'item_code'));
+        $this->assertDatabaseCount('inventory_items', 1);
+        $this->assertDatabaseHas('guild_materials', ['guild_id' => $expedition->guild_id, 'material_code' => SiegeEquipment::SIGIL_CODE, 'quantity' => 6]);
         $this->assertSame(24, Guild::findOrFail($expedition->guild_id)->adventurers()->whereNotNull('recovering_until')->count());
         $events = collect($expedition->journal->replay['events']);
         $this->assertTrue($events->contains(static fn (array $event): bool => $event['wave'] === 8
@@ -89,7 +104,7 @@ class SiegeExpeditionTest extends TestCase
         Bus::fake();
         $user = User::factory()->create();
         $guild = $user->guild()->create(['name' => 'The Wardens']);
-        $guild->forceFill(['hall_level' => 30])->save();
+        $guild->forceFill(['hall_level' => 30, 'research_ranks' => ['raid_appraisal' => 3]])->save();
         $this->actingAs($user);
         $party = $guild->parties()->create(['name' => 'The Crown Company']);
         $party->forceFill(['kind' => 'siege', 'siege_formations' => array_fill(0, 6, 'standard')])->save();
@@ -104,7 +119,10 @@ class SiegeExpeditionTest extends TestCase
             ->assertCreated()->assertJsonCount(24, 'data.members')->assertJsonCount(6, 'data.siege_formations')->json('data.id');
         $this->postJson('/api/v1/expeditions', $payload, $headers)->assertOk()->assertJsonPath('data.id', $id);
 
-        return Expedition::findOrFail($id);
+        $expedition = Expedition::findOrFail($id);
+        $this->assertArrayNotHasKey('raid_appraisal_chance', $expedition->input_snapshot);
+
+        return $expedition;
     }
 
     private function prepareEncounter(Expedition $expedition, bool $stallBoss = false): void
@@ -127,6 +145,6 @@ class SiegeExpeditionTest extends TestCase
             $snapshot['waves'][7][3]['combat']['max_hp'] = 10000000;
         }
 
-        $expedition->forceFill(['input_snapshot' => $snapshot, 'due_at' => now()->subSecond(), 'seed' => str_repeat('a', 64)])->save();
+        $expedition->forceFill(['input_snapshot' => $snapshot, 'due_at' => now()->subSecond(), 'seed' => str_repeat('ab', 32)])->save();
     }
 }

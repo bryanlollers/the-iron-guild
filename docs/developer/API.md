@@ -51,6 +51,8 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | POST /workshop/jobs | Start or enqueue a Workshop job. |
 | POST /workshop/jobs/{job}/move-up | Move a waiting job up within its queue. |
 | DELETE /workshop/jobs/{job} | Cancel a waiting job and refund its reserved inputs. |
+| GET /workshop/sigil-exchange | 200 with `data.balance`, `data.cost`, and `data.items` for the Guild Hall 30 exchange. |
+| POST /workshop/sigil-exchange | Requires an `item_code` in the request body and a UUID `Idempotency-Key` header. Returns `data.balance` and `data.item` with 201 on creation or 200 on replay. |
 | GET /guild/hall/research | Research catalog and current progress. |
 | POST /guild/hall/research | Start a research project. |
 | GET /guild/achievements | Achievements and title unlocks. |
@@ -71,6 +73,8 @@ Trim names, require 1–60 characters, and allow repeated adventurer and party n
 Creating or editing a Siege Group requires Guild Hall 30. `siege_parties` contains six ordered objects with `formation_type` and `member_ids`. Each party accepts zero to four member IDs in slot order, with at least one member across the group. IDs must belong to the guild and be unique across all six parties. Siege dispatch at Hall 30 requires all six parties to have four level-60 adventurers who are available for expedition duty.
 
 Dispatch requires a client-generated UUID key scoped to the guild, retained with the expedition. The request fingerprint includes party_id, quest_code, and the lane swap when applicable. Same key and input returns the original expedition even if it completed or the party was deleted. Same key with changed input returns 409. Send a fresh key only for a new expedition intent.
+
+Siege settlement includes `rewards.cleared_waves` and `rewards.siege_loot`. Each loot entry includes `wave`, `item_id`, `item_code`, and `name`. The journal includes `equipment` details on loot entries when the item definition is available. Iron Crown Sigils are listed in `rewards.materials` when awarded.
 
 ## Replay JSON
 

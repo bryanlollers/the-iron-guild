@@ -37,7 +37,7 @@ final class ResearchCatalog
         'forge_time' => ['Forge Discipline', '% shorter equipment crafting', [5, 10, 15]],
         'defense' => ['Shield Drills', '% more Defense', [3, 6, 10]],
         'magic_defense' => ['Wardcraft', '% more Magic Defense', [3, 6, 10]],
-        'hall_time' => ['Supply Routes', '% shorter Guild Hall construction', [5, 10, 15]],
+        'raid_appraisal' => ['Raid Appraisal', '% chance to roll dungeon equipment rarity twice and keep the higher result', [5, 10, 15]],
         'quest_time' => ['Field Logistics', '% shorter quest expeditions', [5, 10, 15]],
         'raid_salvage' => ['Relic Recovery', '% chance of one extra ordinary raid material', [10, 20, 30]],
         'catalyst' => ['Catalyst Recovery', '% chance of one extra raid catalyst', [10, 20, 30]],

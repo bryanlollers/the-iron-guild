@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Guild\GuildNotifications;
 use App\Actions\Roster\RecruitmentBoard;
 use App\Game\Guild\GuildHall;
 use App\Game\Roster\AdventurerClass;
@@ -34,9 +35,9 @@ class GuildManagementTest extends TestCase
             $this->assertGreaterThan($durations[$target - 1] ?? 0, $durations[$target]);
         }
         $this->assertSame([
-            80, 165, 585, 1600, 1700, 2750, 3000, 3445, 4560, 5895,
-            7480, 9325, 11455, 13890, 16650, 19745, 23205, 27050, 31290,
-            35950, 41050, 46610, 52650, 59185, 66235, 73825, 81965, 90685, 100000,
+            80, 165, 585, 1600, 1705, 2785, 3085, 3620, 4925, 6575,
+            8655, 11235, 14425, 18335, 23095, 28845, 35755, 44015, 53820, 65400,
+            79015, 94935, 113470, 134940, 159705, 188165, 220715, 257835, 300000,
         ], $costs);
         $this->assertSame([
             300, 1200, 2700, 4800, 7800, 10800, 14700, 19500, 24600, 30300,
@@ -46,10 +47,43 @@ class GuildManagementTest extends TestCase
         $this->assertSame(30 * 86400, array_sum($durations));
 
         $guild = $this->signIn();
-        $guild->forceFill(['hall_level' => 29, 'research_ranks' => ['hall_time' => 2]])->save();
+        $guild->forceFill(['hall_level' => 29, 'research_ranks' => ['raid_appraisal' => 2]])->save();
         $this->getJson('/api/v1/guild')->assertOk()
-            ->assertJsonPath('data.hall.next_upgrade.cost_gold', 100000)
-            ->assertJsonPath('data.hall.next_upgrade.duration_seconds', 229230);
+            ->assertJsonPath('data.hall.next_upgrade.cost_gold', 300000)
+            ->assertJsonPath('data.hall.next_upgrade.duration_seconds', 254700);
+    }
+
+    public function test_replacing_construction_research_preserves_progress_and_active_timers(): void
+    {
+        $this->freezeSecond();
+        $guild = $this->signIn();
+        $researchDue = now()->addHours(10);
+        $constructionDue = now()->addHours(2);
+        $guild->forceFill([
+            'hall_level' => 15,
+            'research_ranks' => ['hall_time' => 1, 'recovery' => 2],
+            'research_project' => 'hall_time',
+            'research_due_at' => $researchDue,
+            'hall_upgrade_due_at' => $constructionDue,
+        ])->save();
+        $guild->recordActivity('research_started', 'Research began on Supply Routes (Rank 2).');
+        GuildNotifications::send($guild, 'research:hall_time:1', 'hall', 'Research Complete',
+            'Supply Routes reached Rank 1.', '/guild/hall?tab=research');
+
+        $migration = require database_path('migrations/2026_11_28_092142_replace_supply_routes_with_raid_appraisal.php');
+        $migration->up();
+
+        $guild->refresh();
+        $this->assertSame(1, $guild->research_ranks['raid_appraisal']);
+        $this->assertSame(2, $guild->research_ranks['recovery']);
+        $this->assertArrayNotHasKey('hall_time', $guild->research_ranks);
+        $this->assertSame('raid_appraisal', $guild->research_project);
+        $this->assertTrue($guild->research_due_at->equalTo($researchDue));
+        $this->assertTrue($guild->hall_upgrade_due_at->equalTo($constructionDue));
+        $this->assertDatabaseHas('guild_activities', ['guild_id' => $guild->id, 'description' => 'Research began on Raid Appraisal (Rank 2).']);
+        $this->assertDatabaseHas('guild_notifications', [
+            'guild_id' => $guild->id, 'event_key' => 'research:raid_appraisal:1', 'message' => 'Raid Appraisal reached Rank 1.',
+        ]);
     }
 
     public function test_special_recruits_have_reserved_slots_and_keep_their_bonuses_after_hiring(): void
@@ -150,6 +184,9 @@ class GuildManagementTest extends TestCase
 
         $guild->forceFill(['hall_level' => 5])->save();
         $projects = $this->getJson($url)->assertOk()->assertJsonCount(20, 'data.projects')->json('data.projects');
+        $appraisal = collect($projects)->firstWhere('code', 'raid_appraisal');
+        $this->assertSame('Raid Appraisal', $appraisal['name']);
+        $this->assertSame(5, $appraisal['next']['effect']);
         $this->assertSame([5], array_values(array_unique(array_column(array_column($projects, 'next'), 'hall_level'))));
         $this->assertSame([2200], array_values(array_unique(array_column(array_column($projects, 'next'), 'gold'))));
         $this->assertSame([21600], array_values(array_unique(array_column(array_column($projects, 'next'), 'seconds'))));
@@ -416,7 +453,11 @@ class GuildManagementTest extends TestCase
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
         $this->recordQuestOutcomes($guild, $requirements[2]['encounters'][0]['code'], 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 30])
+            ->assertConflict()->assertJsonPath('code', 'insufficient_gold');
+        $guild->forceFill(['gold' => 300000])->save();
+        $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 30])
             ->assertOk()->assertJsonPath('data.upgrade_in_progress.target_level', 30);
+        $this->assertSame(0, $guild->refresh()->gold);
     }
 
     public function test_saved_parties_preserve_slot_order_and_are_scoped_to_the_owner(): void

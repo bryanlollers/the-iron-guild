@@ -44,6 +44,10 @@ export interface MaterialStack {
   quantity: number
 }
 
+export interface EquipmentSalvagePayout {
+  materials: Pick<MaterialStack, 'code' | 'name' | 'quantity'>[]
+}
+
 export interface AutoEquipPlan {
   equipped: number
   adventurers: {
@@ -60,6 +64,9 @@ export const inventoryApi = {
   unequipAll: () => request<{ unequipped: number; locked: number }>('/inventory/equipment', 'DELETE'),
   previewAutoEquip: () => request<AutoEquipPlan>('/inventory/equipment/auto-equip'),
   autoEquip: () => request<AutoEquipPlan>('/inventory/equipment/auto-equip', 'POST'),
+  previewSalvage: (id: string) => request<EquipmentSalvagePayout>(`/inventory/items/${id}/salvage`),
+  salvageEquipment: (id: string, confirmation?: string) =>
+    request<EquipmentSalvagePayout>(`/inventory/items/${id}/salvage`, 'POST', confirmation === undefined ? undefined : { confirmation }),
   inventory: (cursor?: string, location?: 'stash' | 'equipped', adventurerId?: string, filters?: { slot: string; rarity: string; class_code: string }) => {
     const query = new URLSearchParams()
     if (cursor) query.set('cursor', cursor)

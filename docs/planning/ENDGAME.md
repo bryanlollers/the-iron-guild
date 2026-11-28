@@ -97,15 +97,14 @@ Design encounters around combat pressures. Keep formation choice open. Frequent 
 
 ## Rewards
 
-The 17 approved Iron Crown equipment definitions are **Legendary, Item Level 75**, and require an adventurer at **Level 60**. Their exact stats are defined in [the Siege equipment catalog](../../database/data/siege_equipment.json). These definitions enter the item catalog only. They have no loot tables, Workshop recipes, or Gear Sources entries.
+The 17 Iron Crown equipment drops are **Legendary, Item Level 75**, and require an adventurer at **Level 60**. Their stats are defined in [the Siege equipment catalog](../../database/data/siege_equipment.json).
 
-The playable first pass awards the **Crown Fallen, Iron Earned** achievement and **The Iron Guild** title on victory. Equipment drops, Sigils, redemption, and wave payouts remain planned. The following acquisition methods are part of the Siege design proposal.
+A full clear awards the **Crown Fallen, Iron Earned** achievement and **The Iron Guild** title.
 
-- At settlement, roll once independently for each cleared wave, whether the Siege ends in victory or defeat. A successful roll awards one Legendary from that wave’s pool. Uncleared waves grant no roll.
-- On a Siege victory, use the **25% Legendary drop chance** from Hard Dungeon Raids for each cleared wave, including the final Boss. On a Siege defeat, each cleared wave rolls at a reduced chance. The defeat rate is open.
-- Each cleared wave also awards gold or raid materials once per expedition. Award these at settlement even after a later defeat.
-- The final Boss weapon pool has eight variants, two per class. If its Legendary roll succeeds, each class has an equal chance. The split between its two weapon variants is open.
-- Start with **one Iron Crown Sigil per full clear** and **four sigils for a chosen piece**. Sigils can buy any listed piece, including either weapon variant.
+- At settlement, each cleared wave rolls independently for one Legendary from its own pool. The drop chance is **25% after a Siege victory** and **10% after a defeat**. Uncleared waves grant no roll.
+- Each missed Legendary roll awards **one Iron Crown Sigil**. A full clear awards **one additional Sigil** regardless of the wave rolls. These are the wave rewards at settlement.
+- On a successful final Boss roll, choose one of four classes at equal odds, then choose one of its two weapon variants at equal odds.
+- At Guild Hall 30, the Workshop’s third tab, **Exchange Sigils**, trades **five Iron Crown Sigils** for any one of 17 pieces, including either weapon type for a class. Each exchange item is named **The Iron Guild’s Battle-Tested [Equipment Type]** and uses the stats of the corresponding Siege drop.
 
 Wave 2 and Wave 3 roll equally between their two class accessories when an accessory drops.
 
@@ -145,4 +144,4 @@ Wave 2 and Wave 3 roll equally between their two class accessories when an acces
 ## Balancing and open decisions
 
 - Run at least 100 fixed seeds per lineup. Target **80% or better** full clears for a well-equipped balanced roster using formations matched to its assignments. Check that a raid with one undergeared group shows a recognizable lane failure and that extra healers cannot reliably carry a low-damage lineup through the final enrage.
-- Compare formation assignments on the same seeds. Track clears, successful formation choices by party composition, slot-specific survival, per-wave deaths, MP remaining after each wave’s recovery, and boss phase timing. Use these results to revise the CP recommendations and choose final timing and reward values.
+- Compare formation assignments on the same seeds. Track clears, successful formation choices by party composition, slot-specific survival, per-wave deaths, MP remaining after each wave’s recovery, and boss phase timing. Use these results to revise the CP recommendations and assess pacing.

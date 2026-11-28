@@ -99,11 +99,15 @@ Route::prefix('api/v1')->group(function (): void {
         Route::put('/recruitment-offers/{id}/lock', [AdventurerController::class, 'lockOffer'])->whereNumber('id');
         Route::delete('/recruitment-offers/{id}/lock', [AdventurerController::class, 'unlockOffer'])->whereNumber('id');
         Route::get('/inventory/items', [InventoryController::class, 'index']);
+        Route::get('/inventory/items/{id}/salvage', [InventoryController::class, 'previewSalvage'])->whereNumber('id');
+        Route::post('/inventory/items/{id}/salvage', [InventoryController::class, 'salvage'])->whereNumber('id');
         Route::delete('/inventory/equipment', [InventoryController::class, 'unequipAll']);
         Route::get('/inventory/equipment/auto-equip', [InventoryController::class, 'previewAutoEquip']);
         Route::post('/inventory/equipment/auto-equip', [InventoryController::class, 'autoEquip']);
         Route::get('/inventory/gear-sources', [InventoryController::class, 'gearSources']);
         Route::get('/workshop', [WorkshopController::class, 'index']);
+        Route::get('/workshop/sigil-exchange', [WorkshopController::class, 'sigilExchange']);
+        Route::post('/workshop/sigil-exchange', [WorkshopController::class, 'exchangeSigils']);
         Route::get('/workshop/material-sources', [WorkshopController::class, 'materialSources']);
         Route::post('/workshop/jobs', [WorkshopController::class, 'store']);
         Route::post('/workshop/jobs/{job}/move-up', [WorkshopController::class, 'moveUp'])->whereNumber('job');

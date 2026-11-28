@@ -104,7 +104,7 @@ export function AppRoutes({ session, setSession, refreshGuild, notifications, ac
     <Route path="/roster" element={<Navigate to="/adventurers" replace />} />
     <Route path="/recruitment" element={<Navigate to="/adventurers?tab=recruitment" replace />} />
     <Route path="/roster/:id" element={session ? <DetailScreen key={session.guild.hall.level + ':' + activeExpeditionKey} type="adventurer" /> : <Navigate to="/login" replace />} />
-    <Route path="/parties" element={session ? <PartiesScreen hallLevel={session.guild.hall.level} formationDrillsRank={session.guild.hall.formation_drills_rank} /> : <Navigate to="/login" replace />} />
+    <Route path="/parties" element={session ? <PartiesScreen hallLevel={session.guild.hall.level} maxHallLevel={session.guild.hall.max_level} formationDrillsRank={session.guild.hall.formation_drills_rank} /> : <Navigate to="/login" replace />} />
     <Route path="/parties/:id" element={session ? <DetailScreen type="party" formationDrillsRank={session.guild.hall.formation_drills_rank} showToast={notifications.showToast} /> : <Navigate to="/login" replace />} />
     <Route path="/contract-board" element={session ? <ContractBoardRoute guild={session.guild} onGuildChanged={refreshGuild} notifications={notifications} /> : <Navigate to="/login" replace />} />
     <Route path="/dungeon-raids" element={<ContractBoardRedirect raid />} />
