@@ -10,16 +10,37 @@ export class ApiError extends Error {
   }
 }
 
-interface Page<T, Meta = { next_cursor: string | null }> { data: T; meta: Meta }
+interface Page<T, Meta = { next_cursor: string | null }> {
+  data: T
+  meta: Meta
+}
 
 interface RequestOptions {
   idempotencyKey?: string
   signal?: AbortSignal
 }
 
-export function request<T>(path: string, method?: string, body?: object, paginated?: false, options?: RequestOptions): Promise<T>
-export function request<T, Meta = { next_cursor: string | null }>(path: string, method: string, body: object | undefined, paginated: true, options?: RequestOptions): Promise<Page<T, Meta>>
-export async function request<T>(path: string, method = 'GET', body?: object, paginated = false, options?: RequestOptions): Promise<T | Page<T>> {
+export function request<T>(
+  path: string,
+  method?: string,
+  body?: object,
+  paginated?: false,
+  options?: RequestOptions,
+): Promise<T>
+export function request<T, Meta = { next_cursor: string | null }>(
+  path: string,
+  method: string,
+  body: object | undefined,
+  paginated: true,
+  options?: RequestOptions,
+): Promise<Page<T, Meta>>
+export async function request<T>(
+  path: string,
+  method = 'GET',
+  body?: object,
+  paginated = false,
+  options?: RequestOptions,
+): Promise<T | Page<T>> {
   const headers = new Headers({ Accept: 'application/json' })
 
   if (method !== 'GET') {
@@ -60,6 +81,6 @@ export async function request<T>(path: string, method = 'GET', body?: object, pa
 
 export function messageFor(failure: unknown): string {
   return failure instanceof ApiError
-    ? Object.values(failure.fields).flat()[0] ?? failure.message
+    ? (Object.values(failure.fields).flat()[0] ?? failure.message)
     : 'Could not reach the guild. Try again.'
 }

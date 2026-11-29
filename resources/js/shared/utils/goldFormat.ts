@@ -1,5 +1,3 @@
-
-
 const goldFormatter = new Intl.NumberFormat('en-US')
 
 export function formatGold(amount: number) {

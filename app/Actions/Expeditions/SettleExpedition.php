@@ -49,17 +49,19 @@ class SettleExpedition
         $allies = $formation($snapshot['members']);
         $seed = hex2bin($expedition->seed);
         $siege = $version === CombatSimulator::SIEGE_VERSION;
+        $prioritizedTargeting = $snapshot['prioritized_targeting'] ?? false;
         if ($siege) {
-            $result = $this->combat->simulateSiege($allies, array_map($formation, $snapshot['waves']), $seed, $replay);
+            $result = $this->combat->simulateSiege($allies, array_map($formation, $snapshot['waves']), $seed, $replay, prioritizedTargeting: $prioritizedTargeting);
         } elseif (isset($snapshot['waves'])) {
             $result = $this->combat->simulateLanes(
                 $allies, array_map($formation, $snapshot['waves']), $seed, $snapshot['lane_plan'],
                 swapped: $snapshot['swapped_lanes'] ?? false,
                 replay: $replay,
                 markedStrikeDamage: $version === CombatSimulator::MARKED_STRIKE_VERSION ? $snapshot['lane_plan']['marked_strike_damage'] : null,
+                prioritizedTargeting: $prioritizedTargeting,
             );
         } else {
-            $result = $this->combat->simulate($allies, $formation($snapshot['enemies']), $seed, $replay);
+            $result = $this->combat->simulate($allies, $formation($snapshot['enemies']), $seed, $replay, prioritizedTargeting: $prioritizedTargeting);
         }
         $entries = $this->journal->render($result, $snapshot['briefing'], $snapshot['victory_text'], $snapshot['defeat_text']);
         $replayPayload = [

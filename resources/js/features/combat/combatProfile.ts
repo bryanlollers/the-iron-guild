@@ -1,14 +1,25 @@
-
-
 export type ClassCode = 'warrior' | 'ranger' | 'mage' | 'cleric'
 
 export const attributeOrder = ['str', 'int', 'vit', 'dex', 'agi'] as const
 
-export type Attribute = typeof attributeOrder[number]
+export type Attribute = (typeof attributeOrder)[number]
 
 export type AdvancedStat = 'damage_reduction' | 'damage_boost' | 'armor_penetration' | 'healing_done'
 
-export type DerivedStat = 'attack' | 'defense' | 'max_hp' | 'max_mp' | 'magic_defense' | 'speed' | 'evasion' | 'block_chance' | 'accuracy_bonus' | 'crit' | 'crit_damage' | 'healing' | AdvancedStat
+export type DerivedStat =
+  | 'attack'
+  | 'defense'
+  | 'max_hp'
+  | 'max_mp'
+  | 'magic_defense'
+  | 'speed'
+  | 'evasion'
+  | 'block_chance'
+  | 'accuracy_bonus'
+  | 'crit'
+  | 'crit_damage'
+  | 'healing'
+  | AdvancedStat
 
 export interface CombatProfile {
   attributes: Record<Attribute, number>

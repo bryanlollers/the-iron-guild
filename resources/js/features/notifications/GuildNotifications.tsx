@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { request } from '../../shared/api/api'
 
-export type NotificationSection = 'hall' | 'workshop' | 'expeditions' | 'raids' | 'recruitment' | 'roster' | 'achievements'
+export type NotificationSection =
+  'hall' | 'workshop' | 'expeditions' | 'raids' | 'recruitment' | 'roster' | 'achievements'
 
 export interface ToastMessage {
   title: string
@@ -32,7 +33,9 @@ function newToastItems(guildId: string, items: GuildNotice[]) {
   const key = 'iron-guild:seen-toasts:' + guildId
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
-    const shown = new Set<string>(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [])
+    const shown = new Set<string>(
+      Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [],
+    )
     const fresh = items.filter((item) => !item.read && !shown.has(item.id))
     for (const item of items) {
       if (item.read) shown.delete(item.id)
@@ -57,7 +60,9 @@ export function useGuildNotifications(guildId: string | undefined, onNew: () => 
     const controller = new AbortController()
     pending.current = controller
     try {
-      const result = await request<NoticeBoard>('/guild/notifications', 'GET', undefined, false, { signal: controller.signal })
+      const result = await request<NoticeBoard>('/guild/notifications', 'GET', undefined, false, {
+        signal: controller.signal,
+      })
       if (controller.signal.aborted) return
       const fresh = result.items.filter((item) => !item.read && !seen.current.has(item.id))
       const toastItems = newToastItems(guildId, result.items).filter((item) => !seen.current.has(item.id))
@@ -106,7 +111,9 @@ export function useGuildNotifications(guildId: string | undefined, onNew: () => 
     if (!sections.some((section) => board.unread[section])) return
     try {
       await request('/guild/notifications/read', 'PUT', {
-        sections, through_id: board.through_id, through_at: board.through_at,
+        sections,
+        through_id: board.through_id,
+        through_at: board.through_at,
       })
       const seenIds = new Set(board.items.filter((item) => sections.includes(item.section)).map((item) => item.id))
       setToasts((items) => items.filter((item) => !seenIds.has(item.id)))
@@ -120,20 +127,36 @@ export function useGuildNotifications(guildId: string | undefined, onNew: () => 
 }
 
 export function NotificationDot() {
-  return <span className="notification-dot"><span className="sr-only">Unread notifications</span></span>
+  return (
+    <span className="notification-dot">
+      <span className="sr-only">Unread notifications</span>
+    </span>
+  )
 }
 
-export function NotificationToasts({ toasts, dismiss, markRead }: {
+export function NotificationToasts({
+  toasts,
+  dismiss,
+  markRead,
+}: {
   toasts: ToastItem[]
   dismiss: (id: string) => void
   markRead: (item: GuildNotice) => Promise<void>
 }) {
-  return <div className="guild-toasts" aria-live="polite" aria-label="New guild notifications">
-    {toasts.map((item) => <NotificationToast key={item.id} item={item} dismiss={dismiss} markRead={markRead} />)}
-  </div>
+  return (
+    <div className="guild-toasts" aria-live="polite" aria-label="New guild notifications">
+      {toasts.map((item) => (
+        <NotificationToast key={item.id} item={item} dismiss={dismiss} markRead={markRead} />
+      ))}
+    </div>
+  )
 }
 
-function NotificationToast({ item, dismiss, markRead }: {
+function NotificationToast({
+  item,
+  dismiss,
+  markRead,
+}: {
   item: ToastItem
   dismiss: (id: string) => void
   markRead: (item: GuildNotice) => Promise<void>
@@ -143,13 +166,28 @@ function NotificationToast({ item, dismiss, markRead }: {
     return () => window.clearTimeout(timer)
   }, [item.id, dismiss])
 
-  return <div className="guild-toast">
-    {item.destination ? <Link to={item.destination} onClick={() => {
-      if ('section' in item) void markRead(item)
-      else dismiss(item.id)
-    }}>
-      <strong>{item.title}</strong><span>{item.message}</span>
-    </Link> : <div className="guild-toast-content"><strong>{item.title}</strong><span>{item.message}</span></div>}
-    <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(item.id)}>×</button>
-  </div>
+  return (
+    <div className="guild-toast">
+      {item.destination ? (
+        <Link
+          to={item.destination}
+          onClick={() => {
+            if ('section' in item) void markRead(item)
+            else dismiss(item.id)
+          }}
+        >
+          <strong>{item.title}</strong>
+          <span>{item.message}</span>
+        </Link>
+      ) : (
+        <div className="guild-toast-content">
+          <strong>{item.title}</strong>
+          <span>{item.message}</span>
+        </div>
+      )}
+      <button type="button" aria-label="Dismiss notification" onClick={() => dismiss(item.id)}>
+        ×
+      </button>
+    </div>
+  )
 }

@@ -11,7 +11,13 @@ function prepareDocumentationHtml(html: string): string {
 
   for (const anchor of template.content.querySelectorAll<HTMLAnchorElement>('a[href]')) {
     const href = anchor.getAttribute('href')
-    if (!href || href.startsWith('#') || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) continue
+    if (
+      !href ||
+      href.startsWith('#') ||
+      anchor.hasAttribute('download') ||
+      (anchor.target && anchor.target !== '_self')
+    )
+      continue
     let url: URL
     try {
       url = new URL(href, base)
@@ -72,9 +78,10 @@ export function DocumentationPage() {
     return <Navigate to={'/docs' + hash} state={{ filename: legacyFile }} replace />
   }
 
-  const filename = typeof state?.filename === 'string' && /^[A-Za-z0-9_-]+\.md$/.test(state.filename)
-    ? state.filename
-    : 'THE_IRON_GUILD.md'
+  const filename =
+    typeof state?.filename === 'string' && /^[A-Za-z0-9_-]+\.md$/.test(state.filename)
+      ? state.filename
+      : 'THE_IRON_GUILD.md'
   return <DocumentationReader filename={filename} />
 }
 
@@ -83,7 +90,7 @@ function DocumentationReader({ filename }: { filename: string }) {
   const { hash } = useLocation()
 
   const { data, loading, error, retry } = useDocumentation(filename)
-  const html = useMemo(() => data ? prepareDocumentationHtml(data.html) : '', [data])
+  const html = useMemo(() => (data ? prepareDocumentationHtml(data.html) : ''), [data])
 
   const [titles, setTitles] = useState<Record<string, string>>({})
 
@@ -95,7 +102,9 @@ function DocumentationReader({ filename }: { filename: string }) {
 
   useEffect(() => {
     const originalTitle = document.title
-    return () => { document.title = originalTitle }
+    return () => {
+      document.title = originalTitle
+    }
   }, [])
 
   useEffect(() => {
@@ -128,7 +137,8 @@ function DocumentationReader({ filename }: { filename: string }) {
       event.metaKey ||
       event.shiftKey ||
       event.altKey
-    ) return
+    )
+      return
 
     const target = event.target
 
@@ -161,44 +171,28 @@ function DocumentationReader({ filename }: { filename: string }) {
       <div className="guild-main documentation-page">
         <aside>
           <Link to="/guild" className="guild-brand">
-            <img
-              className="guild-mark"
-              src={guildCrest}
-              width={40}
-              height={40}
-              alt=""
-            />
-
+            <img className="guild-mark" src={guildCrest} width={40} height={40} alt="" />
             The Iron Guild
           </Link>
 
-          <nav
-            aria-label="Documentation"
-            className="documentation-nav"
-          >
-            <h2 className="panel-heading">
-              Documentation
-            </h2>
+          <nav aria-label="Documentation" className="documentation-nav">
+            <h2 className="panel-heading">Documentation</h2>
 
             <ul>
-              {Object.entries(data?.titles ?? titles).map(
-                ([file, title]) => (
-                  <li key={file}>
-                    <Link
-                      to="/docs"
-                      state={{ filename: file }}
-                      replace={false}
-                      aria-current={
-                        file === filename ? 'page' : undefined
-                      }
-                      onMouseEnter={() => documentationApi.prefetch(file)}
-                      onFocus={() => documentationApi.prefetch(file)}
-                    >
-                      {title}
-                    </Link>
-                  </li>
-                ),
-              )}
+              {Object.entries(data?.titles ?? titles).map(([file, title]) => (
+                <li key={file}>
+                  <Link
+                    to="/docs"
+                    state={{ filename: file }}
+                    replace={false}
+                    aria-current={file === filename ? 'page' : undefined}
+                    onMouseEnter={() => documentationApi.prefetch(file)}
+                    onFocus={() => documentationApi.prefetch(file)}
+                  >
+                    {title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
         </aside>
@@ -210,30 +204,19 @@ function DocumentationReader({ filename }: { filename: string }) {
           aria-busy={loading}
           onClick={handleContentClick}
         >
-          {loading && (
-            <p role="status">
-              Loading documentation…
-            </p>
-          )}
+          {loading && <p role="status">Loading documentation…</p>}
 
           {error && (
             <div role="alert">
               <p>{error}</p>
 
-              <button
-                className="ui-button"
-                onClick={retry}
-              >
+              <button className="ui-button" onClick={retry}>
                 Try Again
               </button>
             </div>
           )}
 
-          {data && !loading && !error && (
-            <div
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
-          )}
+          {data && !loading && !error && <div dangerouslySetInnerHTML={{ __html: html }} />}
         </main>
       </div>
     </>

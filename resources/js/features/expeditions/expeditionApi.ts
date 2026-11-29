@@ -95,6 +95,11 @@ export const expeditionApi = {
   get: (id: string, signal: AbortSignal) =>
     request<Expedition>('/expeditions/' + id, 'GET', undefined, false, { signal }),
   history: (cursor?: string) =>
-    request<Expedition[]>('/expeditions?status=completed' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''), 'GET', undefined, true),
+    request<Expedition[]>(
+      '/expeditions?status=completed' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
+      'GET',
+      undefined,
+      true,
+    ),
   journal: (id: string) => request<ExpeditionJournal>('/expeditions/' + id + '/journal'),
 }

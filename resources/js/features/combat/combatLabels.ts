@@ -1,10 +1,22 @@
 import type { DerivedStat } from './combatProfile'
 
 export const combatLabels: Record<DerivedStat, string> = {
-  attack: 'Attack', defense: 'Defense', max_hp: 'HP', max_mp: 'MP',
-  magic_defense: 'Magic Defense', speed: 'Speed', evasion: 'Evasion', block_chance: 'Block Chance',
-  accuracy_bonus: 'Accuracy Bonus', crit: 'Crit Chance', crit_damage: 'Crit Damage', healing: 'Healing',
-  damage_reduction: 'Damage Reduction', damage_boost: 'Damage Boost', armor_penetration: 'Armor Penetration', healing_done: 'Healing Bonus',
+  attack: 'Attack',
+  defense: 'Defense',
+  max_hp: 'HP',
+  max_mp: 'MP',
+  magic_defense: 'Magic Defense',
+  speed: 'Speed',
+  evasion: 'Evasion',
+  block_chance: 'Block Chance',
+  accuracy_bonus: 'Accuracy Bonus',
+  crit: 'Crit Chance',
+  crit_damage: 'Crit Damage',
+  healing: 'Healing',
+  damage_reduction: 'Damage Reduction',
+  damage_boost: 'Damage Boost',
+  armor_penetration: 'Armor Penetration',
+  healing_done: 'Healing Bonus',
 }
 
 const advancedStats: readonly DerivedStat[] = ['damage_reduction', 'damage_boost', 'armor_penetration', 'healing_done']

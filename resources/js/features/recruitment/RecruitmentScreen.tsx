@@ -17,7 +17,15 @@ function cleanAdventurerName(value: string) {
   return (value.match(/\p{L}\p{M}*| /gu) ?? []).join('')
 }
 
-export function RecruitmentScreen({ guild, onGuildChanged, showToast }: { guild: Guild; onGuildChanged: () => void; showToast: (message: ToastMessage) => void }) {
+export function RecruitmentScreen({
+  guild,
+  onGuildChanged,
+  showToast,
+}: {
+  guild: Guild
+  onGuildChanged: () => void
+  showToast: (message: ToastMessage) => void
+}) {
   const { data, error, retry } = useGuildRead(recruitmentApi.offers)
   const [selectedClass, setSelectedClass] = useState<ClassCode | 'all'>('all')
   const candidates = data?.data.filter((candidate) => selectedClass === 'all' || candidate.class_code === selectedClass)
@@ -53,9 +61,11 @@ export function RecruitmentScreen({ guild, onGuildChanged, showToast }: { guild:
     try {
       await recruitmentApi.lockOffer(id, next)
     } catch (reason) {
-      setFailure(reason instanceof ApiError && reason.status === 404
-        ? 'That candidate is no longer available.'
-        : messageFor(reason))
+      setFailure(
+        reason instanceof ApiError && reason.status === 404
+          ? 'That candidate is no longer available.'
+          : messageFor(reason),
+      )
     } finally {
       retry()
       setUpdatingLock(false)
@@ -90,7 +100,11 @@ export function RecruitmentScreen({ guild, onGuildChanged, showToast }: { guild:
     try {
       const hired = await recruitmentApi.recruit(offer.id, name.trim())
       dialog.current?.close()
-      showToast({ title: 'Adventurer Hired', message: hired.name + ' joined the guild.', destination: '/roster/' + hired.id })
+      showToast({
+        title: 'Adventurer Hired',
+        message: hired.name + ' joined the guild.',
+        destination: '/roster/' + hired.id,
+      })
       retry()
       onGuildChanged()
     } catch (reason) {
@@ -99,7 +113,7 @@ export function RecruitmentScreen({ guild, onGuildChanged, showToast }: { guild:
         setFailure('That candidate is no longer available. The board has been refreshed.')
         retry()
       } else {
-        setHireError(reason instanceof ApiError ? reason.fields.name?.[0] ?? messageFor(reason) : messageFor(reason))
+        setHireError(reason instanceof ApiError ? (reason.fields.name?.[0] ?? messageFor(reason)) : messageFor(reason))
       }
       onGuildChanged()
     } finally {
@@ -117,25 +131,46 @@ export function RecruitmentScreen({ guild, onGuildChanged, showToast }: { guild:
             </button>
           )}
         </div>
-        {data && <p className="ml-auto text-right text-stone-300">Next refresh in <span role="timer" className="font-semibold tabular-nums">{seconds > 0 ? formatCountdown(seconds) : 'Refreshing?'}</span> · {locked ? '1' : '0'} / 1 candidate locked</p>}
+        {data && (
+          <p className="ml-auto text-right text-stone-300">
+            Next refresh in{' '}
+            <span role="timer" className="font-semibold tabular-nums">
+              {seconds > 0 ? formatCountdown(seconds) : 'Refreshing?'}
+            </span>{' '}
+            · {locked ? '1' : '0'} / 1 candidate locked
+          </p>
+        )}
       </div>
       <div className={panelClass + ' flex flex-wrap items-center justify-between gap-3'}>
-        <p>{formatGold(guild.gold)} gold <span className="text-stone-400">· {guild.roster_count} / {guild.hall.roster_capacity} roster slots filled</span></p>
+        <p>
+          {formatGold(guild.gold)} gold{' '}
+          <span className="text-stone-400">
+            · {guild.roster_count} / {guild.hall.roster_capacity} roster slots filled
+          </span>
+        </p>
         <ClassFilter value={selectedClass} onChange={setSelectedClass} />
       </div>
-      {full && (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-stone-300">Your roster is full.</p>
-          <Link to="/guild/hall" className={buttonClass}>View the Guild Hall</Link>
-        </div>
+      {full && <p className="text-stone-300">Your roster is full.</p>}
+      {failure && (
+        <p role="alert" className="text-red-300">
+          {failure}
+        </p>
       )}
-      {failure && <p role="alert" className="text-red-300">{failure}</p>}
-      {!candidates ? <ReadState error={error} retry={retry} /> : candidates.length === 0 ? (
-        <p className="text-stone-300">{selectedClass === 'all' ? 'No recruits are available.' : 'No recruits match this class.'}</p>
+      {!candidates ? (
+        <ReadState error={error} retry={retry} />
+      ) : candidates.length === 0 ? (
+        <p className="text-stone-300">
+          {selectedClass === 'all' ? 'No recruits are available.' : 'No recruits match this class.'}
+        </p>
       ) : (
         <ul aria-label="Recruitment candidates" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {candidates.map((candidate) => (
-            <li key={candidate.id} className={panelClass + ' flex flex-col gap-2' + (candidate.special_recruit ? ' special-recruit-card' : '')}>
+            <li
+              key={candidate.id}
+              className={
+                panelClass + ' flex flex-col gap-2' + (candidate.special_recruit ? ' special-recruit-card' : '')
+              }
+            >
               <div>
                 <h2 className="font-serif text-lg font-semibold capitalize">{candidate.class_code}</h2>
                 <div className="flex items-center gap-2">
@@ -145,12 +180,21 @@ export function RecruitmentScreen({ guild, onGuildChanged, showToast }: { guild:
               </div>
               <AttributeBreakdown profile={candidate.combat_profile} traits={candidate.traits} compact />
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-                <button type="button" className={linkClass + ' disabled:opacity-50'} aria-pressed={candidate.locked}
+                <button
+                  type="button"
+                  className={linkClass + ' disabled:opacity-50'}
+                  aria-pressed={candidate.locked}
                   disabled={busy || Boolean(locked && !candidate.locked)}
-                  onClick={() => void toggleLock(candidate.id, !candidate.locked)}>
+                  onClick={() => void toggleLock(candidate.id, !candidate.locked)}
+                >
                   {candidate.locked ? 'Unlock' : 'Lock'}
                 </button>
-                <button type="button" className={buttonClass} disabled={busy || full || guild.gold < candidate.cost_gold} onClick={() => chooseName(candidate)}>
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={busy || full || guild.gold < candidate.cost_gold}
+                  onClick={() => chooseName(candidate)}
+                >
                   {'Hire · ' + formatGold(candidate.cost_gold) + ' gold'}
                 </button>
               </div>
@@ -159,16 +203,46 @@ export function RecruitmentScreen({ guild, onGuildChanged, showToast }: { guild:
         </ul>
       )}
       <GuildModal dialogRef={dialog} title="Name Your Adventurer" busy={Boolean(hiring)}>
-        {offer && <p className="mt-1 capitalize text-stone-300">Level {offer.level} {offer.class_code} · {formatGold(offer.cost_gold)} gold</p>}
-        <form className="mt-4 space-y-4" onSubmit={(event) => { event.preventDefault(); void hire() }}>
-          <label className="block font-semibold">Adventurer Name
-            <input className={fieldClass + ' mt-1 block font-normal'} value={name} required maxLength={60}
-              disabled={Boolean(hiring)} onChange={(event) => setName(cleanAdventurerName(event.target.value))} />
+        {offer && (
+          <p className="mt-1 capitalize text-stone-300">
+            Level {offer.level} {offer.class_code} · {formatGold(offer.cost_gold)} gold
+          </p>
+        )}
+        <form
+          className="mt-4 space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void hire()
+          }}
+        >
+          <label className="block font-semibold">
+            Adventurer Name
+            <input
+              className={fieldClass + ' mt-1 block font-normal'}
+              value={name}
+              required
+              maxLength={60}
+              disabled={Boolean(hiring)}
+              onChange={(event) => setName(cleanAdventurerName(event.target.value))}
+            />
           </label>
-          {hireError && <p role="alert" className="text-red-300">{hireError}</p>}
+          {hireError && (
+            <p role="alert" className="text-red-300">
+              {hireError}
+            </p>
+          )}
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" className={buttonClass} disabled={Boolean(hiring)} onClick={() => dialog.current?.close()}>Cancel</button>
-            <button type="submit" className={buttonClass} disabled={busy || !name.trim()}>{hiring ? 'Hiring…' : 'Confirm Hire'}</button>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={Boolean(hiring)}
+              onClick={() => dialog.current?.close()}
+            >
+              Cancel
+            </button>
+            <button type="submit" className={buttonClass} disabled={busy || !name.trim()}>
+              {hiring ? 'Hiring…' : 'Confirm Hire'}
+            </button>
           </div>
         </form>
       </GuildModal>

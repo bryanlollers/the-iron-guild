@@ -33,7 +33,13 @@ export function GuildPageHeader({ title, art, subtitle }: { title: string; art: 
   )
 }
 
-export function GuildPage({ title, art, subtitle, actions, children }: {
+export function GuildPage({
+  title,
+  art,
+  subtitle,
+  actions,
+  children,
+}: {
   title: string
   art: HeaderArt
   subtitle?: string

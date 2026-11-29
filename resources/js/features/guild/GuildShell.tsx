@@ -27,14 +27,25 @@ const guildLinks = [
 
 const notificationSections: Record<string, NotificationSection[]> = {
   '/adventurers': ['roster'],
-  '/workshop': ['workshop'], '/guild/hall': ['hall'],
+  '/workshop': ['workshop'],
+  '/guild/hall': ['hall'],
 }
 
 export function GuildBrand() {
-  return <span className="guild-brand"><img className="guild-mark" src={guildCrest} width="40" height="40" alt="" />The Iron Guild</span>
+  return (
+    <span className="guild-brand">
+      <img className="guild-mark" src={guildCrest} width="40" height="40" alt="" />
+      The Iron Guild
+    </span>
+  )
 }
 
-export function GuildSidebar({ session, onLogout, unread, markSectionsRead }: {
+export function GuildSidebar({
+  session,
+  onLogout,
+  unread,
+  markSectionsRead,
+}: {
   session: Session
   onLogout: () => void
   unread: Partial<Record<NotificationSection, number>>
@@ -58,26 +69,43 @@ export function GuildSidebar({ session, onLogout, unread, markSectionsRead }: {
 
   return (
     <aside className="guild-sidebar">
-      <Link to="/guild" className="sidebar-brand"><GuildBrand /></Link>
+      <Link to="/guild" className="sidebar-brand">
+        <GuildBrand />
+      </Link>
       <nav aria-label="Guild navigation" className="guild-navigation">
         {guildLinks.map(({ to, label }) => {
           const sections = notificationSections[to] ?? []
-          const hasUnread = sections.some((section) => unread[section]) ||
+          const hasUnread =
+            sections.some((section) => unread[section]) ||
             (to === '/guild/hall' && !!unread.achievements) ||
-            (to === '/adventurers' && !!unread.recruitment) || (to === '/contract-board' && !!(unread.expeditions || unread.raids))
-          return <NavLink key={to} end={to === '/guild'} to={to} onClick={() => void markSectionsRead(sections)}>
-            {label}
-            {hasUnread && <NotificationDot />}
-          </NavLink>
+            (to === '/adventurers' && !!unread.recruitment) ||
+            (to === '/contract-board' && !!(unread.expeditions || unread.raids))
+          return (
+            <NavLink key={to} end={to === '/guild'} to={to} onClick={() => void markSectionsRead(sections)}>
+              {label}
+              {hasUnread && <NotificationDot />}
+            </NavLink>
+          )
         })}
       </nav>
       <div className="guild-account">
         <div className="account-identity">
-          <span className="account-avatar" aria-hidden="true">{Array.from(session.user.display_name)[0]?.toUpperCase()}</span>
-          <div className="min-w-0"><p className="truncate font-semibold">{session.user.display_name}</p><p className="text-xs text-stone-400">Guildmaster</p></div>
+          <span className="account-avatar" aria-hidden="true">
+            {Array.from(session.user.display_name)[0]?.toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{session.user.display_name}</p>
+            <p className="text-xs text-stone-400">Guildmaster</p>
+          </div>
         </div>
-        <button type="button" className="guild-sign-out" onClick={() => void logout()} disabled={submitting}>{submitting ? 'Signing Out…' : 'Sign Out'}</button>
-        {error && <p className="account-error text-xs text-red-300" role="alert">{error}</p>}
+        <button type="button" className="guild-sign-out" onClick={() => void logout()} disabled={submitting}>
+          {submitting ? 'Signing Out…' : 'Sign Out'}
+        </button>
+        {error && (
+          <p className="account-error text-xs text-red-300" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     </aside>
   )
@@ -95,7 +123,15 @@ type OverviewTimer = {
   hideWhenElapsed?: boolean
 }
 
-function ActiveTimers({ guild, roster, onGuildChanged }: { guild: Guild; roster: Adventurer[] | null; onGuildChanged: () => void }) {
+function ActiveTimers({
+  guild,
+  roster,
+  onGuildChanged,
+}: {
+  guild: Guild
+  roster: Adventurer[] | null
+  onGuildChanged: () => void
+}) {
   const workshop = useGuildRead(loadWorkshop)
   const job = workshop.data?.jobs.find((entry) => !entry.completed_at)
   const construction = guild.hall.upgrade_in_progress
@@ -127,24 +163,45 @@ function ActiveTimers({ guild, roster, onGuildChanged }: { guild: Guild; roster:
     finishing: 'Resolving…',
   }))
 
-  if (construction) timers.push({
-    id: 'construction', title: 'Guild Hall Upgrade', detail: 'Level ' + construction.target_level,
-    to: '/guild/hall', deadline: Date.parse(construction.due_at), finishing: 'Completing…',
-  })
-  if (research && researchDue !== undefined) timers.push({
-    id: 'research', title: research.name + ' ' + rankLabel(research.rank), detail: 'Guild Research',
-    to: '/guild/hall?tab=research', deadline: researchDue, finishing: 'Completing…',
-  })
-  if (job && jobDue !== undefined) timers.push({
-    id: 'workshop:' + job.id, title: job.quantity + ' × ' + job.name, detail: job.kind === 'forge' ? 'Crafting' : 'Processing Materials',
-    to: job.kind === 'forge' ? '/workshop' : '/workshop?tab=process', deadline: jobDue, finishing: 'Finishing…',
-  })
+  if (construction)
+    timers.push({
+      id: 'construction',
+      title: 'Guild Hall Upgrade',
+      detail: 'Level ' + construction.target_level,
+      to: '/guild/hall',
+      deadline: Date.parse(construction.due_at),
+      finishing: 'Completing…',
+    })
+  if (research && researchDue !== undefined)
+    timers.push({
+      id: 'research',
+      title: research.name + ' ' + rankLabel(research.rank),
+      detail: 'Guild Research',
+      to: '/guild/hall?tab=research',
+      deadline: researchDue,
+      finishing: 'Completing…',
+    })
+  if (job && jobDue !== undefined)
+    timers.push({
+      id: 'workshop:' + job.id,
+      title: job.quantity + ' × ' + job.name,
+      detail: job.kind === 'forge' ? 'Crafting' : 'Processing Materials',
+      to: job.kind === 'forge' ? '/workshop' : '/workshop?tab=process',
+      deadline: jobDue,
+      finishing: 'Finishing…',
+    })
   for (const member of roster ?? []) {
     const deadline = recoveryDeadline(member)
-    if (deadline > 0) timers.push({
-      id: 'recovery:' + member.id, title: member.name, detail: 'Recovering',
-      to: '/roster/' + member.id, deadline, finishing: '', hideWhenElapsed: true,
-    })
+    if (deadline > 0)
+      timers.push({
+        id: 'recovery:' + member.id,
+        title: member.name,
+        detail: 'Recovering',
+        to: '/roster/' + member.id,
+        deadline,
+        finishing: '',
+        hideWhenElapsed: true,
+      })
   }
 
   const now = useDeadlineClock(timers.map(({ deadline }) => deadline))
@@ -156,17 +213,23 @@ function ActiveTimers({ guild, roster, onGuildChanged }: { guild: Guild; roster:
 
   return (
     <section className="ui-panel mb-6" aria-labelledby="overview-timers-title">
-      <h2 id="overview-timers-title" className="panel-heading">Ongoing</h2>
+      <h2 id="overview-timers-title" className="panel-heading">
+        Ongoing
+      </h2>
       <ul className="overview-expedition-list mt-2">
         {visibleTimers.map(({ id, title, detail, to, deadline, finishing }) => {
           const remaining = Math.ceil((deadline - now) / 1000)
           return (
             <li key={id} className="overview-expedition-row">
               <div className="min-w-0 break-words">
-                <Link className="ui-title-link font-semibold" to={to}>{title}</Link>
+                <Link className="ui-title-link font-semibold" to={to}>
+                  {title}
+                </Link>
                 <p className="text-sm text-stone-400">{detail}</p>
               </div>
-              <span role="timer" className="shrink-0 text-sm tabular-nums">{remaining > 0 ? formatCountdown(remaining) + ' remaining' : finishing}</span>
+              <span role="timer" className="shrink-0 text-sm tabular-nums">
+                {remaining > 0 ? formatCountdown(remaining) + ' remaining' : finishing}
+              </span>
             </li>
           )
         })}
@@ -185,17 +248,39 @@ export function GuildOverview({ session, onGuildChanged }: { session: Session; o
   const construction = guild.hall.upgrade_in_progress
   const hallStatus = construction
     ? 'Building Level ' + construction.target_level
-    : upgrade ? 'Next Upgrade: Level ' + upgrade.target_level + ' · ' + formatGold(upgrade.cost_gold) + ' gold'
+    : upgrade
+      ? 'Next Upgrade: Level ' + upgrade.target_level + ' · ' + formatGold(upgrade.cost_gold) + ' gold'
       : 'Maximum Hall Level'
   const shortcuts = [
     { to: '/adventurers', title: 'Adventurer Roster', description: 'Review combat power, class skills, and recovery.' },
-    { to: '/adventurers?tab=recruitment', title: 'Recruit Adventurers', description: 'Compare candidates and hire new adventurers.',
-      status: openSlots > 0 ? openSlots + (openSlots === 1 ? ' roster slot available' : ' roster slots available') : 'Roster full' },
-    { to: '/inventory', title: 'Inventory', description: 'Browse equipment in the stash and materials brought back from expeditions.' },
+    {
+      to: '/adventurers?tab=recruitment',
+      title: 'Recruit Adventurers',
+      description: 'Compare candidates and hire new adventurers.',
+      status:
+        openSlots > 0
+          ? openSlots + (openSlots === 1 ? ' roster slot available' : ' roster slots available')
+          : 'Roster full',
+    },
+    {
+      to: '/inventory',
+      title: 'Inventory',
+      description: 'Browse equipment in the stash and materials brought back from expeditions.',
+    },
     { to: '/parties', title: 'Quest Parties', description: 'Arrange up to four adventurers for quest expeditions.' },
-    { to: '/parties?kind=raid', title: 'Raid Groups', description: 'Assemble ten adventurers for dungeon raids.',
-      locked: guild.hall.level < 3, status: guild.hall.level < 3 ? 'Unlocks at Guild Hall Level 3' : undefined },
-    { to: '/guild/hall', title: 'Guild Hall', description: 'Review upgrade requirements and upcoming unlocks.', status: hallStatus },
+    {
+      to: '/parties?kind=raid',
+      title: 'Raid Groups',
+      description: 'Assemble ten adventurers for dungeon raids.',
+      locked: guild.hall.level < 3,
+      status: guild.hall.level < 3 ? 'Unlocks at Guild Hall Level 3' : undefined,
+    },
+    {
+      to: '/guild/hall',
+      title: 'Guild Hall',
+      description: 'Review upgrade requirements and upcoming unlocks.',
+      status: hallStatus,
+    },
   ]
 
   return (
@@ -209,35 +294,83 @@ export function GuildOverview({ session, onGuildChanged }: { session: Session; o
             {guild.achievement_title && <p className="font-semibold">{guild.achievement_title}</p>}
           </div>
           <dl className="overview-metrics parchment-inset">
-            <div className="metric"><dt>Treasury</dt><dd>{formatGold(guild.gold)}<span> gold</span></dd></div>
-            <div className="metric"><dt>Adventurers</dt><dd>{guild.roster_count}<span> / {guild.hall.roster_capacity}</span></dd></div>
+            <div className="metric">
+              <dt>Treasury</dt>
+              <dd>
+                {formatGold(guild.gold)}
+                <span> gold</span>
+              </dd>
+            </div>
+            <div className="metric">
+              <dt>Adventurers</dt>
+              <dd>
+                {guild.roster_count}
+                <span> / {guild.hall.roster_capacity}</span>
+              </dd>
+            </div>
             <div className="metric">
               <dt>Total Combat Power</dt>
-              <dd>{totalCombatPower !== undefined ? totalCombatPower.toLocaleString() : roster.error ? <button type="button" className="text-sm underline" onClick={roster.retry}>Retry</button> : <span role="status">Loading…</span>}</dd>
+              <dd>
+                {totalCombatPower !== undefined ? (
+                  totalCombatPower.toLocaleString()
+                ) : roster.error ? (
+                  <button type="button" className="text-sm underline" onClick={roster.retry}>
+                    Retry
+                  </button>
+                ) : (
+                  <span role="status">Loading…</span>
+                )}
+              </dd>
             </div>
-            <div className="metric"><dt>Guild Hall</dt><dd>Level {guild.hall.level}</dd></div>
+            <div className="metric">
+              <dt>Guild Hall</dt>
+              <dd>Level {guild.hall.level}</dd>
+            </div>
           </dl>
         </section>
-        <ActiveTimers key={[guild.id, ...guild.active_expeditions.map(({ id }) => id)].join(':')} guild={guild} roster={roster.data} onGuildChanged={onGuildChanged} />
+        <ActiveTimers
+          key={[guild.id, ...guild.active_expeditions.map(({ id }) => id)].join(':')}
+          guild={guild}
+          roster={roster.data}
+          onGuildChanged={onGuildChanged}
+        />
         <section className="guild-actions" aria-labelledby="guild-actions-title">
-          <h2 id="guild-actions-title" className="panel-heading">Manage Your Guild</h2>
+          <h2 id="guild-actions-title" className="panel-heading">
+            Manage Your Guild
+          </h2>
           <div className="action-grid">
-            {shortcuts.map(({to, title, description, status, locked}) => {
-              const content = <>
-                <span className="guild-action-copy">
-                  <strong>{title}</strong>
-                  <span className="action-description">{description}</span>
-                </span>
-                {status && <span className="guild-action-status parchment-inset">{status}</span>}
-              </>
+            {shortcuts.map(({ to, title, description, status, locked }) => {
+              const content = (
+                <>
+                  <span className="guild-action-copy">
+                    <strong>{title}</strong>
+                    <span className="action-description">{description}</span>
+                  </span>
+                  {status && <span className="guild-action-status parchment-inset">{status}</span>}
+                </>
+              )
 
-              return locked
-                ? <div key={to} className="ui-panel guild-action" aria-disabled="true">{content}</div>
-                : <Link key={to} to={to} className="ui-panel guild-action">{content}</Link>
+              return locked ? (
+                <div key={to} className="ui-panel guild-action" aria-disabled="true">
+                  {content}
+                </div>
+              ) : (
+                <Link key={to} to={to} className="ui-panel guild-action">
+                  {content}
+                </Link>
+              )
             })}
           </div>
         </section>
-        <GuildActivityFeed key={[guild.id, guild.roster_count, guild.active_expeditions.map((expedition) => expedition.id).join(','), guild.hall.level, construction?.target_level].join(':')} />
+        <GuildActivityFeed
+          key={[
+            guild.id,
+            guild.roster_count,
+            guild.active_expeditions.map((expedition) => expedition.id).join(','),
+            guild.hall.level,
+            construction?.target_level,
+          ].join(':')}
+        />
       </div>
     </section>
   )

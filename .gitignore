@@ -5,7 +5,9 @@
 !.env.example
 .phpactor.json
 .phpunit.result.cache
+opencode.json
 /.codex/
+/.agents/
 /.cursor/
 /.idea
 /.nova
@@ -26,13 +28,5 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
-# Unused source artwork kept locally for reference
-/resources/images/headers/adventurer-party-sketch.png
-/resources/images/iron-guild-world-map.png
-/resources/images/iron-guild-world-map-monochrome.png
-/resources/images/iron-guild-world-map-pale-gold.png
-/resources/images/parchment-gold.png
-
 /AGENTS.md
 /BEST_PRACTICES.md

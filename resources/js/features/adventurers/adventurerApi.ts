@@ -22,5 +22,6 @@ export interface Adventurer {
 export const adventurerApi = {
   roster: () => request<Adventurer[]>('/adventurers?per_page=100'),
   adventurer: (id: string) => request<Adventurer>('/adventurers/' + id),
-  dismissAdventurer: (id: string, confirmation: string) => request<void>('/adventurers/' + id, 'DELETE', { confirmation }),
+  dismissAdventurer: (id: string, confirmation: string) =>
+    request<void>('/adventurers/' + id, 'DELETE', { confirmation }),
 }
