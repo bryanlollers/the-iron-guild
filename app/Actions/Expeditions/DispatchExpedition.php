@@ -154,6 +154,7 @@ class DispatchExpedition
                 'request_hash' => $fingerprint,
                 'input_snapshot' => [
                     'party_name' => $party->name,
+                    'prioritized_targeting' => true,
                     'formation_type' => ($swapLanes ? $secondFormation : $partyFormation)->value,
                     ...($layout !== null ? ['raid_layout' => 'lanes-v1', 'lane_plan' => $layout, 'swapped_lanes' => $swapLanes, 'second_formation_type' => ($swapLanes ? $partyFormation : $secondFormation)->value] : []),
                     ...($siege ? ['siege_formations' => array_map(static fn (FormationType $formation): string => $formation->value, $siegeFormations)] : []),

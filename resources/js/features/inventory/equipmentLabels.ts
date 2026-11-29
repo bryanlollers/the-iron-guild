@@ -1,5 +1,3 @@
-
-
 export const slots = { weapon: 'Weapon', body: 'Armor', charm: 'Accessory' }
 
 export function formatPowerDelta(delta: number) {

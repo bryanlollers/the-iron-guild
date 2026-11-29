@@ -9,7 +9,13 @@ export interface GuildActivity {
 }
 
 export const guildApi = {
-  activity: (cursor?: string) => request<GuildActivity[]>('/guild/activity?per_page=8' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''), 'GET', undefined, true),
+  activity: (cursor?: string) =>
+    request<GuildActivity[]>(
+      '/guild/activity?per_page=8' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
+      'GET',
+      undefined,
+      true,
+    ),
   guild: () => request<Guild>('/guild'),
   upgrade: (target_level: number) => request<Guild['hall']>('/guild/hall/upgrades', 'POST', { target_level }),
 }

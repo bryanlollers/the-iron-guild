@@ -1,9 +1,8 @@
 import { request } from '../../shared/api/api'
-import type { EquipmentSlot, EquipmentTooltipItem } from '../inventory/inventoryApi'
+import type { Item, EquipmentSlot, EquipmentTooltipItem } from '../inventory/inventoryApi'
 
 export type WorkshopRequest =
-  | { kind: 'process'; material: string; quantity: number }
-  | { kind: 'forge'; item_level: number; recipe: string }
+  { kind: 'process'; material: string; quantity: number } | { kind: 'forge'; item_level: number; recipe: string }
 
 export interface WorkshopJob {
   id: string
@@ -23,7 +22,15 @@ export interface WorkshopBoard {
   hall_level: number
   gold: number
   stock: Record<string, number>
-  processing: { material: string; name: string; output: string; output_name: string; method: string; minutes: number; item_level: number }[]
+  processing: {
+    material: string
+    name: string
+    output: string
+    output_name: string
+    method: string
+    minutes: number
+    item_level: number
+  }[]
   batch_sizes: number[]
   recipes: (EquipmentTooltipItem & {
     code: string
@@ -53,7 +60,7 @@ export interface MaterialSources {
 interface SigilExchangeBoard {
   balance: number
   cost: number
-  items: (EquipmentTooltipItem & { code: string })[]
+  items: (Item & { code: string })[]
 }
 
 interface SigilExchangeResult {
@@ -72,8 +79,11 @@ export const workshopApi = {
     request<WorkshopJob>('/workshop/jobs', 'POST', input, false, { idempotencyKey }),
   moveUp: (id: string) => request<WorkshopJob>('/workshop/jobs/' + id + '/move-up', 'POST'),
   cancel: (id: string) => request<WorkshopJob>('/workshop/jobs/' + id, 'DELETE'),
-  sources: (material: string) => request<MaterialSources>('/workshop/material-sources?' + new URLSearchParams({ material })),
+  sources: (material: string) =>
+    request<MaterialSources>('/workshop/material-sources?' + new URLSearchParams({ material })),
   sigilExchange: () => request<SigilExchangeBoard>('/workshop/sigil-exchange'),
   exchangeSigils: (itemCode: string, idempotencyKey: string) =>
-    request<SigilExchangeResult>('/workshop/sigil-exchange', 'POST', { item_code: itemCode }, false, { idempotencyKey }),
+    request<SigilExchangeResult>('/workshop/sigil-exchange', 'POST', { item_code: itemCode }, false, {
+      idempotencyKey,
+    }),
 }

@@ -3,7 +3,9 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { App } from './App'
 import { LostTrail } from './LostTrail'
 
-const ReplayViewer = lazy(() => import('../features/battle-replay/ReplayViewer').then((module) => ({ default: module.ReplayViewer })))
+const ReplayViewer = lazy(() =>
+  import('../features/battle-replay/ReplayViewer').then((module) => ({ default: module.ReplayViewer })),
+)
 
 const DocumentationPage = lazy(() =>
   import('../features/documentation/DocumentationPage').then((module) => ({
@@ -35,26 +37,23 @@ function RootRouter() {
 }
 
 export function AppRoot({ pageNotFound }: { pageNotFound: boolean }) {
-  const replayExpedition = window.location.pathname
-    .match(/^\/expeditions\/(\d+)\/replay\/?$/)?.[1]
+  const replayExpedition = window.location.pathname.match(/^\/expeditions\/(\d+)\/replay\/?$/)?.[1]
 
-  return pageNotFound
-      ? <LostTrail standalone />
-      : replayExpedition
-        ? (
-          <Suspense
-            fallback={
-              <p className="p-4" role="status">
-                Loading replay…
-              </p>
-            }
-          >
-            <ReplayViewer expeditionId={replayExpedition} />
-          </Suspense>
-        )
-        : (
-          <BrowserRouter>
-            <RootRouter />
-          </BrowserRouter>
-        )
+  return pageNotFound ? (
+    <LostTrail standalone />
+  ) : replayExpedition ? (
+    <Suspense
+      fallback={
+        <p className="p-4" role="status">
+          Loading replay…
+        </p>
+      }
+    >
+      <ReplayViewer expeditionId={replayExpedition} />
+    </Suspense>
+  ) : (
+    <BrowserRouter>
+      <RootRouter />
+    </BrowserRouter>
+  )
 }

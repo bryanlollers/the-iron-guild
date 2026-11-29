@@ -1,0 +1,12 @@
+node_modules/
+vendor/
+public/build/
+public/storage/
+storage/
+bootstrap/cache/
+coverage/
+dist/
+.env
+.env.*
+package-lock.json
+composer.lock

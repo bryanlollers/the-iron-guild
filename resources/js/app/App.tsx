@@ -20,7 +20,7 @@ export function App() {
   const refreshGuild = useCallback(() => {
     setRefreshError(false)
     guildApi.guild().then(
-      (guild) => setSession((current) => current?.guild.id === guild.id ? { ...current, guild } : current),
+      (guild) => setSession((current) => (current?.guild.id === guild.id ? { ...current, guild } : current)),
       (failure: unknown) => {
         if (failure instanceof ApiError && failure.status === 401) setSession(null)
         else setRefreshError(true)
@@ -42,7 +42,9 @@ export function App() {
         setStatus(failure instanceof ApiError && failure.status === 401 ? 'ready' : 'error')
       },
     )
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [attempt])
 
   useEffect(() => {
@@ -66,10 +68,13 @@ export function App() {
   useEffect(() => {
     if (!upgradeDueAt) return
     let retry: number | undefined
-    const timeout = window.setTimeout(() => {
-      refreshGuild()
-      retry = window.setInterval(refreshGuild, 15_000)
-    }, Math.max(0, Date.parse(upgradeDueAt) - serverNow()))
+    const timeout = window.setTimeout(
+      () => {
+        refreshGuild()
+        retry = window.setInterval(refreshGuild, 15_000)
+      },
+      Math.max(0, Date.parse(upgradeDueAt) - serverNow()),
+    )
     return () => {
       window.clearTimeout(timeout)
       window.clearInterval(retry)
@@ -80,30 +85,67 @@ export function App() {
 
   return (
     <div className={session ? 'guild-layout' : 'guest-layout'}>
-      <a href="#main-content" className="skip-link">Skip to content</a>
-      {session ? <GuildSidebar session={session} onLogout={() => setSession(null)}
-        unread={notifications.unread} markSectionsRead={notifications.markSectionsRead} />
-        : <header className="guest-brand"><GuildBrand /></header>}
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      {session ? (
+        <GuildSidebar
+          session={session}
+          onLogout={() => setSession(null)}
+          unread={notifications.unread}
+          markSectionsRead={notifications.markSectionsRead}
+        />
+      ) : (
+        <header className="guest-brand">
+          <GuildBrand />
+        </header>
+      )}
       <main id="main-content" tabIndex={-1} className={session ? 'guild-main' : 'guest-main'}>
         {session && refreshError && (
           <p className="mb-4 text-center text-red-300" role="alert">
-            Guild totals could not be refreshed. <button className="underline" onClick={refreshGuild}>Try Again</button>
+            Guild totals could not be refreshed.{' '}
+            <button className="underline" onClick={refreshGuild}>
+              Try Again
+            </button>
           </p>
         )}
-        {status === 'loading' && <p className="text-center" role="status">Loading guild…</p>}
+        {status === 'loading' && (
+          <p className="text-center" role="status">
+            Loading guild…
+          </p>
+        )}
         {status === 'error' && (
           <div className="text-center">
             <p role="alert">Could not check your session.</p>
-            <button className="mt-3 text-amber-200 underline" onClick={() => { setStatus('loading'); setAttempt(attempt + 1) }}>Try Again</button>
+            <button
+              className="mt-3 text-amber-200 underline"
+              onClick={() => {
+                setStatus('loading')
+                setAttempt(attempt + 1)
+              }}
+            >
+              Try Again
+            </button>
           </div>
         )}
         {status === 'ready' && (
-          <AppRoutes session={session} setSession={setSession} refreshGuild={refreshGuild}
-            notifications={notifications} activeExpeditionKey={activeExpeditionKey} />
+          <AppRoutes
+            session={session}
+            setSession={setSession}
+            refreshGuild={refreshGuild}
+            notifications={notifications}
+            activeExpeditionKey={activeExpeditionKey}
+          />
         )}
       </main>
       <SiteFooter />
-      {session && <NotificationToasts toasts={notifications.toasts} dismiss={notifications.dismissToast} markRead={notifications.markRead} />}
+      {session && (
+        <NotificationToasts
+          toasts={notifications.toasts}
+          dismiss={notifications.dismissToast}
+          markRead={notifications.markRead}
+        />
+      )}
     </div>
   )
 }

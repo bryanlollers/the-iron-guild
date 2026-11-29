@@ -18,7 +18,10 @@ function TimedStatusText({ deadline, label, timerLabel }: { deadline: number; la
 
   return (
     <span className="mt-2 inline-block text-xs font-semibold availability-status">
-      {label} <span role="timer" aria-label={timerLabel} className="tabular-nums">{formatCountdown(seconds)} remaining</span>
+      {label}{' '}
+      <span role="timer" aria-label={timerLabel} className="tabular-nums">
+        {formatCountdown(seconds)} remaining
+      </span>
     </span>
   )
 }

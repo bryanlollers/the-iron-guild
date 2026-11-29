@@ -176,14 +176,30 @@ final class CombatRules
         return min(2000, 200 + 10 * $strength);
     }
 
+    public static function attackImmune(Fighter $actor, Fighter $target, ?array $skill = null): bool
+    {
+        $protection = $target->ally ? null : ($target->combatant->profile['attack_protection'] ?? null);
+
+        return match ($protection) {
+            'magic_immunity' => self::isMagicAttack($actor, $skill),
+            'physical_immunity' => ! self::isMagicAttack($actor, $skill),
+            default => false,
+        };
+    }
+
+    private static function isMagicAttack(Fighter $actor, ?array $skill): bool
+    {
+        return ($skill['damage_type'] ?? $actor->combatant->profile['damage_type']
+            ?? (in_array($actor->combatant->class, [AdventurerClass::Mage, AdventurerClass::Cleric], true) ? 'magic' : 'physical')) === 'magic';
+    }
+
     public static function attack(Fighter $actor, Fighter $target, string $seed, int $index, ?array $skill = null, ?OpeningSkills $opening = null): array
     {
         $source = $actor->combatant;
         $attacker = $source->profile;
         $defender = $target->combatant->profile;
         $class = $source->class;
-        $magic = ($skill['damage_type'] ?? $attacker['damage_type']
-            ?? (in_array($class, [AdventurerClass::Mage, AdventurerClass::Cleric], true) ? 'magic' : 'physical')) === 'magic';
+        $magic = self::isMagicAttack($actor, $skill);
         $raw = $source->power;
         $aim = 0;
         $markedStrike = ($skill['code'] ?? null) === 'marked_strike';
@@ -205,7 +221,7 @@ final class CombatRules
         $accuracy = max(7000, min(9800, 9000 + 30 * $attacker['dex'] - $defender['evasion'] + $aim));
         $hit = $markedStrike || $magic || unpack('N', $roll)[1] % 10000 < $accuracy;
         $protection = $target->ally ? null : ($defender['attack_protection'] ?? null);
-        if ($hit && $protection === ($magic ? 'magic_immunity' : 'physical_immunity')) {
+        if ($hit && self::attackImmune($actor, $target, $skill)) {
             return ['damage' => 0, 'critical' => false, 'move' => $move, 'blockedDamage' => 0, 'immune' => true];
         }
         $crit = $attacker['crit'] ?? 0;

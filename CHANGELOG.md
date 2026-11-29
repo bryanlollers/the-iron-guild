@@ -2,12 +2,6 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
-## v0.3.3 · November 28, 2026
-
-### Changed
-
-- Codex project configuration and agent definitions now live in the local `.codex/` directory, which `.gitignore` excludes from the repository.
-
 ## v0.3.2 · November 28, 2026
 
 ### Added
