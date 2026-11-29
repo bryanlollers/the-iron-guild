@@ -2,6 +2,18 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.3 · November 29, 2026
+
+### Added
+- Targetting System for Adventurers
+
+### Changed
+- Combat Replay UI improvements
+
+### Deployment
+
+- Run `make deploy`. This release requires no migration or seeding when upgrading from v0.3.2.
+
 ## v0.3.2 · November 28, 2026
 
 ### Added
