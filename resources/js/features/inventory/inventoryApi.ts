@@ -10,7 +10,15 @@ export interface EquipmentTooltipItem {
   minimum_level: number
   raid_code?: string | null
   allowed_classes: ClassCode[]
-  combat_bonuses: { weapon_damage: number; defense: number; magic_defense: number; max_hp: number; speed?: number; attributes: Record<string, number>; percentages?: Record<string, number> }
+  combat_bonuses: {
+    weapon_damage: number
+    defense: number
+    magic_defense: number
+    max_hp: number
+    speed?: number
+    attributes: Record<string, number>
+    percentages?: Record<string, number>
+  }
 }
 
 export interface Item extends EquipmentTooltipItem {
@@ -66,8 +74,17 @@ export const inventoryApi = {
   autoEquip: () => request<AutoEquipPlan>('/inventory/equipment/auto-equip', 'POST'),
   previewSalvage: (id: string) => request<EquipmentSalvagePayout>(`/inventory/items/${id}/salvage`),
   salvageEquipment: (id: string, confirmation?: string) =>
-    request<EquipmentSalvagePayout>(`/inventory/items/${id}/salvage`, 'POST', confirmation === undefined ? undefined : { confirmation }),
-  inventory: (cursor?: string, location?: 'stash' | 'equipped', adventurerId?: string, filters?: { slot: string; rarity: string; class_code: string }) => {
+    request<EquipmentSalvagePayout>(
+      `/inventory/items/${id}/salvage`,
+      'POST',
+      confirmation === undefined ? undefined : { confirmation },
+    ),
+  inventory: (
+    cursor?: string,
+    location?: 'stash' | 'equipped',
+    adventurerId?: string,
+    filters?: { slot: string; rarity: string; class_code: string },
+  ) => {
     const query = new URLSearchParams()
     if (cursor) query.set('cursor', cursor)
     if (location) query.set('location', location)
@@ -78,9 +95,30 @@ export const inventoryApi = {
     return request<Item[]>('/inventory/items?' + query.toString(), 'GET', undefined, true)
   },
   equipmentOptions: (id: string, slot: EquipmentSlot, page: number, signal: AbortSignal) =>
-    request<EquipmentOptionPage>('/adventurers/' + id + '/equipment/' + slot + '/options?page=' + page, 'GET', undefined, false, { signal }),
+    request<EquipmentOptionPage>(
+      '/adventurers/' + id + '/equipment/' + slot + '/options?page=' + page,
+      'GET',
+      undefined,
+      false,
+      { signal },
+    ),
   changeEquipment: (id: string, slot: EquipmentSlot, itemId?: string) =>
-    request('/adventurers/' + id + '/equipment/' + slot, itemId ? 'PUT' : 'DELETE', itemId ? { item_id: itemId } : undefined),
+    request(
+      '/adventurers/' + id + '/equipment/' + slot,
+      itemId ? 'PUT' : 'DELETE',
+      itemId ? { item_id: itemId } : undefined,
+    ),
   compareEquipment: (id: string, slot: EquipmentSlot, itemId: string, signal: AbortSignal) =>
-    request<EquipmentComparison>('/adventurers/' + id + '/equipment/' + slot + '/preview?' + new URLSearchParams({ item_id: itemId, details: '1' }), 'GET', undefined, false, { signal }),
+    request<EquipmentComparison>(
+      '/adventurers/' +
+        id +
+        '/equipment/' +
+        slot +
+        '/preview?' +
+        new URLSearchParams({ item_id: itemId, details: '1' }),
+      'GET',
+      undefined,
+      false,
+      { signal },
+    ),
 }

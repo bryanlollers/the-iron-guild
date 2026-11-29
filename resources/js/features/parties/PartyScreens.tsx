@@ -7,7 +7,14 @@ import type { ToastMessage } from '../notifications/GuildNotifications'
 import { PartyAutoFill } from './PartyAutoFill'
 import { Tooltip } from '../../shared/components/Tooltip'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { formationNames, formationRanks, type FormationType, type Party, type PartyInput, type PartyKind } from './partyApi'
+import {
+  formationNames,
+  formationRanks,
+  type FormationType,
+  type Party,
+  type PartyInput,
+  type PartyKind,
+} from './partyApi'
 import { adventurerApi, type Adventurer } from '../adventurers/adventurerApi'
 import { FormationList } from './FormationList'
 import { GuildModal, ReadState, buttonClass, fieldClass, linkClass, panelClass } from '../../shared/components/guildUi'
@@ -22,15 +29,19 @@ const formationBonuses: Record<FormationType, string[]> = {
   assault: ['+5% Attack', '+5% Attack', '+5% Attack', '+10% Attack'],
 }
 
-const availableFormation = (formation: FormationType, rank: number) => formationRanks[formation] <= rank ? formation : 'standard'
+const availableFormation = (formation: FormationType, rank: number) =>
+  formationRanks[formation] <= rank ? formation : 'standard'
 
 function formationOptions(researchRank: number) {
   return (Object.keys(formationNames) as FormationType[]).map((formation) => {
     const rank = formationRanks[formation]
     const locked = rank > researchRank
-    return <option key={formation} value={formation} disabled={locked}>
-      {formationNames[formation]}{locked && ' (Rank ' + ['I', 'II', 'III'][rank - 1] + ')'}
-    </option>
+    return (
+      <option key={formation} value={formation} disabled={locked}>
+        {formationNames[formation]}
+        {locked && ' (Rank ' + ['I', 'II', 'III'][rank - 1] + ')'}
+      </option>
+    )
   })
 }
 
@@ -38,14 +49,21 @@ const lineupLabels = { quest: 'Party', raid: 'Raid Group', siege: 'Siege Group' 
 const savedLineupLabels = { quest: 'parties', raid: 'raid groups', siege: 'siege groups' }
 const partyCounts = { quest: 1, raid: 2, siege: 6 }
 const partyName = (index: number) => 'Party ' + 'ABCDEF'[index]
-const partiesPath = (kind?: PartyKind) => kind && kind !== 'quest' ? '/parties?kind=' + kind : '/parties'
+const partiesPath = (kind?: PartyKind) => (kind && kind !== 'quest' ? '/parties?kind=' + kind : '/parties')
 
 function savedFormations(party: Party): FormationType[] {
   if (party.kind === 'siege') return party.siege_formations ?? Array<FormationType>(6).fill('standard')
   return party.second_formation_type ? [party.formation_type, party.second_formation_type] : [party.formation_type]
 }
 
-function PartyForm({ roster, party, kind, formationDrillsRank, onSave, onDelete }: {
+function PartyForm({
+  roster,
+  party,
+  kind,
+  formationDrillsRank,
+  onSave,
+  onDelete,
+}: {
   roster: Adventurer[]
   kind: PartyKind
   formationDrillsRank: number
@@ -58,7 +76,12 @@ function PartyForm({ roster, party, kind, formationDrillsRank, onSave, onDelete 
   const [savedParties, setSavedParties] = useState<Party[]>([])
   const limit = partyCount * 4
   const slotPrefix = useId()
-  const [slots, setSlots] = useState(() => Array.from({ length: limit }, (_, index) => party?.members.find((member) => member.slot === index + 1)?.adventurer_id ?? ''))
+  const [slots, setSlots] = useState(() =>
+    Array.from(
+      { length: limit },
+      (_, index) => party?.members.find((member) => member.slot === index + 1)?.adventurer_id ?? '',
+    ),
+  )
   const [selectedFormations, setSelectedFormations] = useState(() => {
     const saved = party ? savedFormations(party) : []
     return Array.from({ length: partyCount }, (_, index) => saved[index] ?? 'standard')
@@ -86,16 +109,16 @@ function PartyForm({ roster, party, kind, formationDrillsRank, onSave, onDelete 
       }
     }
     void loadSavedParties()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [split])
   const memberIds = slots.filter(Boolean)
   const lineup = roster.filter((member) => memberIds.includes(member.id))
-  const totalPower = lineup.length
-    ? lineup.reduce((total, member) => total + member.combat_power, 0)
-    : null
+  const totalPower = lineup.length ? lineup.reduce((total, member) => total + member.combat_power, 0) : null
 
   function setFormation(index: number, value: FormationType) {
-    setSelectedFormations((previous) => previous.map((selection, position) => position === index ? value : selection))
+    setSelectedFormations((previous) => previous.map((selection, position) => (position === index ? value : selection)))
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -110,10 +133,18 @@ function PartyForm({ roster, party, kind, formationDrillsRank, onSave, onDelete 
         formation_type,
         member_ids: slots.slice(index * 4, index * 4 + 4).filter(Boolean),
       }))
-      await onSave(kind === 'siege' ? { name, siege_parties: parties } : {
-        name, member_ids: memberIds, formation_type: formation,
-        ...(split ? { second_formation_type: formations[1], first_party_size: parties[0].member_ids.length } : {}),
-      })
+      await onSave(
+        kind === 'siege'
+          ? { name, siege_parties: parties }
+          : {
+              name,
+              member_ids: memberIds,
+              formation_type: formation,
+              ...(split
+                ? { second_formation_type: formations[1], first_party_size: parties[0].member_ids.length }
+                : {}),
+            },
+      )
       setSlots(parties.flatMap(({ member_ids }) => Array.from({ length: 4 }, (_, index) => member_ids[index] ?? '')))
     } catch (failure) {
       setError(messageFor(failure))
@@ -126,121 +157,221 @@ function PartyForm({ roster, party, kind, formationDrillsRank, onSave, onDelete 
     <form onSubmit={save} className="space-y-5">
       <fieldset disabled={busy}>
         <legend className="sr-only">Party Formation</legend>
-        <label className="block max-w-md font-semibold">{lineupLabel} Name
-          <input name="name" maxLength={60} defaultValue={party?.name} required className={fieldClass + ' mt-1 block font-normal'} />
+        <label className="block max-w-md font-semibold">
+          {lineupLabel} Name
+          <input
+            name="name"
+            maxLength={60}
+            defaultValue={party?.name}
+            required
+            className={fieldClass + ' mt-1 block font-normal'}
+          />
         </label>
         {totalPower !== null && (
-          <p className="mt-2 text-sm font-semibold text-amber-100 tabular-nums">Total CP {totalPower.toLocaleString()}</p>
+          <p className="mt-2 text-sm font-semibold text-amber-100 tabular-nums">
+            Total CP {totalPower.toLocaleString()}
+          </p>
         )}
-        {split && party && party.members.length > limit && <p className="mt-2 text-sm text-stone-300">Review both lineups before saving. Adventurers left out of the raid group stay in your roster.</p>}
+        {split && party && party.members.length > limit && (
+          <p className="mt-2 text-sm text-stone-300">
+            Review both lineups before saving. Adventurers left out of the raid group stay in your roster.
+          </p>
+        )}
         <div className="panel-divider mt-5 pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h3 className="text-xl font-semibold">Formation</h3>
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm text-stone-300">{memberIds.length} / {limit} members</p>
-              {!split && <PartyAutoFill roster={roster} slots={slots} formation={formation} partyId={party?.id} onApply={setSlots} />}
+              <p className="text-sm text-stone-300">
+                {memberIds.length} / {limit} members
+              </p>
+              {!split && (
+                <PartyAutoFill
+                  roster={roster}
+                  slots={slots}
+                  formation={formation}
+                  partyId={party?.id}
+                  onApply={setSlots}
+                />
+              )}
             </div>
           </div>
-          {!split && <label className="mt-3 block max-w-md font-semibold">Formation Type
-            <select name="formation_type" value={formation} onChange={(event) => setFormation(0, event.target.value as FormationType)} className={fieldClass + ' mt-1 block font-normal'}>
-              {formationOptions(formationDrillsRank)}
-            </select>
-          </label>}
-          {!roster.length && <p className="mt-2 text-sm"><Link className={linkClass} to="/adventurers?tab=recruitment">Find Recruits</Link> to fill the formation.</p>}
-          {slots.some((id, index) => id && index % 4 !== 0 && !slots[index - 1]) && <p className="mt-2 text-sm text-stone-300">Saving moves adventurers up to fill empty slots within each party.</p>}
-          {formations.some((value) => value !== 'standard') && <p className="mt-1 text-sm text-stone-300">
-            Bonuses require at least two members.
-          </p>}
+          {!split && (
+            <label className="mt-3 block max-w-md font-semibold">
+              Formation Type
+              <select
+                name="formation_type"
+                value={formation}
+                onChange={(event) => setFormation(0, event.target.value as FormationType)}
+                className={fieldClass + ' mt-1 block font-normal'}
+              >
+                {formationOptions(formationDrillsRank)}
+              </select>
+            </label>
+          )}
+          {!roster.length && (
+            <p className="mt-2 text-sm">
+              <Link className={linkClass} to="/adventurers?tab=recruitment">
+                Find Recruits
+              </Link>{' '}
+              to fill the formation.
+            </p>
+          )}
+          {slots.some((id, index) => id && index % 4 !== 0 && !slots[index - 1]) && (
+            <p className="mt-2 text-sm text-stone-300">
+              Saving moves adventurers up to fill empty slots within each party.
+            </p>
+          )}
+          {formations.some((value) => value !== 'standard') && (
+            <p className="mt-1 text-sm text-stone-300">Bonuses require at least two members.</p>
+          )}
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             {formations.map((slotFormation, partyIndex) => {
               const start = partyIndex * 4
-              return <section key={start} className={!split ? 'lg:col-span-2' : undefined}>
-                {split && <>
-                  <h4 className="font-semibold">{partyName(partyIndex)}{(() => {
-                    const members = lineup.filter((member) => slots.slice(start, start + 4).includes(member.id))
-                    return members.length ? ' · Total CP ' + members.reduce((total, member) => total + member.combat_power, 0) : ''
-                  })()}</h4>
-                  <label className="mt-2 block text-sm font-semibold">
-                    {partyName(partyIndex)} Formation
-                    <select
-                      className={fieldClass + ' mt-1 block font-normal'}
-                      value={slotFormation}
-                      onChange={(event) => setFormation(partyIndex, event.target.value as FormationType)}>
-                      {formationOptions(formationDrillsRank)}
-                    </select>
-                  </label>
-                  <label className="mt-3 block text-sm">Copy a saved party
-                    <select className={fieldClass} value="" disabled={!savedParties.length} onChange={(event) => {
-                      const source = savedParties.find((candidate) => candidate.id === event.target.value)
-                      if (!source) return
-                      const other = [...slots.slice(0, start), ...slots.slice(start + 4)]
-                      const ids = source.members.map((member) => member.adventurer_id)
-                      if (ids.some((id) => other.includes(id))) {
-                        setError('That party shares an adventurer with another party in this lineup.')
-                        return
-                      }
-                      setError('')
-                      setSlots((previous) => previous.map((id, index) => index >= start && index < start + 4 ? ids[index - start] ?? '' : id))
-                      setFormation(partyIndex, source.formation_type)
-                    }}>
-                      <option value="">Choose a saved quest party</option>
-                      {savedParties.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-                    </select>
-                  </label>
-                </>}
-              <ol className={'mt-2 grid gap-3 ' + (split ? '' : 'md:grid-cols-2')}>
-                {slots.slice(start, split ? start + 4 : limit).map((selected, localIndex) => {
-                  const index = start + localIndex
-                  const member = roster.find((adventurer) => adventurer.id === selected)
-                  return (
-                    <li key={index} className="parchment-inset min-w-0 p-3">
-                      <div className="parchment-inset-title -mx-3 -mt-3 flex items-baseline justify-between gap-2 px-3 py-2 text-sm">
-                        <label className="font-serif font-semibold" htmlFor={slotPrefix + index}>Slot {localIndex + 1}</label>
-                        {selected && (
-                          <button type="button" className={linkClass} aria-label={'Remove adventurer from slot ' + (index + 1)} onClick={() => setSlots(slots.map((id, position) => position === index ? '' : id))}>Remove</button>
-                        )}
-                      </div>
-                      <select
-                        id={slotPrefix + index}
-                        disabled={!roster.length}
-                        className={fieldClass + ' mt-2'}
-                        value={selected}
-                        onChange={(event) => {
-                          const value = event.target.value
-                          setSlots(slots.map((id, position) => position === index ? value : id))
-                        }}
-                      >
-                        <option value="">Choose an adventurer</option>
-                        {roster.filter((adventurer) => adventurer.id === selected || !slots.includes(adventurer.id)).map((adventurer) => (
-                          <option key={adventurer.id} value={adventurer.id}>{adventurer.name} · Level {adventurer.level} {adventurer.class_code} · {adventurer.combat_power.toLocaleString()} CP</option>
-                        ))}
-                      </select>
-                      <p className="mt-2 text-sm text-stone-300">{formationBonuses[slotFormation][localIndex] ?? 'No formation bonus'}</p>
-                      {member && (
-                        <div className="mt-2">
-                          <AttributeBreakdown profile={member.combat_profile} traits={member.traits} />
-                          <AdventurerStatus member={member} />
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ol>
-              </section>
+              return (
+                <section key={start} className={!split ? 'lg:col-span-2' : undefined}>
+                  {split && (
+                    <>
+                      <h4 className="font-semibold">
+                        {partyName(partyIndex)}
+                        {(() => {
+                          const members = lineup.filter((member) => slots.slice(start, start + 4).includes(member.id))
+                          return members.length
+                            ? ' · Total CP ' + members.reduce((total, member) => total + member.combat_power, 0)
+                            : ''
+                        })()}
+                      </h4>
+                      <label className="mt-2 block text-sm font-semibold">
+                        {partyName(partyIndex)} Formation
+                        <select
+                          className={fieldClass + ' mt-1 block font-normal'}
+                          value={slotFormation}
+                          onChange={(event) => setFormation(partyIndex, event.target.value as FormationType)}
+                        >
+                          {formationOptions(formationDrillsRank)}
+                        </select>
+                      </label>
+                      <label className="mt-3 block text-sm">
+                        Copy a saved party
+                        <select
+                          className={fieldClass}
+                          value=""
+                          disabled={!savedParties.length}
+                          onChange={(event) => {
+                            const source = savedParties.find((candidate) => candidate.id === event.target.value)
+                            if (!source) return
+                            const other = [...slots.slice(0, start), ...slots.slice(start + 4)]
+                            const ids = source.members.map((member) => member.adventurer_id)
+                            if (ids.some((id) => other.includes(id))) {
+                              setError('That party shares an adventurer with another party in this lineup.')
+                              return
+                            }
+                            setError('')
+                            setSlots((previous) =>
+                              previous.map((id, index) =>
+                                index >= start && index < start + 4 ? (ids[index - start] ?? '') : id,
+                              ),
+                            )
+                            setFormation(partyIndex, source.formation_type)
+                          }}
+                        >
+                          <option value="">Choose a saved quest party</option>
+                          {savedParties.map((candidate) => (
+                            <option key={candidate.id} value={candidate.id}>
+                              {candidate.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </>
+                  )}
+                  <ol className={'mt-2 grid gap-3 ' + (split ? '' : 'md:grid-cols-2')}>
+                    {slots.slice(start, split ? start + 4 : limit).map((selected, localIndex) => {
+                      const index = start + localIndex
+                      const member = roster.find((adventurer) => adventurer.id === selected)
+                      return (
+                        <li key={index} className="parchment-inset min-w-0 p-3">
+                          <div className="parchment-inset-title -mx-3 -mt-3 flex items-baseline justify-between gap-2 px-3 py-2 text-sm">
+                            <label className="font-serif font-semibold" htmlFor={slotPrefix + index}>
+                              Slot {localIndex + 1}
+                            </label>
+                            {selected && (
+                              <button
+                                type="button"
+                                className={linkClass}
+                                aria-label={'Remove adventurer from slot ' + (index + 1)}
+                                onClick={() => setSlots(slots.map((id, position) => (position === index ? '' : id)))}
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                          <select
+                            id={slotPrefix + index}
+                            disabled={!roster.length}
+                            className={fieldClass + ' mt-2'}
+                            value={selected}
+                            onChange={(event) => {
+                              const value = event.target.value
+                              setSlots(slots.map((id, position) => (position === index ? value : id)))
+                            }}
+                          >
+                            <option value="">Choose an adventurer</option>
+                            {roster
+                              .filter((adventurer) => adventurer.id === selected || !slots.includes(adventurer.id))
+                              .map((adventurer) => (
+                                <option key={adventurer.id} value={adventurer.id}>
+                                  {adventurer.name} · Level {adventurer.level} {adventurer.class_code} ·{' '}
+                                  {adventurer.combat_power.toLocaleString()} CP
+                                </option>
+                              ))}
+                          </select>
+                          <p className="mt-2 text-sm text-stone-300">
+                            {formationBonuses[slotFormation][localIndex] ?? 'No formation bonus'}
+                          </p>
+                          {member && (
+                            <div className="mt-2">
+                              <AttributeBreakdown profile={member.combat_profile} traits={member.traits} />
+                              <AdventurerStatus member={member} />
+                            </div>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </section>
+              )
             })}
           </div>
         </div>
       </fieldset>
-      {error && <p role="alert" className="text-red-300">{error}</p>}
+      {error && (
+        <p role="alert" className="text-red-300">
+          {error}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {onDelete && <button type="button" className={linkClass} disabled={busy} onClick={onDelete}>Delete {lineupLabel}</button>}
-        <button className={buttonClass} disabled={busy || memberIds.length === 0}>{busy ? 'Saving…' : (party ? 'Save ' : 'Create ') + lineupLabel}</button>
+        {onDelete && (
+          <button type="button" className={linkClass} disabled={busy} onClick={onDelete}>
+            Delete {lineupLabel}
+          </button>
+        )}
+        <button className={buttonClass} disabled={busy || memberIds.length === 0}>
+          {busy ? 'Saving…' : (party ? 'Save ' : 'Create ') + lineupLabel}
+        </button>
       </div>
     </form>
   )
 }
 
-export function PartiesScreen({ hallLevel, maxHallLevel, formationDrillsRank }: { hallLevel: number; maxHallLevel: number; formationDrillsRank: number }) {
+export function PartiesScreen({
+  hallLevel,
+  maxHallLevel,
+  formationDrillsRank,
+}: {
+  hallLevel: number
+  maxHallLevel: number
+  formationDrillsRank: number
+}) {
   const [params] = useSearchParams()
   const raidsUnlocked = hallLevel >= 3
   const siegeUnlocked = hallLevel >= maxHallLevel
@@ -252,16 +383,26 @@ export function PartiesScreen({ hallLevel, maxHallLevel, formationDrillsRank }: 
   return (
     <GuildPage title="Lineups" art="parties">
       <nav className="page-tabs" aria-label="Lineup types">
-        <Link aria-current={kind === 'quest' ? 'page' : undefined} to={partiesPath('quest')}>Quest Parties</Link>
+        <Link aria-current={kind === 'quest' ? 'page' : undefined} to={partiesPath('quest')}>
+          Quest Parties
+        </Link>
         {raidsUnlocked ? (
-          <Link aria-current={kind === 'raid' ? 'page' : undefined} to={partiesPath('raid')}>Raid Groups</Link>
+          <Link aria-current={kind === 'raid' ? 'page' : undefined} to={partiesPath('raid')}>
+            Raid Groups
+          </Link>
         ) : (
-          <Tooltip locked description="Unlocks at Guild Hall level 3.">Raid Groups</Tooltip>
+          <Tooltip locked description="Unlocks at Guild Hall level 3.">
+            Raid Groups
+          </Tooltip>
         )}
         {siegeUnlocked ? (
-          <Link aria-current={kind === 'siege' ? 'page' : undefined} to={partiesPath('siege')}>Siege Groups</Link>
+          <Link aria-current={kind === 'siege' ? 'page' : undefined} to={partiesPath('siege')}>
+            Siege Groups
+          </Link>
         ) : (
-          <Tooltip locked description={`Unlocks at Guild Hall level ${maxHallLevel}.`}>Siege Groups</Tooltip>
+          <Tooltip locked description={`Unlocks at Guild Hall level ${maxHallLevel}.`}>
+            Siege Groups
+          </Tooltip>
         )}
       </nav>
       <PartyList key={kind} kind={kind} formationDrillsRank={formationDrillsRank} />
@@ -279,28 +420,56 @@ function PartyCard({ party, formationDrillsRank }: { party: Party; formationDril
   return (
     <li className={panelClass}>
       <h2 className="break-words font-serif text-xl font-semibold">
-        <Link className="ui-title-link" to={'/parties/' + party.id}>{party.name}</Link>
+        <Link className="ui-title-link" to={'/parties/' + party.id}>
+          {party.name}
+        </Link>
       </h2>
       <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
-        <span className="text-stone-300">{party.kind === 'raid' && party.second_formation_type == null ? `${party.members.length} members` : `${party.members.length} / ${capacity} members`}</span>
-        {party.members.length > 0 && <span className="font-semibold tabular-nums text-amber-100">Total CP {party.total_combat_power.toLocaleString()}</span>}
+        <span className="text-stone-300">
+          {party.kind === 'raid' && party.second_formation_type == null
+            ? `${party.members.length} members`
+            : `${party.members.length} / ${capacity} members`}
+        </span>
+        {party.members.length > 0 && (
+          <span className="font-semibold tabular-nums text-amber-100">
+            Total CP {party.total_combat_power.toLocaleString()}
+          </span>
+        )}
       </div>
       {(party.locked || hasMembersAway || hasMembersRecovering) && (
         <div className="mt-2 break-words text-sm text-stone-400">
-          {party.locked ? <p className="availability-status">Dispatched on an expedition.</p> : hasMembersAway && <p className="availability-status">Members on expedition.</p>}
+          {party.locked ? (
+            <p className="availability-status">Dispatched on an expedition.</p>
+          ) : (
+            hasMembersAway && <p className="availability-status">Members on expedition.</p>
+          )}
           {hasMembersRecovering && <p className="availability-status">Members recovering.</p>}
         </div>
       )}
-      {formations.length > 1 ? formations.map((formation, partyIndex) => {
-        const start = partyIndex * 4
-        return <div key={start} className="mt-2">
-          <p className="text-sm text-stone-300">{partyName(partyIndex)} · {formationNames[availableFormation(formation, formationDrillsRank)]}</p>
-          <FormationList members={party.members.filter((member) => member.slot > start && member.slot <= start + 4).map((member) => ({ ...member, slot: member.slot - start }))} />
-        </div>
-      }) : <>
-        <p className="mt-2 text-sm text-stone-300">{formationNames[availableFormation(party.formation_type, formationDrillsRank)]} Formation</p>
-        <FormationList members={party.members} />
-      </>}
+      {formations.length > 1 ? (
+        formations.map((formation, partyIndex) => {
+          const start = partyIndex * 4
+          return (
+            <div key={start} className="mt-2">
+              <p className="text-sm text-stone-300">
+                {partyName(partyIndex)} · {formationNames[availableFormation(formation, formationDrillsRank)]}
+              </p>
+              <FormationList
+                members={party.members
+                  .filter((member) => member.slot > start && member.slot <= start + 4)
+                  .map((member) => ({ ...member, slot: member.slot - start }))}
+              />
+            </div>
+          )
+        })
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-stone-300">
+            {formationNames[availableFormation(party.formation_type, formationDrillsRank)]} Formation
+          </p>
+          <FormationList members={party.members} />
+        </>
+      )}
     </li>
   )
 }
@@ -332,29 +501,56 @@ function PartyList({ kind, formationDrillsRank }: { kind: PartyKind; formationDr
 
   return (
     <>
-      {!data ? <ReadState error={error} retry={retry} /> : (
+      {!data ? (
+        <ReadState error={error} retry={retry} />
+      ) : (
         <>
           <div className={panelClass}>
             <h2 className="panel-heading mb-4">New {lineupLabels[kind]}</h2>
-            <PartyForm roster={data[1]} kind={kind} formationDrillsRank={formationDrillsRank} onSave={async (input) => {
-              const party = await partyApi.createParty({ ...input, kind })
-              navigate('/parties/' + party.id)
-            }} />
+            <PartyForm
+              roster={data[1]}
+              kind={kind}
+              formationDrillsRank={formationDrillsRank}
+              onSave={async (input) => {
+                const party = await partyApi.createParty({ ...input, kind })
+                navigate('/parties/' + party.id)
+              }}
+            />
           </div>
           {data[0].data.length ? (
             <ul className="grid items-start gap-3 md:grid-cols-2">
-              {[...data[0].data, ...added].map((party) => <PartyCard key={party.id} party={party} formationDrillsRank={formationDrillsRank} />)}
+              {[...data[0].data, ...added].map((party) => (
+                <PartyCard key={party.id} party={party} formationDrillsRank={formationDrillsRank} />
+              ))}
             </ul>
-          ) : <p className="text-stone-300">You have no saved {savedLineupLabels[kind]}.</p>}
-          {pageError && <p role="alert" className="text-red-300">{pageError}</p>}
-          {cursor && <button className={buttonClass} disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? 'Loading…' : 'Load More Parties'}</button>}
+          ) : (
+            <p className="text-stone-300">You have no saved {savedLineupLabels[kind]}.</p>
+          )}
+          {pageError && (
+            <p role="alert" className="text-red-300">
+              {pageError}
+            </p>
+          )}
+          {cursor && (
+            <button className={buttonClass} disabled={loadingMore} onClick={() => void loadMore()}>
+              {loadingMore ? 'Loading…' : 'Load More Parties'}
+            </button>
+          )}
         </>
       )}
     </>
   )
 }
 
-export function PartyScreen({ id, formationDrillsRank, showToast }: { id: string; formationDrillsRank: number; showToast: (message: ToastMessage) => void }) {
+export function PartyScreen({
+  id,
+  formationDrillsRank,
+  showToast,
+}: {
+  id: string
+  formationDrillsRank: number
+  showToast: (message: ToastMessage) => void
+}) {
   const load = useCallback(() => Promise.all([partyApi.party(id), adventurerApi.roster()]), [id])
   const { data, error, retry } = useGuildRead(load)
   const [saved, setSaved] = useState<Party>()
@@ -365,9 +561,8 @@ export function PartyScreen({ id, formationDrillsRank, showToast }: { id: string
   const deleteInputId = useId()
   const navigate = useNavigate()
   const party = saved ?? data?.[0]
-  const subtitle = party?.locked && party.members.length > 0
-    ? 'Total CP ' + party.total_combat_power.toLocaleString()
-    : undefined
+  const subtitle =
+    party?.locked && party.members.length > 0 ? 'Total CP ' + party.total_combat_power.toLocaleString() : undefined
 
   async function remove() {
     if (!party || party.locked || deleting || deleteConfirmation !== 'DELETE') return
@@ -384,31 +579,84 @@ export function PartyScreen({ id, formationDrillsRank, showToast }: { id: string
   }
 
   return (
-    <GuildPage title={party?.name ?? 'Party'} art="party" subtitle={subtitle} actions={<Link className={buttonClass} to={partiesPath(party?.kind)}>Back to Lineups</Link>}>
-      {!data || !party ? <ReadState error={error} retry={retry} /> : (
+    <GuildPage
+      title={party?.name ?? 'Party'}
+      art="party"
+      subtitle={subtitle}
+      actions={
+        <Link className={buttonClass} to={partiesPath(party?.kind)}>
+          Back to Lineups
+        </Link>
+      }
+    >
+      {!data || !party ? (
+        <ReadState error={error} retry={retry} />
+      ) : (
         <div className={panelClass}>
-          {party.locked ? <p className="availability-status">This party is away on an expedition.</p> : (
-            <PartyForm roster={data[1]} kind={party.kind} party={party} formationDrillsRank={formationDrillsRank} onSave={async (input) => {
-              const result = await partyApi.updateParty(id, input)
-              setSaved(result)
-              showToast({ title: lineupLabels[result.kind] + ' Saved', message: result.name })
-            }} onDelete={() => {
-              setDeleteError('')
-              setDeleteConfirmation('')
-              deleteDialog.current?.showModal()
-            }} />
+          {party.locked ? (
+            <p className="availability-status">This party is away on an expedition.</p>
+          ) : (
+            <PartyForm
+              roster={data[1]}
+              kind={party.kind}
+              party={party}
+              formationDrillsRank={formationDrillsRank}
+              onSave={async (input) => {
+                const result = await partyApi.updateParty(id, input)
+                setSaved(result)
+                showToast({ title: lineupLabels[result.kind] + ' Saved', message: result.name })
+              }}
+              onDelete={() => {
+                setDeleteError('')
+                setDeleteConfirmation('')
+                deleteDialog.current?.showModal()
+              }}
+            />
           )}
         </div>
       )}
-      <GuildModal dialogRef={deleteDialog} title={'Delete ' + lineupLabels[party?.kind ?? 'quest'] + '?'} busy={deleting}>
-        <p className="mt-2 [overflow-wrap:anywhere]">Delete {party?.name} from your saved {savedLineupLabels[party?.kind ?? 'quest']}? Its adventurers will stay in your roster.</p>
-        <label className="mt-4 block" htmlFor={deleteInputId}>Type <strong>DELETE</strong> to confirm.</label>
-        <input id={deleteInputId} className={fieldClass + ' mt-1'} value={deleteConfirmation}
-          onChange={(event) => setDeleteConfirmation(event.target.value)} disabled={deleting} autoComplete="off" spellCheck={false} />
-        {deleteError && <p role="alert" className="mt-3 text-red-300">{deleteError}</p>}
+      <GuildModal
+        dialogRef={deleteDialog}
+        title={'Delete ' + lineupLabels[party?.kind ?? 'quest'] + '?'}
+        busy={deleting}
+      >
+        <p className="mt-2 [overflow-wrap:anywhere]">
+          Delete {party?.name} from your saved {savedLineupLabels[party?.kind ?? 'quest']}? Its adventurers will stay in
+          your roster.
+        </p>
+        <label className="mt-4 block" htmlFor={deleteInputId}>
+          Type <strong>DELETE</strong> to confirm.
+        </label>
+        <input
+          id={deleteInputId}
+          className={fieldClass + ' mt-1'}
+          value={deleteConfirmation}
+          onChange={(event) => setDeleteConfirmation(event.target.value)}
+          disabled={deleting}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {deleteError && (
+          <p role="alert" className="mt-3 text-red-300">
+            {deleteError}
+          </p>
+        )}
         <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" className={buttonClass} autoFocus disabled={deleting} onClick={() => deleteDialog.current?.close()}>Cancel</button>
-          <button type="button" className={buttonClass} disabled={deleting || !party || party.locked || deleteConfirmation !== 'DELETE'} onClick={() => void remove()}>
+          <button
+            type="button"
+            className={buttonClass}
+            autoFocus
+            disabled={deleting}
+            onClick={() => deleteDialog.current?.close()}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={deleting || !party || party.locked || deleteConfirmation !== 'DELETE'}
+            onClick={() => void remove()}
+          >
             {deleting ? 'Deleting…' : 'Delete ' + lineupLabels[party?.kind ?? 'quest']}
           </button>
         </div>

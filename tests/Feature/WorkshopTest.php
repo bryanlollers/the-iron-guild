@@ -40,7 +40,7 @@ final class WorkshopTest extends TestCase
         $this->start(['kind' => 'process', 'material' => 'bog-iron', 'quantity' => 1])->assertCreated();
         $this->getJson($url)->assertOk()->assertJsonPath('data.balance', 11)
             ->assertJsonPath('data.cost', 5)->assertJsonCount(17, 'data.items')
-            ->assertJsonFragment(['code' => $code, 'name' => "The Iron Guild's Battle-Tested Sword"]);
+            ->assertJsonFragment(['code' => $code, 'name' => "Battle-Tested Iron Guild Sword"]);
         $this->postJson($url, ['item_code' => 'siege-crowncleaver'], $headers)->assertUnprocessable();
         $this->postJson($url, ['item_code' => $code])->assertUnprocessable();
 

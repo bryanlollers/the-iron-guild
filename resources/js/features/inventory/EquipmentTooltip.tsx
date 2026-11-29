@@ -5,10 +5,21 @@ import { rarityLabel } from './equipmentLabels'
 import { tooltipPanelClass } from '../../shared/components/Tooltip'
 
 const percentageLabels: Record<string, string> = {
-  attack: 'ATK', max_hp: 'HP', defense: 'DEF', magic_defense: 'Magic Defense',
-  str: 'STR', vit: 'VIT', int: 'INT', dex: 'DEX', agi: 'AGI',
-  crit: 'Crit Chance', crit_damage: 'Crit Damage', damage_boost: 'Damage Boost',
-  damage_reduction: 'Damage Reduction', armor_penetration: 'Armor Penetration', healing_done: 'Healing Bonus',
+  attack: 'ATK',
+  max_hp: 'HP',
+  defense: 'DEF',
+  magic_defense: 'Magic Defense',
+  str: 'STR',
+  vit: 'VIT',
+  int: 'INT',
+  dex: 'DEX',
+  agi: 'AGI',
+  crit: 'Crit Chance',
+  crit_damage: 'Crit Damage',
+  damage_boost: 'Damage Boost',
+  damage_reduction: 'Damage Reduction',
+  armor_penetration: 'Armor Penetration',
+  healing_done: 'Healing Bonus',
 }
 
 export function equipmentDisplayName(name: string) {
@@ -20,7 +31,15 @@ export function equipmentClassLabel(classes: EquipmentTooltipItem['allowed_class
 }
 
 export function equipmentBonusLabels(item: EquipmentTooltipItem) {
-  const { weapon_damage, defense, magic_defense, max_hp, speed: flatSpeed, attributes, percentages = {} } = item.combat_bonuses
+  const {
+    weapon_damage,
+    defense,
+    magic_defense,
+    max_hp,
+    speed: flatSpeed,
+    attributes,
+    percentages = {},
+  } = item.combat_bonuses
   const attributeKeys = new Set<string>(attributeOrder)
   const percentageStats = [
     ...attributeOrder.filter((stat) => percentages?.[stat] !== undefined),
@@ -32,12 +51,18 @@ export function equipmentBonusLabels(item: EquipmentTooltipItem) {
     magic_defense && '+' + magic_defense + ' Magic Defense',
     max_hp && '+' + max_hp + ' HP',
     flatSpeed && '+' + flatSpeed + ' Speed',
-    ...attributeOrder.filter((stat) => attributes[stat] !== undefined).map((stat) => '+' + attributes[stat] + ' ' + percentageLabels[stat]),
+    ...attributeOrder
+      .filter((stat) => attributes[stat] !== undefined)
+      .map((stat) => '+' + attributes[stat] + ' ' + percentageLabels[stat]),
     ...percentageStats.map((stat) => '+' + percentages?.[stat] + '% ' + percentageLabels[stat]),
   ].filter(Boolean)
 }
 
-export function EquipmentTooltip({ item, inline = false, above = false }: {
+export function EquipmentTooltip({
+  item,
+  inline = false,
+  above = false,
+}: {
   item: EquipmentTooltipItem
   inline?: boolean
   above?: boolean
@@ -54,7 +79,10 @@ export function EquipmentTooltip({ item, inline = false, above = false }: {
     setOpen(true)
   }
   return (
-    <span className={inline ? 'relative inline-block max-w-full' : 'relative block min-w-0'} onMouseLeave={() => setOpen(false)}>
+    <span
+      className={inline ? 'relative inline-block max-w-full' : 'relative block min-w-0'}
+      onMouseLeave={() => setOpen(false)}
+    >
       <button
         type="button"
         aria-describedby={id}
@@ -64,7 +92,9 @@ export function EquipmentTooltip({ item, inline = false, above = false }: {
         onFocus={(event) => show(event.currentTarget)}
         onBlur={() => setOpen(false)}
         onClick={(event) => show(event.currentTarget)}
-        onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setOpen(false)
+        }}
       >
         {equipmentDisplayName(item.name)}
       </button>
@@ -73,13 +103,19 @@ export function EquipmentTooltip({ item, inline = false, above = false }: {
         role="tooltip"
         hidden={!open}
         style={inline ? { left: offset } : undefined}
-        className={'absolute left-0 z-20 w-56 ' + tooltipPanelClass + ' '
-          + (above ? 'pointer-events-none bottom-full ' : 'top-full ')
-          + (inline ? 'max-w-[calc(100vw-1.5rem)]' : 'max-w-full')}
+        className={
+          'absolute left-0 z-20 w-56 ' +
+          tooltipPanelClass +
+          ' ' +
+          (above ? 'pointer-events-none bottom-full ' : 'top-full ') +
+          (inline ? 'max-w-[calc(100vw-1.5rem)]' : 'max-w-full')
+        }
       >
         <span className="mb-1 block  font-semibold">{rarityLabel(item.rarity)}</span>
         {item.raid_code && <span className="mb-1 block text-amber-200">Raid-exclusive Drop</span>}
-        <span className="block font-semibold">Item Level {item.item_level} · Requires Level {item.minimum_level}</span>
+        <span className="block font-semibold">
+          Item Level {item.item_level} · Requires Level {item.minimum_level}
+        </span>
         <span className="mt-1 block">{equipmentClassLabel(item.allowed_classes)}</span>
         <span className="mt-1 block">{bonuses.length ? bonuses.join(' · ') : 'No stat bonuses'}</span>
       </span>

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-export const tooltipPanelClass = 'border border-stone-700 bg-stone-950 px-3 py-2 text-left text-xs font-normal text-stone-300 shadow-lg'
+export const tooltipPanelClass =
+  'border border-stone-700 bg-stone-950 px-3 py-2 text-left text-xs font-normal text-stone-300 shadow-lg'
 
 function tooltipPosition(button: HTMLButtonElement) {
   const rect = button.getBoundingClientRect()
@@ -13,7 +14,12 @@ function tooltipPosition(button: HTMLButtonElement) {
     : { left, bottom: viewport.clientHeight - rect.top }
 }
 
-export function Tooltip({ children, description, className, locked = false }: {
+export function Tooltip({
+  children,
+  description,
+  className,
+  locked = false,
+}: {
   children: ReactNode
   description: string
   className?: string
@@ -37,10 +43,19 @@ export function Tooltip({ children, description, className, locked = false }: {
 
   useEffect(() => {
     if (!open) return
-    const reposition = () => { if (trigger.current) setPosition(tooltipPosition(trigger.current)) }
-    const dismiss = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    const reposition = () => {
+      if (trigger.current) setPosition(tooltipPosition(trigger.current))
+    }
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
     const dismissOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !trigger.current?.contains(event.target) && !panel.current?.contains(event.target)) setOpen(false)
+      if (
+        event.target instanceof Node &&
+        !trigger.current?.contains(event.target) &&
+        !panel.current?.contains(event.target)
+      )
+        setOpen(false)
     }
     window.addEventListener('scroll', reposition, true)
     window.addEventListener('resize', reposition)
@@ -54,23 +69,46 @@ export function Tooltip({ children, description, className, locked = false }: {
     }
   }, [open])
 
-  return <>
-    <button ref={trigger} type="button" aria-disabled={locked || undefined} aria-describedby={id} className={className}
-      onMouseEnter={(event) => show(event.currentTarget)}
-      onMouseLeave={(event) => {
-        if (document.activeElement !== event.currentTarget && !(event.relatedTarget instanceof Node && panel.current?.contains(event.relatedTarget))) {
-          setOpen(false)
-        }
-      }}
-      onFocus={(event) => show(event.currentTarget)}
-      onBlur={() => setOpen(false)}
-      onClick={(event) => show(event.currentTarget)}
-    >{children}</button>
-    {portalHost && createPortal(<span ref={panel} id={id} role="tooltip" hidden={!open} style={position}
-      className={'fixed z-50 w-56 max-w-[calc(100vw-1.5rem)] ' + tooltipPanelClass}
-      onMouseLeave={(event) => {
-        if (document.activeElement !== trigger.current && event.relatedTarget !== trigger.current) setOpen(false)
-      }}
-    >{description}</span>, portalHost)}
-  </>
+  return (
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        aria-disabled={locked || undefined}
+        aria-describedby={id}
+        className={className}
+        onMouseEnter={(event) => show(event.currentTarget)}
+        onMouseLeave={(event) => {
+          if (
+            document.activeElement !== event.currentTarget &&
+            !(event.relatedTarget instanceof Node && panel.current?.contains(event.relatedTarget))
+          ) {
+            setOpen(false)
+          }
+        }}
+        onFocus={(event) => show(event.currentTarget)}
+        onBlur={() => setOpen(false)}
+        onClick={(event) => show(event.currentTarget)}
+      >
+        {children}
+      </button>
+      {portalHost &&
+        createPortal(
+          <span
+            ref={panel}
+            id={id}
+            role="tooltip"
+            hidden={!open}
+            style={position}
+            className={'fixed z-50 w-56 max-w-[calc(100vw-1.5rem)] ' + tooltipPanelClass}
+            onMouseLeave={(event) => {
+              if (document.activeElement !== trigger.current && event.relatedTarget !== trigger.current) setOpen(false)
+            }}
+          >
+            {description}
+          </span>,
+          portalHost,
+        )}
+    </>
+  )
 }

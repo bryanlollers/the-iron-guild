@@ -27,7 +27,7 @@ final class CombatSimulator
      * @param  list<Combatant>  $allies  In party slot order.
      * @param  list<Combatant>  $enemies  In quest formation order.
      */
-    public function simulate(array $allies, array $enemies, string $seed, ?CombatReplay $replay = null): CombatResult
+    public function simulate(array $allies, array $enemies, string $seed, ?CombatReplay $replay = null, bool $prioritizedTargeting = true): CombatResult
     {
         if (strlen($seed) !== 32 || $allies === [] || count($allies) > 4 || $enemies === []) {
             throw new InvalidArgumentException('Combat needs a 32-byte seed, one to four allies, and an enemy formation.');
@@ -41,10 +41,10 @@ final class CombatSimulator
         $allies = $this->formation($allies, true);
         $enemies = $this->formation($enemies, false);
 
-        return $this->simulateTurnBased($allies, $enemies, $seed, new OpeningSkills, replay: $replay);
+        return $this->simulateTurnBased($allies, $enemies, $seed, new OpeningSkills, replay: $replay, prioritizedTargeting: $prioritizedTargeting);
     }
 
-    public function simulateSiege(array $allies, array $waves, string $seed, ?CombatReplay $replay = null): CombatResult
+    public function simulateSiege(array $allies, array $waves, string $seed, ?CombatReplay $replay = null, bool $prioritizedTargeting = true): CombatResult
     {
         if (count($allies) !== SiegeCatalog::SIZE || array_map('count', $waves) !== [18, 6, 1, 3, 4, 6, 2, 4] || strlen($seed) !== 32) {
             throw new InvalidArgumentException('A Siege needs six parties of four, eight configured areas, and a 32-byte seed.');
@@ -59,7 +59,7 @@ final class CombatSimulator
             }
             $events[] = ['kind' => 'wave', 'wave' => $wave, 'text' => SiegeCatalog::WAVE_NAMES[$index].' begins.'];
             $battle = new SiegeBattle($wave, $fighters, $this->formation($enemies, false));
-            $result = $this->simulateSiegeArea($battle, hash_hmac('sha256', "siege:$wave", $seed, true), $replay);
+            $result = $this->simulateSiegeArea($battle, hash_hmac('sha256', "siege:$wave", $seed, true), $replay, $prioritizedTargeting);
             array_push($events, ...$result->events);
             if ($result->outcome === CombatResult::DEFEAT) {
                 return new CombatResult(CombatResult::DEFEAT, $events, $clearedWaves);
@@ -80,7 +80,7 @@ final class CombatSimulator
         return new CombatResult(CombatResult::VICTORY, $events, $clearedWaves);
     }
 
-    private function simulateSiegeArea(SiegeBattle $battle, string $seed, ?CombatReplay $replay): CombatResult
+    private function simulateSiegeArea(SiegeBattle $battle, string $seed, ?CombatReplay $replay, bool $prioritizedTargeting): CombatResult
     {
         $fighters = [...$battle->allies, ...$battle->enemies];
         usort($fighters, static fn (Fighter $a, Fighter $b): int => ($b->combatant->speed <=> $a->combatant->speed)
@@ -91,6 +91,7 @@ final class CombatSimulator
         $replay?->startWave($battle->wave, $fighters, true, $battle->wave === 8 ? SiegeBattle::SOVEREIGN_ENRAGE : null, $lanes);
 
         for ($turn = 1; $turn <= self::ROUND_LIMIT; $turn++) {
+            $adventurerTargeting = $prioritizedTargeting ? new AdventurerTargeting : null;
             if (($deadline = $battle->deadline($turn)) !== null) {
                 $effects = [['kind' => 'stage', 'round' => $turn, 'wave' => $battle->wave, 'text' => $deadline]];
                 foreach ($this->living($battle->allies) as $fighter) {
@@ -143,10 +144,13 @@ final class CombatSimulator
                     $action = $battle->specialAction($actor, $turn, $laneSeed, $attackIndexes[$lane], $this->strikeV2(...), $this->event(...))
                         ?? $this->standardAction($actor, $battle->livingInLane($lane, $actor->ally),
                             $battle->livingInLane($lane, ! $actor->ally), null, $opening,
-                            $laneSeed, $attackIndexes[$lane], $turn, $battle->wave, replay: $replay !== null);
+                            $laneSeed, $attackIndexes[$lane], $turn, $battle->wave, replay: $replay !== null,
+                            adventurerTargeting: $adventurerTargeting, lane: $lane);
                 }
                 $after = $battle->afterAction($turn, $action);
-                $replay?->action($actor, $turn, $action);
+                if ($action !== [] || ! $prioritizedTargeting || ! $actor->ally) {
+                    $replay?->action($actor, $turn, $action);
+                }
                 if ($after !== []) {
                     $replay?->recordEffects($turn, $after);
                 }
@@ -176,7 +180,7 @@ final class CombatSimulator
         ], $events);
     }
 
-    public function simulateLanes(array $allies, array $waves, string $seed, array $layout, bool $swapped = false, ?CombatReplay $replay = null, ?int $markedStrikeDamage = null): CombatResult
+    public function simulateLanes(array $allies, array $waves, string $seed, array $layout, bool $swapped = false, ?CombatReplay $replay = null, ?int $markedStrikeDamage = null, bool $prioritizedTargeting = true): CombatResult
     {
         if (count($allies) !== 8 || array_map('count', $waves) !== [4, 4, 1] || strlen($seed) !== 32) {
             throw new InvalidArgumentException('A lane raid requires two parties of four and three configured waves.');
@@ -201,7 +205,7 @@ final class CombatSimulator
             if ($index < 2) {
                 $seeds = array_map(static fn (int $lane): string => hash_hmac('sha256', "$namespace:$number:$lane", $seed, true), [0, 1]);
                 $result = $this->simulateTurnBased($fighters, $this->formation($wave, false), $seed,
-                    opening: $opening, wave: $number, laneSeeds: $seeds, replay: $replay);
+                    opening: $opening, wave: $number, laneSeeds: $seeds, replay: $replay, prioritizedTargeting: $prioritizedTargeting);
                 array_push($events, ...$result->events);
                 if ($index === 1 && $replay !== null) {
                     $objectiveDefeats = array_column(array_filter($result->events, static fn (array $event): bool => $event['kind'] === 'defeat'
@@ -240,7 +244,8 @@ final class CombatSimulator
                 $boss = new Combatant($boss->name, $boss->maxHp, $profile['attack'], $profile['defense'], $boss->speed, $boss->class, $profile);
             }
             $result = $this->simulateTurnBased($fighters, $this->formation([$boss], false), hash_hmac('sha256', "$namespace:boss", $seed, true),
-                splitBoss: true, opening: $opening, wave: $number, targetingOrder: $priority, replay: $replay, markedStrikeDamage: $markedStrikeDamage);
+                splitBoss: true, opening: $opening, wave: $number, targetingOrder: $priority, replay: $replay, markedStrikeDamage: $markedStrikeDamage,
+                prioritizedTargeting: $prioritizedTargeting);
             array_push($events, ...$result->events);
 
             return new CombatResult($result->outcome, $events);
@@ -249,7 +254,7 @@ final class CombatSimulator
         throw new InvalidArgumentException('Missing raid boss wave.');
     }
 
-    private function simulateTurnBased(array $allies, array $enemies, string $seed, OpeningSkills $opening, bool $splitBoss = false, int $wave = 1, ?array $laneSeeds = null, ?array $targetingOrder = null, ?CombatReplay $replay = null, ?int $markedStrikeDamage = null): CombatResult
+    private function simulateTurnBased(array $allies, array $enemies, string $seed, OpeningSkills $opening, bool $splitBoss = false, int $wave = 1, ?array $laneSeeds = null, ?array $targetingOrder = null, ?CombatReplay $replay = null, ?int $markedStrikeDamage = null, bool $prioritizedTargeting = true): CombatResult
     {
         $fighters = array_merge($allies, $enemies);
         usort($fighters, static fn (Fighter $a, Fighter $b): int => ($b->combatant->speed <=> $a->combatant->speed)
@@ -272,6 +277,7 @@ final class CombatSimulator
         $replay?->startWave($wave, $fighters, $laneSeeds !== null, $enrageRound);
         $lastRound = 0;
         $roundQueue = [];
+        $adventurerTargeting = null;
         $marked = null;
         while (true) {
             $activeLanes = $laneSeeds === null ? [true] : [
@@ -322,6 +328,7 @@ final class CombatSimulator
                     $fighter->pendingDelay = 0;
                 }
                 $round = $lastRound + 1;
+                $adventurerTargeting = $prioritizedTargeting ? new AdventurerTargeting : null;
                 $replay?->startTurn($round, $roundQueue);
             } else {
                 $round = $lastRound;
@@ -389,7 +396,7 @@ final class CombatSimulator
             $supportAllies = $splitBoss && $actor->ally && in_array($class, [AdventurerClass::Warrior, AdventurerClass::Cleric], true)
                 ? $this->living($targetingOrder ?? $allies) : null;
             $attackEvents = $this->standardAction($actor, $friends, $opponents, $supportAllies, $actionOpening,
-                $actionSeed, $attackIndex, $round, $wave, $splitBoss, $targetingOrder, $replay !== null);
+                $actionSeed, $attackIndex, $round, $wave, $splitBoss, $targetingOrder, $replay !== null, $adventurerTargeting, $lane);
             $affectedLane = $lane;
             if (! $actor->ally && $laneSeeds !== null && isset($attackEvents[0]['targeting_strategy'])) {
                 $affectedLane = intdiv($attackEvents[0]['target_slot'] - 1, 4);
@@ -397,7 +404,11 @@ final class CombatSimulator
             array_push($events, ...$attackEvents);
 
             array_push($events, ...$actionOpening->refresh($round, $wave));
-            $replay?->action($actor, $round, array_slice($events, $actionStart));
+            if ($attackEvents !== [] || ! $prioritizedTargeting || ! $actor->ally) {
+                $replay?->action($actor, $round, array_slice($events, $actionStart));
+            } else {
+                $replay?->recordEffects($round, array_slice($events, $actionStart));
+            }
             if ($this->living($actor->ally ? $crews[$affectedLane] : $parties[$affectedLane]) === []) {
                 if ($laneSeeds === null) {
                     return new CombatResult($actor->ally ? CombatResult::VICTORY : CombatResult::DEFEAT, $events);
@@ -412,11 +423,16 @@ final class CombatSimulator
     }
 
     private function standardAction(Fighter $actor, array $friends, array $opponents, ?array $supportAllies, OpeningSkills $actionOpening,
-        string $actionSeed, int &$attackIndex, int $round, int $wave, bool $splitBoss = false, ?array $targetingOrder = null, bool $replay = false): array
+        string $actionSeed, int &$attackIndex, int $round, int $wave, bool $splitBoss = false, ?array $targetingOrder = null, bool $replay = false,
+        ?AdventurerTargeting $adventurerTargeting = null, int $lane = 0): array
     {
         $events = [];
         $class = $actor->combatant->class;
-        $choice = SkillStrategy::choose($actor, $friends, $opponents, $supportAllies, $actionOpening);
+        $prioritized = $adventurerTargeting !== null && $actor->ally;
+        if ($prioritized) {
+            $opponents = $adventurerTargeting->order($opponents, $lane);
+        }
+        $choice = SkillStrategy::choose($actor, $friends, $opponents, $supportAllies, $actionOpening, $prioritized);
         $cleric = ! $actor->ally && ($actor->combatant->profile['cleric_stun'] ?? false)
             ? array_find($opponents, static fn (Fighter $target): bool => $target->combatant->class === AdventurerClass::Cleric)
             : null;
@@ -474,9 +490,14 @@ final class CombatSimulator
                 $target = $targeting['target'];
                 unset($targeting['target']);
             } else {
-                $target = $this->attackTarget($class, $opponents);
+                $target = $prioritized ? (AdventurerTargeting::eligible($actor, $opponents)[0] ?? null) : $this->attackTarget($class, $opponents);
             }
-            array_push($events, ...$this->strikeV2($actor, $target, $round, $actionSeed, $attackIndex++, opening: $actionOpening, targeting: $targeting));
+            if ($target !== null) {
+                array_push($events, ...$this->strikeV2($actor, $target, $round, $actionSeed, $attackIndex++, opening: $actionOpening, targeting: $targeting));
+            }
+        }
+        if ($prioritized) {
+            $adventurerTargeting->record($lane, $events);
         }
 
         return $events;

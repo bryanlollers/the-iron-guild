@@ -8,12 +8,17 @@ export function useGuildRead<T>(load: () => Promise<T>, { keepDataOnRetry = fals
   useEffect(() => {
     let current = true
     load().then(
-      (data) => { if (current) setResult({ data, error: '' }) },
+      (data) => {
+        if (current) setResult({ data, error: '' })
+      },
       (failure: unknown) => {
-        if (current) setResult((previous) => ({ data: keepDataOnRetry ? previous.data : null, error: messageFor(failure) }))
+        if (current)
+          setResult((previous) => ({ data: keepDataOnRetry ? previous.data : null, error: messageFor(failure) }))
       },
     )
-    return () => { current = false }
+    return () => {
+      current = false
+    }
   }, [load, attempt, keepDataOnRetry])
 
   const retry = useCallback(() => {

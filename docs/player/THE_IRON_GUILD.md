@@ -138,6 +138,8 @@ Open an active expedition for its remaining time or a completed one for its outc
 
 Living combatants take turns. Speed and delay help determine who acts first, and adventurers pick skills based on the fight and their remaining mana (MP). Enemy targeting can change with Taunt or encounter-specific rules. The expedition uses the equipment and lineup captured at dispatch.
 
+In newly dispatched expeditions, default adventurer attacks choose from living enemies in the same lane that the action can target. They prioritize non-boss enemies, then lowest current HP within each group. If HP is tied, they favor enemies already attacked by an ally in the lane that round, then follow enemy formation order. Multi-target attacks use the same priority. Pinning Shot, Finishing Shot, and ally support use their own targeting. See [Combat and stats](COMBAT_AND_STATS.md#how-adventurers-choose-targets) for details.
+
 - **Victory** awards the listed gold and XP and any equipment or materials earned. The Siege has its own completion rewards.
 - **Defeat** in quests and dungeon raids gives half the listed XP.
 - **Recovery** applies to fallen adventurers even after victory. The default is 60 minutes. **Field Medicine** shortens it to 57, 54, or 51 minutes at ranks I, II, or III.

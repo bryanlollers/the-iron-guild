@@ -15,31 +15,59 @@ import { GuildPage } from '../shared/layouts/GuildPage'
 import { NotificationDot, useGuildNotifications, type ToastMessage } from '../features/notifications/GuildNotifications'
 import { LostTrail } from './LostTrail'
 
-function AdventurersPage({ guild, onGuildChanged, notifications }: {
+function AdventurersPage({
+  guild,
+  onGuildChanged,
+  notifications,
+}: {
   guild: Session['guild']
   onGuildChanged: () => void
   notifications: Pick<ReturnType<typeof useGuildNotifications>, 'unread' | 'markSectionsRead' | 'showToast'>
 }) {
   const [params] = useSearchParams()
   const recruitment = params.get('tab') === 'recruitment'
-  return <GuildPage title="Adventurers" art={recruitment ? 'recruitment' : 'roster'}>
-    <nav className="page-tabs" aria-label="Adventurer sections">
-      <Link className="relative" to="/adventurers" aria-current={!recruitment ? 'page' : undefined}
-        onClick={() => void notifications.markSectionsRead(['roster'])}>
-        Roster {notifications.unread.roster ? <NotificationDot /> : null}
-      </Link>
-      <Link className="relative" to="/adventurers?tab=recruitment" aria-current={recruitment ? 'page' : undefined}
-        onClick={() => void notifications.markSectionsRead(['recruitment'])}>
-        Recruitment {notifications.unread.recruitment ? <NotificationDot /> : null}
-      </Link>
-    </nav>
-    {recruitment
-      ? <RecruitmentScreen key={guild.hall.level} guild={guild} onGuildChanged={onGuildChanged} showToast={notifications.showToast} />
-      : <RosterScreen key={guild.hall.level + ':' + guild.active_expeditions.map(({ id }) => id).join(',')} guild={guild} />}
-  </GuildPage>
+  return (
+    <GuildPage title="Adventurers" art={recruitment ? 'recruitment' : 'roster'}>
+      <nav className="page-tabs" aria-label="Adventurer sections">
+        <Link
+          className="relative"
+          to="/adventurers"
+          aria-current={!recruitment ? 'page' : undefined}
+          onClick={() => void notifications.markSectionsRead(['roster'])}
+        >
+          Roster {notifications.unread.roster ? <NotificationDot /> : null}
+        </Link>
+        <Link
+          className="relative"
+          to="/adventurers?tab=recruitment"
+          aria-current={recruitment ? 'page' : undefined}
+          onClick={() => void notifications.markSectionsRead(['recruitment'])}
+        >
+          Recruitment {notifications.unread.recruitment ? <NotificationDot /> : null}
+        </Link>
+      </nav>
+      {recruitment ? (
+        <RecruitmentScreen
+          key={guild.hall.level}
+          guild={guild}
+          onGuildChanged={onGuildChanged}
+          showToast={notifications.showToast}
+        />
+      ) : (
+        <RosterScreen
+          key={guild.hall.level + ':' + guild.active_expeditions.map(({ id }) => id).join(',')}
+          guild={guild}
+        />
+      )}
+    </GuildPage>
+  )
 }
 
-function ContractBoardRoute({ guild, onGuildChanged, notifications }: {
+function ContractBoardRoute({
+  guild,
+  onGuildChanged,
+  notifications,
+}: {
   guild: Session['guild']
   onGuildChanged: () => void
   notifications: Pick<ReturnType<typeof useGuildNotifications>, 'unread' | 'markSectionsRead'>
@@ -55,12 +83,27 @@ function ContractBoardRoute({ guild, onGuildChanged, notifications }: {
     onLogOpened: () => void notifications.markSectionsRead(['expeditions', 'raids']),
   }
   if (tab === 'expeditions') {
-    return <GuildPage title="Contract Board" art="expeditions">
-      <ContractBoardTabs tab="expeditions" hallLevel={guild.hall.level} maxHallLevel={guild.hall.max_level} {...navigation} />
-      <ExpeditionHistory key={activeKey} activeExpeditions={guild.active_expeditions} />
-    </GuildPage>
+    return (
+      <GuildPage title="Contract Board" art="expeditions">
+        <ContractBoardTabs
+          tab="expeditions"
+          hallLevel={guild.hall.level}
+          maxHallLevel={guild.hall.max_level}
+          {...navigation}
+        />
+        <ExpeditionHistory key={activeKey} activeExpeditions={guild.active_expeditions} />
+      </GuildPage>
+    )
   }
-  return <QuestBoard key={params.toString() + ':' + activeKey} mode={mode} guild={guild} onGuildChanged={onGuildChanged} {...navigation} />
+  return (
+    <QuestBoard
+      key={params.toString() + ':' + activeKey}
+      mode={mode}
+      guild={guild}
+      onGuildChanged={onGuildChanged}
+      {...navigation}
+    />
+  )
 }
 
 function ContractBoardRedirect({ raid = false }: { raid?: boolean }) {
@@ -71,21 +114,36 @@ function ContractBoardRedirect({ raid = false }: { raid?: boolean }) {
   return <Navigate to={'/contract-board' + (params.size ? '?' + params.toString() : '')} replace />
 }
 
-function DetailScreen(props: { type: 'adventurer' } | { type: 'party'; formationDrillsRank: number; showToast: (message: ToastMessage) => void }) {
+function DetailScreen(
+  props:
+    { type: 'adventurer' } | { type: 'party'; formationDrillsRank: number; showToast: (message: ToastMessage) => void },
+) {
   const { id } = useParams()
   if (!id) return <Navigate to={props.type === 'party' ? '/parties' : '/adventurers'} replace />
 
-  return props.type === 'party'
-    ? <PartyScreen key={id} id={id} formationDrillsRank={props.formationDrillsRank} showToast={props.showToast} />
-    : <AdventurerScreen key={id} id={id} />
+  return props.type === 'party' ? (
+    <PartyScreen key={id} id={id} formationDrillsRank={props.formationDrillsRank} showToast={props.showToast} />
+  ) : (
+    <AdventurerScreen key={id} id={id} />
+  )
 }
 
 function ExpeditionDetail({ onGuildChanged }: { onGuildChanged: () => void }) {
   const { id } = useParams()
-  return id ? <ExpeditionScreen key={id} id={id} onGuildChanged={onGuildChanged} /> : <Navigate to="/contract-board?tab=expeditions" replace />
+  return id ? (
+    <ExpeditionScreen key={id} id={id} onGuildChanged={onGuildChanged} />
+  ) : (
+    <Navigate to="/contract-board?tab=expeditions" replace />
+  )
 }
 
-export function AppRoutes({ session, setSession, refreshGuild, notifications, activeExpeditionKey }: {
+export function AppRoutes({
+  session,
+  setSession,
+  refreshGuild,
+  notifications,
+  activeExpeditionKey,
+}: {
   session: Session | null
   setSession: (session: Session) => void
   refreshGuild: () => void
@@ -93,29 +151,142 @@ export function AppRoutes({ session, setSession, refreshGuild, notifications, ac
   activeExpeditionKey: string | undefined
 }) {
   return (
-  <Routes>
-    <Route path="/" element={<Navigate to={session ? '/guild' : '/login'} replace />} />
-    <Route path="/login" element={session ? <Navigate to="/guild" replace /> : <AuthScreen key="login" register={false} onSession={setSession} />} />
-    <Route path="/register" element={session ? <Navigate to="/guild" replace /> : <AuthScreen key="register" register onSession={setSession} />} />
-    <Route path="/forgot-password" element={session ? <Navigate to="/guild" replace /> : <PasswordResetScreen key="request" />} />
-    <Route path="/reset-password/:token" element={session ? <Navigate to="/guild" replace /> : <PasswordResetScreen key="reset" />} />
-    <Route path="/guild" element={session ? <GuildOverview session={session} onGuildChanged={refreshGuild} /> : <Navigate to="/login" replace />} />
-    <Route path="/adventurers" element={session ? <AdventurersPage guild={session.guild} onGuildChanged={refreshGuild} notifications={notifications} /> : <Navigate to="/login" replace />} />
-    <Route path="/roster" element={<Navigate to="/adventurers" replace />} />
-    <Route path="/recruitment" element={<Navigate to="/adventurers?tab=recruitment" replace />} />
-    <Route path="/roster/:id" element={session ? <DetailScreen key={session.guild.hall.level + ':' + activeExpeditionKey} type="adventurer" /> : <Navigate to="/login" replace />} />
-    <Route path="/parties" element={session ? <PartiesScreen hallLevel={session.guild.hall.level} maxHallLevel={session.guild.hall.max_level} formationDrillsRank={session.guild.hall.formation_drills_rank} /> : <Navigate to="/login" replace />} />
-    <Route path="/parties/:id" element={session ? <DetailScreen type="party" formationDrillsRank={session.guild.hall.formation_drills_rank} showToast={notifications.showToast} /> : <Navigate to="/login" replace />} />
-    <Route path="/contract-board" element={session ? <ContractBoardRoute guild={session.guild} onGuildChanged={refreshGuild} notifications={notifications} /> : <Navigate to="/login" replace />} />
-    <Route path="/dungeon-raids" element={<ContractBoardRedirect raid />} />
-    <Route path="/quests" element={<ContractBoardRedirect />} />
-    <Route path="/inventory" element={session ? <InventoryScreen showToast={notifications.showToast} /> : <Navigate to="/login" replace />} />
-    <Route path="/workshop" element={session ? <WorkshopScreen guild={session.guild} onGuildChanged={refreshGuild} /> : <Navigate to="/login" replace />} />
-    <Route path="/expeditions" element={session ? <Navigate to="/contract-board?tab=expeditions" replace /> : <Navigate to="/login" replace />} />
-    <Route path="/expeditions/:id" element={session ? <ExpeditionDetail onGuildChanged={refreshGuild} /> : <Navigate to="/login" replace />} />
-    <Route path="/guild/hall" element={session ? <HallScreen guild={session.guild} onGuildChanged={refreshGuild} unread={notifications.unread} markSectionsRead={notifications.markSectionsRead} /> : <Navigate to="/login" replace />} />
-    <Route path="/achievements" element={session ? <Navigate to="/guild/hall?tab=achievements" replace /> : <Navigate to="/login" replace />} />
-    <Route path="*" element={<LostTrail />} />
-  </Routes>
+    <Routes>
+      <Route path="/" element={<Navigate to={session ? '/guild' : '/login'} replace />} />
+      <Route
+        path="/login"
+        element={
+          session ? (
+            <Navigate to="/guild" replace />
+          ) : (
+            <AuthScreen key="login" register={false} onSession={setSession} />
+          )
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          session ? <Navigate to="/guild" replace /> : <AuthScreen key="register" register onSession={setSession} />
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={session ? <Navigate to="/guild" replace /> : <PasswordResetScreen key="request" />}
+      />
+      <Route
+        path="/reset-password/:token"
+        element={session ? <Navigate to="/guild" replace /> : <PasswordResetScreen key="reset" />}
+      />
+      <Route
+        path="/guild"
+        element={
+          session ? <GuildOverview session={session} onGuildChanged={refreshGuild} /> : <Navigate to="/login" replace />
+        }
+      />
+      <Route
+        path="/adventurers"
+        element={
+          session ? (
+            <AdventurersPage guild={session.guild} onGuildChanged={refreshGuild} notifications={notifications} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route path="/roster" element={<Navigate to="/adventurers" replace />} />
+      <Route path="/recruitment" element={<Navigate to="/adventurers?tab=recruitment" replace />} />
+      <Route
+        path="/roster/:id"
+        element={
+          session ? (
+            <DetailScreen key={session.guild.hall.level + ':' + activeExpeditionKey} type="adventurer" />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/parties"
+        element={
+          session ? (
+            <PartiesScreen
+              hallLevel={session.guild.hall.level}
+              maxHallLevel={session.guild.hall.max_level}
+              formationDrillsRank={session.guild.hall.formation_drills_rank}
+            />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/parties/:id"
+        element={
+          session ? (
+            <DetailScreen
+              type="party"
+              formationDrillsRank={session.guild.hall.formation_drills_rank}
+              showToast={notifications.showToast}
+            />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/contract-board"
+        element={
+          session ? (
+            <ContractBoardRoute guild={session.guild} onGuildChanged={refreshGuild} notifications={notifications} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route path="/dungeon-raids" element={<ContractBoardRedirect raid />} />
+      <Route path="/quests" element={<ContractBoardRedirect />} />
+      <Route
+        path="/inventory"
+        element={session ? <InventoryScreen showToast={notifications.showToast} /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/workshop"
+        element={
+          session ? (
+            <WorkshopScreen guild={session.guild} onGuildChanged={refreshGuild} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/expeditions"
+        element={session ? <Navigate to="/contract-board?tab=expeditions" replace /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/expeditions/:id"
+        element={session ? <ExpeditionDetail onGuildChanged={refreshGuild} /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/guild/hall"
+        element={
+          session ? (
+            <HallScreen
+              guild={session.guild}
+              onGuildChanged={refreshGuild}
+              unread={notifications.unread}
+              markSectionsRead={notifications.markSectionsRead}
+            />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+      <Route
+        path="/achievements"
+        element={session ? <Navigate to="/guild/hall?tab=achievements" replace /> : <Navigate to="/login" replace />}
+      />
+      <Route path="*" element={<LostTrail />} />
+    </Routes>
   )
 }

@@ -61,7 +61,11 @@ export function AuthScreen({ register, onSession }: { register: boolean; onSessi
     <section className="auth-card">
       <GuildPageHeader title={register ? 'Found a Guild' : 'Sign In'} art={register ? 'register' : 'login'} />
       <form className="page-parchment space-y-4" onSubmit={submit}>
-        {register && <p id="registration-name-hint" className="text-sm">Use letters, numbers, and spaces for both names.</p>}
+        {register && (
+          <p id="registration-name-hint" className="text-sm">
+            Use letters, numbers, and spaces for both names.
+          </p>
+        )}
         {fieldNames.map((name) => {
           const { label, ...input } = fields[name]
           const message = fieldErrors[name]?.[0]
@@ -70,12 +74,26 @@ export function AuthScreen({ register, onSession }: { register: boolean; onSessi
           return (
             <div key={name}>
               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 text-sm">
-                <label className="font-medium" htmlFor={name}>{label}</label>
-                {!register && name === 'password' && <Link className={linkClass} to="/forgot-password">Forgot password?</Link>}
+                <label className="font-medium" htmlFor={name}>
+                  {label}
+                </label>
+                {!register && name === 'password' && (
+                  <Link className={linkClass} to="/forgot-password">
+                    Forgot password?
+                  </Link>
+                )}
               </div>
               <input
                 {...input}
-                autoComplete={name === 'password' ? (register ? 'new-password' : 'current-password') : 'autoComplete' in input ? input.autoComplete : undefined}
+                autoComplete={
+                  name === 'password'
+                    ? register
+                      ? 'new-password'
+                      : 'current-password'
+                    : 'autoComplete' in input
+                      ? input.autoComplete
+                      : undefined
+                }
                 id={name}
                 name={name}
                 required
@@ -83,11 +101,19 @@ export function AuthScreen({ register, onSession }: { register: boolean; onSessi
                 aria-describedby={description || undefined}
                 className={fieldClass}
               />
-              {message && <p className="mt-1 text-sm text-red-300" id={name + '-error'} role="alert">{message}</p>}
+              {message && (
+                <p className="mt-1 text-sm text-red-300" id={name + '-error'} role="alert">
+                  {message}
+                </p>
+              )}
             </div>
           )
         })}
-        {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
+        {error && (
+          <p className="text-sm text-red-300" role="alert">
+            {error}
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link className={linkClass + ' text-sm'} to={register ? '/login' : '/register'}>
             {register ? 'Sign In to an Existing Guild' : 'Create a Guild'}
@@ -108,21 +134,36 @@ export function AuthScreen({ register, onSession }: { register: boolean; onSessi
       <aside className="auth-card sign-in-news" aria-labelledby="guild-news">
         <div className="page-parchment space-y-4">
           <div>
-            <h2 id="guild-news" className="panel-heading text-2xl">Guild News</h2>
+            <h2 id="guild-news" className="panel-heading text-2xl">
+              Guild News
+            </h2>
             <h3 className="mt-3 font-serif text-lg font-semibold">Welcome, Guildmasters</h3>
-            <p>In this single-player adventure, you run your own guild. Recruit adventurers, equip them, and send them on quests and dungeon raids. Read their battle journals when they return and use their rewards to grow your Guild Hall.</p>
+            <p>
+              In this single-player adventure, you run your own guild. Recruit adventurers, equip them, and send them on
+              quests and dungeon raids. Read their battle journals when they return and use their rewards to grow your
+              Guild Hall.
+            </p>
           </div>
           <div>
             <h3 className="font-serif text-lg font-semibold">Early days</h3>
-            <p>The game is still in early development. Some features are still being built, and quests, rewards, and combat may change as the game grows.</p>
+            <p>
+              The game is still in early development. Some features are still being built, and quests, rewards, and
+              combat may change as the game grows.
+            </p>
           </div>
           <div>
             <h3 className="font-serif text-lg font-semibold">On the horizon</h3>
-            <p>The Siege of the Iron Crown is a planned endgame raid where several parties will fight together. It’s still being designed and isn’t playable yet.</p>
+            <p>
+              The Siege of the Iron Crown is a planned endgame raid where several parties will fight together. It’s
+              still being designed and isn’t playable yet.
+            </p>
           </div>
           <div className="border-t border-[var(--line)] pt-3 text-sm">
             <h3 className="font-semibold">About the title</h3>
-            <p>“The Iron Guild” is a working title. We claim no trademark rights in the name. Any resemblance to an existing title or brand is coincidental.</p>
+            <p>
+              “The Iron Guild” is a working title. We claim no trademark rights in the name. Any resemblance to an
+              existing title or brand is coincidental.
+            </p>
           </div>
         </div>
       </aside>

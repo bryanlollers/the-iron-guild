@@ -15,8 +15,10 @@ interface Offer {
 }
 
 export const recruitmentApi = {
-  offers: () => request<Offer[], { refresh_at: string; can_refresh: boolean }>('/recruitment-offers', 'GET', undefined, true),
+  offers: () =>
+    request<Offer[], { refresh_at: string; can_refresh: boolean }>('/recruitment-offers', 'GET', undefined, true),
   refreshOffers: () => request<void>('/recruitment-offers/refresh', 'POST'),
-  lockOffer: (id: string, locked: boolean) => request<void>('/recruitment-offers/' + id + '/lock', locked ? 'PUT' : 'DELETE'),
+  lockOffer: (id: string, locked: boolean) =>
+    request<void>('/recruitment-offers/' + id + '/lock', locked ? 'PUT' : 'DELETE'),
   recruit: (offer_id: string, name: string) => request<Adventurer>('/adventurers', 'POST', { offer_id, name }),
 }

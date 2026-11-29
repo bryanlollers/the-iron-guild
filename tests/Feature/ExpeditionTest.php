@@ -162,6 +162,7 @@ class ExpeditionTest extends TestCase
             ->assertJsonPath('data.formation_type', 'shield_wall')->json('data.id');
         $expedition = Expedition::findOrFail($id);
         $snapshot = $expedition->input_snapshot;
+        $this->assertTrue($snapshot['prioritized_targeting']);
         $this->assertArrayNotHasKey('raid_appraisal_chance', $snapshot);
         $profile = $guild->adventurers()->findOrFail($member)->combatProfile();
         $this->assertSame(15, $profile['attributes']['str']);
@@ -271,6 +272,36 @@ class ExpeditionTest extends TestCase
         $this->getJson("/api/v1/expeditions/$id/journal")->assertNotFound();
         $this->getJson('/api/v1/expeditions')->assertJsonCount(0, 'data');
         $this->assertSame(120, $guild->refresh()->gold);
+    }
+
+    public function test_settlement_uses_the_targeting_rules_saved_at_dispatch(): void
+    {
+        $this->seed();
+        $this->freezeSecond();
+
+        foreach ([true, false] as $prioritizedTargeting) {
+            [, $party] = $this->createParty(1800);
+            $id = $this->dispatch($party, (string) Str::uuid())->assertCreated()->json('data.id');
+            $expedition = Expedition::findOrFail($id);
+            $snapshot = $expedition->input_snapshot;
+            $first = $snapshot['enemies'][0];
+            $first['name'] = 'Front Enemy';
+            $first['combat']['max_hp'] = 200;
+            $second = $first;
+            $second['name'] = 'Weakened Enemy';
+            $second['combat']['max_hp'] = 20;
+            $snapshot['enemies'] = [$first, $second];
+            $snapshot['members'][0]['combat']['skills'] = [];
+            if (! $prioritizedTargeting) {
+                unset($snapshot['prioritized_targeting']);
+            }
+            $expedition->forceFill(['input_snapshot' => $snapshot, 'due_at' => now()->subSecond(), 'seed' => str_repeat('ab', 32)])->save();
+
+            $this->app->make(SettleExpedition::class)->handle((int) $id);
+
+            $attack = collect($expedition->fresh()->journal->events)->first(static fn (array $event): bool => ($event['actor_ally'] ?? false) && ($event['target_ally'] ?? true) === false);
+            $this->assertSame($prioritizedTargeting ? 2 : 1, $attack['target_slot']);
+        }
     }
 
     public function test_disjoint_parties_dispatch_in_parallel_and_the_next_due_expedition_changes_after_settlement(): void

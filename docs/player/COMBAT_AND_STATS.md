@@ -74,6 +74,17 @@ Each entry lists the fixed cost at ranks I, II, and III. Arcane Efficiency reduc
 | Mage | Arcane Bolt 10/22/36, Frostbind 18/30/45, Shatter Ward 33/48/65, Cinderstorm 74/85/96 |
 | Cleric | Mend 10/22/35, Radiant Strike 16/27/43, Sanctuary 32/46/62, Light of Renewal 76/92/106 |
 
+## How adventurers choose targets
+
+For newly dispatched expeditions, adventurers using default offensive targeting consider living enemies in their encounter lane that the chosen action can target.
+
+1. Non-boss enemies before bosses.
+2. Lowest current HP within each group.
+3. An enemy already attacked by an ally in the lane during the current round when HP is tied.
+4. Formation order if the targets are still tied.
+
+Multi-target attacks using default targeting take their targets in that order. Pinning Shot and Finishing Shot each keep their own target selection. Heals, barriers, and other ally support still follow their usual rules. Enemies continue using their own targeting, including effects such as Taunt.
+
 ## How hits resolve
 
 1. Physical hit chance is `90% + DEX accuracy bonus − target Evasion + skill accuracy bonus`, clamped to 70–98%. Magic attacks bypass this physical hit check.

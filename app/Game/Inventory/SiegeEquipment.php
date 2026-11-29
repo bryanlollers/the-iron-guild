@@ -69,7 +69,7 @@ final class SiegeEquipment
                 default => ucfirst($item['equipment_type']),
             };
 
-            return [...$item, 'code' => self::EXCHANGE_PREFIX.$item['code'], 'name' => "The Iron Guild's Battle-Tested $label"];
+            return [...$item, 'code' => self::EXCHANGE_PREFIX.$item['code'], 'name' => "Battle-Tested Iron Guild $label"];
         }, self::definitions());
     }
 

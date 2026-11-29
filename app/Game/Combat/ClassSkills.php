@@ -20,7 +20,7 @@ final class ClassSkills
         'warrior' => [
             ['guard', 'Guard', 15, 4, [25, 32, 40], 'Reduce your next two hits by %d%% for up to two turns.'],
             ['constitution', 'Iron Constitution', 0, 0, [4, 7, 10], 'Gain %d%% Max HP.'],
-            ['heavy', 'Heavy Strike', 16, 3, [150, 175, 200], 'Deal %d%% physical damage to the lead enemy.'],
+            ['heavy', 'Heavy Strike', 16, 3, [150, 175, 200], 'Deal %d%% physical damage to one enemy.'],
             ['break', 'Shield Break', 20, 4, [100, 115, 130], 'Deal %d%% physical damage and lower Physical Defense by %d%% for two target turns.', [10, 15, 20]],
             ['battle_hardened', 'Battle Hardened', 0, 0, [4, 8, 12], 'Reduce incoming physical damage by %d%%.'],
             ['earthshaker', 'Earthshaker', 25, 5, [90, 105, 120], 'Deal %d%% physical damage per target against three or more enemies, hitting up to three, with a %d%% stun chance per hit. Damage rises to %d%% per target against two enemies and %d%% against one. Bosses resist stuns.', [20, 25, 30], [105, 120, 135], [125, 145, 165]],

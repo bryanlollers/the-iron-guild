@@ -59,9 +59,7 @@ export function useDocumentation(filename: string) {
           filename,
           data: null,
           loading: false,
-          error: failure instanceof Error
-            ? failure.message
-            : 'Unable to load documentation.',
+          error: failure instanceof Error ? failure.message : 'Unable to load documentation.',
         })
       },
     )

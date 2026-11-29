@@ -14,11 +14,17 @@ export type PartyKind = 'quest' | 'raid' | 'siege'
 export type FormationType = 'standard' | 'shield_wall' | 'spearhead' | 'assault'
 
 export const formationNames: Record<FormationType, string> = {
-  standard: 'Standard', shield_wall: 'Shield Wall', spearhead: 'Spearhead', assault: 'Assault',
+  standard: 'Standard',
+  shield_wall: 'Shield Wall',
+  spearhead: 'Spearhead',
+  assault: 'Assault',
 }
 
 export const formationRanks: Record<FormationType, number> = {
-  standard: 0, shield_wall: 1, spearhead: 2, assault: 3,
+  standard: 0,
+  shield_wall: 1,
+  spearhead: 2,
+  assault: 3,
 }
 
 export interface Party {
@@ -30,7 +36,16 @@ export interface Party {
   name: string
   locked: boolean
   total_combat_power: number
-  members: { slot: number; adventurer_id: string; name: string; class_code: ClassCode; level: number; combat_power: number; recovering_until: string | null; busy: boolean }[]
+  members: {
+    slot: number
+    adventurer_id: string
+    name: string
+    class_code: ClassCode
+    level: number
+    combat_power: number
+    recovering_until: string | null
+    busy: boolean
+  }[]
 }
 
 export interface PartyInput {
@@ -44,7 +59,13 @@ export interface PartyInput {
 }
 
 export const partyApi = {
-  parties: (cursor?: string, kind: PartyKind = 'quest') => request<Party[]>('/parties?kind=' + kind + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''), 'GET', undefined, true),
+  parties: (cursor?: string, kind: PartyKind = 'quest') =>
+    request<Party[]>(
+      '/parties?kind=' + kind + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
+      'GET',
+      undefined,
+      true,
+    ),
   party: (id: string) => request<Party>('/parties/' + id),
   createParty: (input: PartyInput) => request<Party>('/parties', 'POST', input),
   updateParty: (id: string, input: PartyInput) => request<Party>('/parties/' + id, 'PUT', input),

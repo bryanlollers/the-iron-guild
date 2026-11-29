@@ -1,5 +1,3 @@
-
-
 export interface DocumentationResponse {
   titles: Record<string, string>
   document: string
@@ -38,21 +36,14 @@ async function get(document: string): Promise<DocumentationResponse> {
 
   if (existing) return existing
 
-  const request = fetch(
-    `/api/v1/docs/${encodeURIComponent(document)}`,
-    {
-      headers: {
-        Accept: 'application/json',
-      },
+  const request = fetch(`/api/v1/docs/${encodeURIComponent(document)}`, {
+    headers: {
+      Accept: 'application/json',
     },
-  )
+  })
     .then(async (response) => {
       if (!response.ok) {
-        throw new Error(
-          response.status === 404
-            ? 'Document not found.'
-            : 'Unable to load documentation.',
-        )
+        throw new Error(response.status === 404 ? 'Document not found.' : 'Unable to load documentation.')
       }
 
       const data: DocumentationResponse = await response.json()
