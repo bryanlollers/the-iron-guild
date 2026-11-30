@@ -2,6 +2,24 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.4 · November 30, 2026
+
+### Added
+- Added possible equipment and Iron Crown Sigil rewards to the Siege of the Iron Crown contract card.
+- Added Siege of the Iron Crown equipment to Gear Sources.
+- Added Battle-Tested Iron Guild equipment from the Sigil Exchange to Gear Sources.
+- Added source information and navigation links for Siege and Sigil Exchange equipment.
+
+### Changed
+- Gear Sources now dynamically generates available item level filters based on existing equipment sources.
+- Extended Gear Sources to support item level 75 equipment.
+- Item level filter options remain available independently of other selected filters.
+- Category changed from Endgame to Siege for Crown Fallen, Iron Earned achievement
+
+### Fixed
+- Fixed equipment tooltip width in Gear Sources, preventing descriptions from being constrained by equipment name length.
+- Resolved missing Gear Sources entries for Siege and Sigil Exchange equipment.
+
 ## v0.3.3 · November 29, 2026
 
 ### Added

@@ -41,7 +41,14 @@ class InventoryController extends Controller
     public function gearSources(Request $request, FindGearSources $sources, UpgradeHall $upgrades): JsonResponse
     {
         $input = $request->validate([
-            'level' => ['required', 'integer', 'between:1,'.EquipmentStats::MAX_RAID_ITEM_LEVEL],
+            'level' => [
+                'required',
+                'integer',
+                'between:1,'.max(
+                    EquipmentStats::MAX_RAID_ITEM_LEVEL,
+                    SiegeEquipment::ITEM_LEVEL
+                ),
+            ],
             'slot' => ['sometimes', 'required', 'in:weapon,body,charm'],
             'class_code' => ['sometimes', 'required', 'in:warrior,ranger,mage,cleric'],
             'rarity' => ['sometimes', 'required', 'in:common,uncommon,rare,epic,legendary'],
