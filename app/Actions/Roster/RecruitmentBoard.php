@@ -6,6 +6,7 @@ use App\Actions\Guild\GuildNotifications;
 use App\Game\Guild\GuildConflict;
 use App\Game\Roster\AdventurerClass;
 use App\Game\Roster\AttributeTraits;
+use App\Game\Roster\AdventurerNames;
 use App\Models\Guild;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -19,27 +20,6 @@ class RecruitmentBoard
     private const REFRESH_SECONDS = 60 * 60;
 
     public function __construct(private readonly int $specialSlotChance = 10) {}
-
-    private const NAMES = [
-        'Alden Reed', 'Anwen March', 'Briar Fen', 'Cora Ash', 'Dain Mercer', 'Edda Flint',
-        'Fenn Alder', 'Iona Vale', 'Jory Pike', 'Lark Rowan', 'Leif Wren', 'Mara Voss',
-        'Nessa Thorn', 'Orin Hale', 'Rowan Beck', 'Sable Grey', 'Tamsin Ward', 'Ysra Holt',
-    ];
-
-    private const GIVEN_NAMES = [
-        'Adela', 'Alaric', 'Alis', 'Alysanne', 'Astrid', 'Beren', 'Bran', 'Brynja',
-        'Cadel', 'Cedric', 'Dagna', 'Delwyn', 'Edric', 'Elara', 'Elowen', 'Elspeth',
-        'Ewan', 'Freya', 'Gareth', 'Gisla', 'Gwen', 'Hadrian', 'Hester', 'Isolde',
-        'Kael', 'Kelda', 'Linnea', 'Lucan', 'Merryn', 'Niall', 'Oswin', 'Petra',
-        'Roderick', 'Sabine', 'Soren', 'Thea', 'Torin', 'Una', 'Wulfric', 'Yvette',
-    ];
-
-    private const FAMILY_NAMES = [
-        'Amberford', 'Blackbriar', 'Bramble', 'Copperbrook', 'Dunmere', 'Eastwatch',
-        'Fairweather', 'Fernwick', 'Frostmere', 'Goldleaf', 'Hawthorne', 'Ironwood',
-        'Kestrel', 'Moorland', 'Nightingale', 'Oakwell', 'Rook', 'Silverbrook',
-        'Stonecross', 'Swiftwater', 'Underhill', 'Westmere', 'Whitethorn', 'Wolfsden',
-    ];
 
     public function offers(Guild $guild, bool $refresh = false): array
     {
@@ -122,11 +102,11 @@ class RecruitmentBoard
         }
 
         $reserved = array_fill_keys([...$rosterNames, ...array_map(mb_strtolower(...), [...$offers->pluck('name')->all(), ...$retiredNames])], true);
-        $names = array_filter($this->namePool(), static fn (string $name): bool => ! isset($reserved[mb_strtolower($name)]));
+        $names = array_filter(AdventurerNames::pool(), static fn (string $name): bool => ! isset($reserved[mb_strtolower($name)]));
         $needed = $regularNeeded + $specialNeeded + $conflicts->count();
         // Keep the board replenishable after long-running guilds retire the original pool.
         for ($suffix = 2; count($names) < $needed; $suffix++) {
-            foreach (self::FAMILY_NAMES as $family) {
+            foreach (AdventurerNames::familyNames() as $family) {
                 $name = 'Adventurer '.$family.' '.strtr((string) $suffix, '0123456789', 'ABCDEFGHIJ');
                 if (! isset($reserved[mb_strtolower($name)])) {
                     $names[] = $name;
@@ -159,17 +139,5 @@ class RecruitmentBoard
         }
 
         return $offers->sortBy('special_recruit')->values();
-    }
-
-    private function namePool(): array
-    {
-        $names = self::NAMES;
-        foreach (self::GIVEN_NAMES as $given) {
-            foreach (self::FAMILY_NAMES as $family) {
-                $names[] = "$given $family";
-            }
-        }
-
-        return $names;
     }
 }

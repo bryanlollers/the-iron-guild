@@ -2,6 +2,21 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.6 · November 30, 2026
+
+### Added
+- Markdown-driven Guild News on the sign-in screen.
+- Expanded the adventurer name pool from 978 to 10,018 possible names, providing greater variety among recruitment candidates.
+
+### Changed
+- Removed the Guild Hall-based concurrent quest dispatch limit. Guilds can now dispatch eligible parties without a Hall-level dispatch restriction.
+- Introduced a more compact recruitment card layout while preserving existing colors, styling and functionality.
+- Extracted adventurer name definitions and generation into a dedicated catalog class.
+- Updated Guild Hall upgrade information and player documentation to reflect the removal of quest dispatch limits.
+
+### Fixed
+- Improved Guild News scrolling to prevent lengthy announcements from expanding the sign-in page.
+
 ## v0.3.5 · November 30, 2026
 
 ### Added

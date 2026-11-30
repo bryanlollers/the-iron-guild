@@ -295,7 +295,6 @@ function HallUpgradeUnlocks({
       <div className="parchment-inset px-3 py-2.5">
         <dt className="font-semibold">Quests</dt>
         <dd className="text-stone-300">Max quest level {upgrade.quest_unlocks.to}</dd>
-        <dd className="text-stone-300">{upgrade.target_level} simultaneous quest expeditions</dd>
       </div>
       {upgrade.raid_unlock && (
         <div className="parchment-inset px-3 py-2.5">
