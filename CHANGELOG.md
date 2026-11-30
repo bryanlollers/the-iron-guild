@@ -2,6 +2,20 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.5 · November 30, 2026
+
+### Added
+- Additional material processing batch sizes of 16, 32, and 64.
+
+### Changed
+- Reduced Ranger active skill MP costs by approximately 10% across all skill ranks to improve combat endurance.
+- Standardized Normal raid durations into five progression tiers ranging from two to four hours, improving expedition scheduling and time management.
+- Reduced Normal Iron Sepulchre's duration to four hours, reinforcing its role as equipment farming content in preparation for Hard raids.
+- Standardized quest durations into eight level brackets, with distinct durations for Easy, Normal, and Hard difficulties.
+- Adjusted quest gold and XP rewards proportionally to their new durations to preserve existing hourly reward rates.
+- Adjusted Normal raid gold and XP rewards according to their revised durations.
+- Preserved maximum-level quest durations and rewards, six-hour Hard raid durations, and the twelve-hour Siege duration.
+
 ## v0.3.4 · November 30, 2026
 
 ### Added
