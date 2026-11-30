@@ -11,6 +11,8 @@ use App\Models\Expedition;
 use App\Models\Guild;
 use App\Models\ItemDefinition;
 use App\Models\Quest;
+use App\Game\Inventory\SiegeEquipment;
+use App\Game\SiegeCatalog;
 
 final class FindGearSources
 {
@@ -28,9 +30,15 @@ final class FindGearSources
             ->orderBy('suggested_level')->orderBy('code')->get(['code', 'title', 'suggested_level', 'difficulty', 'raid_hall_level', 'loot_table']);
 
         $sources = [];
+        $availableItemLevels = [];
         foreach ($quests as $quest) {
             $items = [];
             foreach ($quest->loot_table['equipment'] ?? [] as $item) {
+                $availableItemLevels[] = (int) $item['item_level'];
+                if (isset($item['weapon_alternative'])) {
+                    $availableItemLevels[] = (int) $item['weapon_alternative']['item_level'];
+                }
+
                 if ($match($item)) {
                     $item = EquipmentStats::turnBasedLootItem($item);
                     $alternate = $item['weapon_alternative'] ?? null;
@@ -56,6 +64,63 @@ final class FindGearSources
             ];
         }
 
+        $siegeSources = [
+            [
+                'code' => SiegeCatalog::CODE,
+                'title' => 'The Siege of the Iron Crown',
+                'kind' => 'siege',
+                'definitions' => SiegeEquipment::definitions(),
+            ],
+            [
+                'code' => 'iron-crown-sigil-exchange',
+                'title' => 'Iron Crown Sigil Exchange',
+                'kind' => 'exchange',
+                'definitions' => SiegeEquipment::exchangeDefinitions(),
+            ],
+        ];
+
+        foreach ($siegeSources as $source) {
+            $items = [];
+
+            foreach ($source['definitions'] as $definition) {
+                $definition = (new ItemDefinition)->forceFill($definition);
+
+                $item = [
+                    'code' => $definition->code,
+                    'slot' => $definition->slot,
+                    ...$definition->equipmentDetails(),
+                ];
+
+                $availableItemLevels[] = $item['item_level'];
+
+                if ($match($item)) {
+                    $items[] = $item;
+                }
+            }
+
+            if ($items === []) {
+                continue;
+            }
+
+            $sources[] = [
+                'code' => $source['code'],
+                'title' => $source['title'],
+                'kind' => $source['kind'],
+                'mode' => null,
+                'suggested_level' => Progression::MAX_LEVEL,
+                'hall_level' => GuildHall::MAX_LEVEL,
+                'needs_normal_clear' => false,
+                'items' => $items,
+            ];
+        }
+
+        for ($itemLevel = 1; $itemLevel <= Progression::MAX_LEVEL; $itemLevel++) {
+            foreach (WorkshopCatalog::recipes($itemLevel) as $recipe) {
+                $availableItemLevels[] = (int) $recipe['item']['item_level'];
+            }
+        }
+
+        
         $recipes = [];
         foreach ($level <= Progression::MAX_LEVEL ? WorkshopCatalog::recipes($level) : [] as $recipe) {
             $definition = (new ItemDefinition)->forceFill($recipe['item']);
@@ -65,9 +130,14 @@ final class FindGearSources
             }
         }
 
+        $availableItemLevels = array_values(array_unique($availableItemLevels));
+
+        rsort($availableItemLevels, SORT_NUMERIC);
+        
         return [
             'hall_level' => $guild->hall()->level,
             'workshop_hall_level' => GuildHall::requiredLevelForQuest(min($level, Progression::MAX_LEVEL)),
+            'available_item_levels' => $availableItemLevels,
             'sources' => $sources,
             'recipes' => $recipes,
         ];

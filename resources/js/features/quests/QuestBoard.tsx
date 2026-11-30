@@ -238,7 +238,7 @@ const siegeWaves = [
     name: 'The Gate Watch',
     lanes: [
       [
-        'Lanes 1–3 · Parties A+B, C+D, and E+F',
+        'Lanes 1–3 · Parties 1+2, 3+4, and 5+6',
         'Each pair shares support while fighting two Gate Guards and four Watch Attackers. Clear all three lanes to advance.',
       ],
     ],
@@ -295,8 +295,8 @@ const siegeWaves = [
   {
     name: 'The Crown’s Twin Regents',
     lanes: [
-      ['Lane 1 · Parties A, B, and C', 'Defeat the first Regent.'],
-      ['Lane 2 · Parties D, E, and F', 'Defeat the second Regent.'],
+      ['Lane 1 · Parties 1, 2, and 3', 'Defeat the first Regent.'],
+      ['Lane 2 · Parties 4, 5, and 6', 'Defeat the second Regent.'],
     ],
     note: 'When one Regent falls, its parties reinforce the other lane on the next turn. Defeat the surviving Regent by the end of the second turn after the first falls, or the raid wipes.',
   },
@@ -308,7 +308,7 @@ const siegeWaves = [
         'The Sovereign shields itself at 70% and 35% HP. Excess damage carries through each threshold, and every triggered guard phase must clear.',
       ],
       [
-        'Guard lanes · Parties A+B, C+D, and E+F',
+        'Guard lanes · Parties 1+2, 3+4, and 5+6',
         'Each lane faces one guard. While shielded, the living Sovereign spends its action stunning one random adventurer across the raid. Parties that clear early wait for all guard lanes to finish.',
       ],
     ],
@@ -380,7 +380,25 @@ function SiegeCard({
           ))}
         </ol>
       </section>
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+      <div className="panel-divider mt-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 pt-2">
+        <details className="min-w-0 flex-1 text-sm">
+          <summary className="cursor-pointer text-amber-200">
+            Possible Loot
+            {itemLevelLabel(quest)}
+          </summary>
+
+          <ul className="mt-2 space-y-1 text-stone-300">
+            {quest.loot.materials.map((material) => (
+              <li key={material.code}>{material.name}</li>
+            ))}
+
+            {quest.loot.equipment.map((item) => (
+              <li key={item.code}>
+                <EquipmentTooltip item={item} />
+              </li>
+            ))}
+          </ul>
+        </details>
         {activeId ? (
           <Link
             className={buttonClass}
