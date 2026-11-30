@@ -54,21 +54,27 @@ final class CombatRules
     }
 
     /** @return list<array<string, mixed>> */
-    public static function enemyFormation(array $enemies, int $questLevel, string $difficulty, ?string $questCode = null, bool $turnBased = false): array
-    {
+    public static function enemyFormation(
+        array $enemies,
+        int $questLevel,
+        string $difficulty,
+        ?string $questCode = null,
+        bool $turnBased = false
+    ): array {
         $formation = [];
+
         foreach ($enemies as $enemy) {
-            $combat = self::enemy($enemy, $questLevel, $difficulty, $turnBased);
-            $attackPercent = $difficulty === 'hard' ? match ($questCode) {
-                'slatebreak-nest' => $formation === [] ? 125 : 100,
-                'the-broken-reliquary' => 110,
-                'ashen-keep' => 120,
-                default => 100,
-            } : 100;
-            $combat['attack'] = intdiv($combat['attack'] * $attackPercent + 50, 100);
+            $combat = self::enemy(
+                $enemy,
+                $questLevel,
+                $difficulty,
+                $turnBased
+            );
+
             if (isset($combat['enrage_round']) && in_array($questCode, self::LATE_HARD_RAID_CODES, true)) {
                 $combat['enrage_pulse'] = self::LATE_HARD_RAID_PULSE;
             }
+
             $formation[] = [...$enemy, 'combat' => $combat];
         }
 

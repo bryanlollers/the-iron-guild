@@ -2,6 +2,45 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+# unreleased
+
+## Added
+- Level-based adventurer recovery duration, scaling from 5 minutes at level 1 to 60 minutes at level 60.
+- Individual recovery durations affected by Field Medicine research.
+- Automatic selection of the first eligible and available party, raid group, or siege group when opening the dispatch modal.
+
+## Changed
+- Revamped the Quest Catalog to use a consistent generation system across all 60 levels.
+- Standardized 180 quests across Easy, Normal, and Hard difficulties.
+- Updated quest material definitions and their Workshop integrations.
+- Preserved independent equipment, raid, and siege generation systems.
+- Separated independent React effects for route-driven guild refreshes and browser event subscriptions.
+
+## Fixed
+- Guild refresh race conditions that could allow outdated API responses to overwrite newer guild data.
+- Outstanding guild refresh requests are now cancelled when superseded or when the guild session changes.
+
+## Removed
+- Superseded static quest catalog definitions.
+- Obsolete quest-specific enemy formation modifiers.
+- Legacy catalog directory and retired data files.
+- Obsolete data migration logic associated with retired catalog definitions.
+
+## Quality of Life
+- Reduced unnecessary interaction when dispatching expeditions by preselecting the first available eligible group.
+- Reduced unnecessary browser event listener registrations during navigation.
+
+## Technical Improvements
+- Audited shared `useGuildRead` consumers for unstable dependencies and potential render loops.
+- Verified combat replay request cancellation, component lifecycle, and playback timer management through source inspection.
+- Reinforced authoritative catalog ownership without introducing legacy compatibility mechanisms.
+
+## Deferred
+- Comprehensive combat, economy, and progression balancing.
+- Automated regression testing.
+- Quest Catalog documentation updates.
+- Non-critical frontend performance optimizations.
+
 ## v0.3.6 · November 30, 2026
 
 ### Added
