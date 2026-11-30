@@ -55,7 +55,13 @@ final class DungeonCatalog
             $drops[] = ['code' => $catalyst['code'], 'name' => $catalyst['name'], 'rarity' => $catalyst['rarity'], 'min' => 1, 'max' => 1];
 
             $title = $boss['dungeon'];
-            $duration = 60 * (int) round((70 + 6 * $level) * self::MAX_DURATION_MINUTES / 430);
+            $duration = match (true) {
+                $hall <= 6  => 120 * 60,
+                $hall <= 12 => 150 * 60,
+                $hall <= 18 => 180 * 60,
+                $hall <= 24 => 210 * 60,
+                default     => 240 * 60,
+            };
             $referenceQuest = $hardQuestsByLevel[$level];
             $durationRatio = $duration / $referenceQuest['duration_seconds'];
             $rows[] = [

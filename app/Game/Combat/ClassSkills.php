@@ -10,7 +10,7 @@ final class ClassSkills
 
     private const array FIXED_MP_COSTS = [
         'guard' => [5, 8, 12], 'heavy' => [8, 12, 16], 'break' => [12, 16, 21], 'earthshaker' => [19, 23, 28],
-        'aimed' => [5, 8, 12], 'pinning' => [9, 13, 17], 'split' => [13, 17, 22], 'finishing' => [19, 23, 27],
+        'aimed' => [5, 7, 11], 'pinning' => [8, 12, 15], 'split' => [12, 15, 20], 'finishing' => [17, 21, 24],
         'bolt' => [10, 22, 36], 'frostbind' => [18, 30, 45], 'shatter' => [33, 48, 65], 'cinderstorm' => [74, 85, 96],
         'mend' => [10, 22, 35], 'radiant' => [16, 27, 43], 'sanctuary' => [32, 46, 62], 'renewal' => [76, 92, 106],
     ];

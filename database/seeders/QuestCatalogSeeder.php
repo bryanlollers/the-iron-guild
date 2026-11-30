@@ -54,9 +54,31 @@ class QuestCatalogSeeder extends Seeder
         }
 
         $longestQuest = max(array_column($quests, 'duration_seconds'));
+
         foreach ($quests as &$quest) {
-            $quest['duration_seconds'] = max(60, (int) round($quest['duration_seconds'] * 10800 / $longestQuest));
+            $previousDuration = max(
+                60,
+                (int) round($quest['duration_seconds'] * 10800 / $longestQuest)
+            );
+
+            $newDuration = $this->questDuration(
+                $quest['suggested_level'],
+                $quest['difficulty']
+            );
+
+            $durationRatio = $newDuration / $previousDuration;
+
+            $quest['victory_gold'] = (int) round(
+                $quest['victory_gold'] * $durationRatio
+            );
+
+            $quest['victory_xp_per_member'] = (int) round(
+                $quest['victory_xp_per_member'] * $durationRatio
+            );
+
+            $quest['duration_seconds'] = $newDuration;
         }
+
         unset($quest);
 
         $raids = DungeonCatalog::rows($items, $materials, $quests);
@@ -70,5 +92,27 @@ class QuestCatalogSeeder extends Seeder
             DB::table('quests')->upsert($raids, ['code']);
             DB::table('quests')->upsert([SiegeCatalog::row()], ['code']);
         });
+    }
+
+    private function questDuration(int $level, string $difficulty): int
+    {
+        $minutes = match (true) {
+            $level <= 3  => [1, 2, 5],
+            $level <= 6  => [3, 5, 10],
+            $level <= 10 => [5, 10, 15],
+            $level <= 20 => [15, 30, 45],
+            $level <= 30 => [30, 45, 60],
+            $level <= 40 => [45, 60, 90],
+            $level <= 50 => [60, 90, 120],
+            default      => [75, 120, 180],
+        };
+
+        $index = match ($difficulty) {
+            'easy' => 0,
+            'normal' => 1,
+            'hard' => 2,
+        };
+
+        return $minutes[$index] * 60;
     }
 }
