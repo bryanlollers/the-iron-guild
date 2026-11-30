@@ -2,7 +2,7 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
-# unreleased
+# v0.3.7
 
 ## Added
 - Level-based adventurer recovery duration, scaling from 5 minutes at level 1 to 60 minutes at level 60.
