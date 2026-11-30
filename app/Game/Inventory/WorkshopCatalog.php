@@ -8,7 +8,7 @@ use App\Game\WorldCatalog;
 
 final class WorkshopCatalog
 {
-    public const BATCH_SIZES = [1, 2, 4, 8];
+    public const BATCH_SIZES = [1, 2, 4, 8, 16, 32, 64];
 
     private const RECIPES = [
         'common' => [1, 2, 2, 0, 15, 15],
