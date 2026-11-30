@@ -114,7 +114,7 @@ Filter the board by suggested level or difficulty. Your Guild Hall determines wh
 | Normal | Armor |
 | Hard | Weapons |
 
-The guild can run as many ordinary quests concurrently as its Guild Hall level. Dungeon raids and Siege do not use those quest slots. Each specific contract can have one active expedition, and an adventurer who is away or recovering cannot join another. Check [Quest catalog](QUEST.md) for the encounter and reward tables.
+The guild can run multiple quests, dungeon raids, and Siege expeditions concurrently, subject to adventurer availability and encounter requirements. Each specific contract can have one active expedition, and an adventurer who is away or recovering cannot join another. Check [Quest catalog](QUEST.md) for the encounter and reward tables.
 
 ### Dungeon Raids
 
@@ -180,7 +180,7 @@ At Guild Hall 30, open **Workshop → Exchange Sigils** to browse the 17 equipme
 
 ### Guild Hall tab
 
-The Hall starts at level 1 and reaches level 30. Each upgrade shows its gold cost, timer, requirements, and unlocks. Higher levels expand the roster, raise recruitment and quest levels, and add ordinary quest dispatch slots. You can continue using the current Hall while the upgrade runs.
+The Hall starts at level 1 and reaches level 30. Each upgrade shows its gold cost, timer, requirements, and unlocks. Higher levels expand the roster and raise recruitment and quest levels. You can continue using the current Hall while the upgrade runs.
 
 - **Every upgrade** needs a win on the highest unlocked Hard quest and any Normal quest within the quest levels added by the current Hall. To reach Hall 2, win the level-3 Hard quest and any Normal quest from levels 1–3.
 - **Hall 3** also requires at least six adventurers on your roster.

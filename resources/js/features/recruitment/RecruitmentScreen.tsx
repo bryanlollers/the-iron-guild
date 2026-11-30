@@ -163,35 +163,41 @@ export function RecruitmentScreen({
           {selectedClass === 'all' ? 'No recruits are available.' : 'No recruits match this class.'}
         </p>
       ) : (
-        <ul aria-label="Recruitment candidates" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul aria-label="Recruitment candidates" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {candidates.map((candidate) => (
             <li
               key={candidate.id}
               className={
-                panelClass + ' flex flex-col gap-2' + (candidate.special_recruit ? ' special-recruit-card' : '')
+                panelClass +
+                ' flex min-w-0 flex-col gap-1.5 p-2.5' +
+                (candidate.special_recruit ? ' special-recruit-card' : '')
               }
             >
-              <div>
-                <h2 className="font-serif text-lg font-semibold capitalize">{candidate.class_code}</h2>
-                <div className="flex items-center gap-2">
-                  <p className="text-sm text-stone-300">Level {candidate.level}</p>
-                  <TraitBadges traits={candidate.traits} />
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <div className="flex shrink-0 items-baseline gap-2">
+                  <h2 className="font-serif text-base font-semibold capitalize">{candidate.class_code}</h2>
+                  <p className="text-xs text-stone-300">Lv. {candidate.level}</p>
                 </div>
+
+                <TraitBadges traits={candidate.traits} />
               </div>
+
               <AttributeBreakdown profile={candidate.combat_profile} traits={candidate.traits} compact />
+
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
-                  className={linkClass + ' disabled:opacity-50'}
+                  className={linkClass + ' text-sm disabled:opacity-50'}
                   aria-pressed={candidate.locked}
                   disabled={busy || Boolean(locked && !candidate.locked)}
                   onClick={() => void toggleLock(candidate.id, !candidate.locked)}
                 >
                   {candidate.locked ? 'Unlock' : 'Lock'}
                 </button>
+
                 <button
                   type="button"
-                  className={buttonClass}
+                  className={buttonClass + ' text-sm'}
                   disabled={busy || full || guild.gold < candidate.cost_gold}
                   onClick={() => chooseName(candidate)}
                 >
