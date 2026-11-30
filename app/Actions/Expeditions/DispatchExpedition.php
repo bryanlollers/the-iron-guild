@@ -8,6 +8,7 @@ use App\Game\Combat\CombatRules;
 use App\Game\Combat\CombatSimulator;
 use App\Game\Combat\FormationType;
 use App\Game\DungeonCatalog;
+use App\Game\Roster\RecoveryDuration;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
@@ -133,6 +134,7 @@ class DispatchExpedition
             if ($layout !== null) {
                 $waves = DungeonCatalog::laneWaves($waves, $layout, $normalRaid !== null, turnBased: true, suggestedLevel: $quest->suggested_level);
             }
+            $recoveryReduction = $guild->researchEffect('recovery');
             $now = now('UTC')->toImmutable();
             $expedition = $guild->expeditions()->make();
             $expedition->forceFill([
@@ -155,6 +157,10 @@ class DispatchExpedition
                         'id' => (string) $member->id,
                         'name' => $member->name,
                         'class_code' => $member->class_code->value,
+                        'recovery_minutes' => RecoveryDuration::minutes(
+                            $member->level(),
+                            $recoveryReduction,
+                        ),
                         ...$member->combatPowerBreakdown(),
                         'equipment' => $member->equipment->map(static fn ($item): array => [
                             'id' => (string) $item->id,
@@ -182,7 +188,6 @@ class DispatchExpedition
                             : ['enemies' => CombatRules::questFormation($quest->enemy_formation, $quest->suggested_level, $quest->difficulty, $quest->code)]),
                     ...$quest->victoryGold($guild),
                     'xp' => ResearchCatalog::adjust($quest->victory_xp_per_member, $guild->researchEffect('xp')),
-                    'recovery_minutes' => ResearchCatalog::adjust(60, -$guild->researchEffect('recovery')),
                     'salvage_chance' => $guild->researchEffect($raid ? 'raid_salvage' : 'quest_salvage'),
                     'catalyst_chance' => $raid ? $guild->researchEffect('catalyst') : 0,
                     ...($raid && ! $siege ? ['raid_appraisal_chance' => $guild->researchEffect('raid_appraisal')] : []),

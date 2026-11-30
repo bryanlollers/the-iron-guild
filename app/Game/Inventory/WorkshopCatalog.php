@@ -20,11 +20,11 @@ final class WorkshopCatalog
 
     // From, through, forge metal, wood, leather, fiber, and accessory material.
     private const BANDS = [
-        [1, 2, 'iron', ['ashwood-timber', 'Ashwood Timber'], ['rough-hide', 'Rough Hide'], ['flax-fiber', 'Flax Fiber'], ['river-amber', 'River Amber']],
-        [3, 4, 'ember-iron', ['cinderwood', 'Cinderwood'], ['cinder-hide', 'Cinder Hide'], ['hemp-fiber', 'Hemp Fiber'], ['gravewax', 'Gravewax']],
-        [5, 6, 'deepsteel', ['frostreed-timber', 'Frostreed Timber'], ['frostfen-hide', 'Frostfen Hide'], ['frostreed-fiber', 'Frostreed Fiber'], ['rimeglass', 'Rimeglass']],
-        [7, 8, 'stormsilver', ['stormwood', 'Stormwood'], ['stormhide', 'Stormhide'], ['moonweave-thread', 'Moonweave Thread'], ['stormglass', 'Stormglass']],
-        [9, 10, 'crownfall', ['highland-yew', 'Highland Yew'], ['highland-hide', 'Highland Hide'], ['crownfall-cloth', 'Crownfall Cloth'], ['crown-core', 'Crown Core']],
+        [1, 2, 'iron', ['ashwood-timber', 'Ashwood Timber'], ['frontier-1-stock', 'Rough Hide'], ['flax-fiber', 'Flax Fiber'], ['frontier-1-relic', 'River Amber']],
+        [3, 4, 'ember-iron', ['cinderwood', 'Cinderwood'], ['cinder-hide', 'Cinder Hide'], ['hemp-fiber', 'Hemp Fiber'], ['frontier-3-stock', 'Gravewax']],
+        [5, 6, 'deepsteel', ['frostreed-timber', 'Frostreed Timber'], ['frostfen-hide', 'Frostfen Hide'], ['frontier-5-stock', 'Frostreed Fiber'], ['frontier-5-relic', 'Rimeglass']],
+        [7, 8, 'stormsilver', ['stormwood', 'Stormwood'], ['stormhide', 'Stormhide'], ['frontier-7-stock', 'Moonweave Thread'], ['frontier-7-relic', 'Stormglass']],
+        [9, 10, 'crownfall', ['highland-yew', 'Highland Yew'], ['highland-hide', 'Highland Hide'], ['crownfall-cloth', 'Crownfall Cloth'], ['frontier-9-relic', 'Crown Core']],
         [11, 20, 'fenward', ['fenwood', 'Fenwood'], ['marsh-hide', 'Marsh Hide'], ['reed-linen', 'Reed Linen'], ['frontier-11-relic', 'Fenward Amber']],
         [21, 30, 'silvervein', ['glassmere-yew', 'Glassmere Yew'], ['mirrorhide', 'Mirrorhide'], ['frontier-21-stock', 'Glass Silk'], ['frontier-21-relic', 'Mirror Pearl']],
         [31, 40, 'embersteel', ['cinder-oak', 'Cinder Oak'], ['kiln-hide', 'Kiln Hide'], ['emberweave', 'Emberweave'], ['frontier-31-relic', 'Kiln Heart']],
@@ -46,13 +46,13 @@ final class WorkshopCatalog
     ];
 
     private const ACCESSORY_MATERIALS = [
-        'river-amber' => ['River Amber', 'Polished River Amber', 'Polish', 1],
-        'gravewax' => ['Gravewax', 'Refined Gravewax', 'Refine', 3],
-        'ember-shard' => ['Ember Shard', 'Cut Ember Shard', 'Cut', 3],
-        'rimeglass' => ['Rimeglass', 'Cut Rimeglass', 'Cut', 5],
-        'stormglass' => ['Stormglass', 'Faceted Stormglass', 'Facet', 7],
-        'crown-core' => ['Crown Core', 'Tempered Crown Core', 'Temper', 9],
-        'starfall-fragment' => ['Starfall Fragment', 'Polished Starfall Fragment', 'Polish', 9],
+        'frontier-1-relic' => ['River Amber', 'Polished River Amber', 'Polish', 1],
+        'frontier-3-stock' => ['Gravewax', 'Refined Gravewax', 'Refine', 3],
+        'frontier-3-relic' => ['Ember Shard', 'Cut Ember Shard', 'Cut', 3],
+        'frontier-5-relic' => ['Rimeglass', 'Cut Rimeglass', 'Cut', 5],
+        'frontier-7-relic' => ['Stormglass', 'Faceted Stormglass', 'Facet', 7],
+        'frontier-9-relic' => ['Crown Core', 'Tempered Crown Core', 'Temper', 9],
+        'frontier-9-stock' => ['Starfall Fragment', 'Polished Starfall Fragment', 'Polish', 9],
         'frontier-11-relic' => ['Fenward Amber', 'Polished Fenward Amber', 'Polish', 11],
         'frontier-21-relic' => ['Mirror Pearl', 'Polished Mirror Pearl', 'Polish', 21],
         'frontier-31-relic' => ['Kiln Heart', 'Tempered Kiln Heart', 'Temper', 31],
@@ -261,12 +261,19 @@ final class WorkshopCatalog
         };
     }
 
-    /** @return array{string, string, string}|null */
     private static function charmVariant(int $level): ?array
     {
         return match (true) {
-            $level >= 3 && $level <= 4 => ['ember', 'Ember Charm', 'ember-shard'],
-            $level >= 9 && $level <= 10 => ['starfall', 'Starfall Charm', 'starfall-fragment'],
+            $level >= 3 && $level <= 4 => [
+                'ember',
+                'Ember Charm',
+                'frontier-3-relic',
+            ],
+            $level >= 9 && $level <= 10 => [
+                'starfall',
+                'Starfall Charm',
+                'frontier-9-stock',
+            ],
             default => null,
         };
     }

@@ -1,5 +1,5 @@
 import { serverNow } from '../shared/hooks/serverClock'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { accountApi, type Session } from '../features/auth/accountApi'
 import { ApiError } from '../shared/api/api'
@@ -16,16 +16,39 @@ export function App() {
   const [refreshError, setRefreshError] = useState(false)
   const { pathname } = useLocation()
   const signedIn = session !== null
+  const guildRefreshRequest = useRef<AbortController | null>(null)
 
   const refreshGuild = useCallback(() => {
+    guildRefreshRequest.current?.abort()
+
+    const controller = new AbortController()
+    guildRefreshRequest.current = controller
+
     setRefreshError(false)
-    guildApi.guild().then(
-      (guild) => setSession((current) => (current?.guild.id === guild.id ? { ...current, guild } : current)),
-      (failure: unknown) => {
-        if (failure instanceof ApiError && failure.status === 401) setSession(null)
-        else setRefreshError(true)
-      },
-    )
+
+    guildApi
+      .guild(controller.signal)
+      .then(
+        (guild) => {
+          if (controller.signal.aborted) return
+
+          setSession((current) => (current?.guild.id === guild.id ? { ...current, guild } : current))
+        },
+        (failure: unknown) => {
+          if (controller.signal.aborted) return
+
+          if (failure instanceof ApiError && failure.status === 401) {
+            setSession(null)
+          } else {
+            setRefreshError(true)
+          }
+        },
+      )
+      .finally(() => {
+        if (guildRefreshRequest.current === controller) {
+          guildRefreshRequest.current = null
+        }
+      })
   }, [])
   const notifications = useGuildNotifications(session?.guild.id, refreshGuild)
 
@@ -47,22 +70,36 @@ export function App() {
     }
   }, [attempt])
 
+  const guildId = session?.guild.id
+
+  useEffect(() => {
+    return () => {
+      guildRefreshRequest.current?.abort()
+      guildRefreshRequest.current = null
+    }
+  }, [guildId])
+
+  useEffect(() => {
+    if (signedIn) refreshGuild()
+  }, [signedIn, guildId, pathname, refreshGuild])
+
   useEffect(() => {
     if (!signedIn) return
 
-    refreshGuild()
     const onVisible = () => {
       if (!document.hidden) refreshGuild()
     }
+
     window.addEventListener('focus', refreshGuild)
     window.addEventListener('online', refreshGuild)
     document.addEventListener('visibilitychange', onVisible)
+
     return () => {
       window.removeEventListener('focus', refreshGuild)
       window.removeEventListener('online', refreshGuild)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [signedIn, pathname, refreshGuild])
+  }, [signedIn, refreshGuild])
 
   const upgradeDueAt = session?.guild.hall.upgrade_in_progress?.due_at
   useEffect(() => {

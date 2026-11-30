@@ -16,6 +16,6 @@ export const guildApi = {
       undefined,
       true,
     ),
-  guild: () => request<Guild>('/guild'),
+  guild: (signal?: AbortSignal) => request<Guild>('/guild', 'GET', undefined, false, { signal }),
   upgrade: (target_level: number) => request<Guild['hall']>('/guild/hall/upgrades', 'POST', { target_level }),
 }
