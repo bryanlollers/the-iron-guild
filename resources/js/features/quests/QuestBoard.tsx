@@ -477,8 +477,6 @@ export function QuestBoard({
   const parties = data && [...data[1].data, ...moreParties]
   const cursor = nextCursor === undefined ? data?.[1].meta.next_cursor : nextCursor
   const dispatchedQuests = new Set(guild.active_expeditions.map((expedition) => expedition.quest_code))
-  const activeQuestCount = guild.active_expeditions.filter((expedition) => !expedition.is_raid).length
-  const questLimitReached = !raid && activeQuestCount >= guild.hall.level
   const members = parties?.flatMap((party) => party.members) ?? []
   const now = useDeadlineClock(members.map(recoveryDeadline))
   const isRecovering = (party: Party) => party.members.some((member) => recoveryDeadline(member) > now)
@@ -520,7 +518,6 @@ export function QuestBoard({
     dispatchQuest &&
     dispatchQuest.normal_cleared !== false &&
     selectedParty &&
-    !questLimitReached &&
     !dispatchedQuests.has(dispatchQuest.code) &&
     !isAway(selectedParty) &&
     !hallLocked(dispatchQuest) &&
@@ -654,9 +651,6 @@ export function QuestBoard({
               <option value="hard">Hard</option>
             </select>
           </label>
-          <p className="justify-self-end text-right text-sm font-semibold tabular-nums sm:col-span-2 xl:col-start-4 xl:col-span-1">
-            Available Dispatch {Math.max(0, guild.hall.level - activeQuestCount)} / {guild.hall.level}
-          </p>
         </div>
       )}
       {siege ? (
@@ -810,7 +804,7 @@ export function QuestBoard({
                         <button
                           type="button"
                           className={buttonClass}
-                          disabled={!hasParty || questLimitReached}
+                          disabled={!hasParty}
                           onClick={() => chooseParty(quest)}
                         >
                           {raid ? 'Enter Dungeon' : 'Dispatch'}

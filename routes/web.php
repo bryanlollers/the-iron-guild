@@ -13,6 +13,7 @@ use App\Http\Controllers\QuestController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\WorkshopController;
+use App\Http\Controllers\GuildNewsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -72,6 +73,7 @@ Route::prefix('api/v1')->group(function (): void {
     Route::post('/auth/login', [SessionController::class, 'login'])->middleware('throttle:10,1');
     Route::post('/auth/forgot-password', [SessionController::class, 'forgotPassword'])->middleware('throttle:5,1,password-link:');
     Route::post('/auth/reset-password', [SessionController::class, 'resetPassword'])->middleware('throttle:10,1,password-reset:');
+    Route::get('/guild-news', [GuildNewsController::class, 'show']);
 
     Route::middleware('auth:web')->group(function (): void {
         Route::get('/auth/me', [SessionController::class, 'show']);

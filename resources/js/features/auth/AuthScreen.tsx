@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { accountApi, type Session } from './accountApi'
 import { ApiError } from '../../shared/api/api'
 import { buttonClass, fieldClass, linkClass } from '../../shared/components/guildUi'
+import { GuildNews } from './GuildNews'
 
 const namePattern = String.raw`(?:\p{L}\p{M}*|\p{Nd}| )+`
 const fields = {
@@ -131,42 +132,7 @@ export function AuthScreen({ register, onSession }: { register: boolean; onSessi
   return (
     <div className="sign-in-layout">
       {authCard}
-      <aside className="auth-card sign-in-news" aria-labelledby="guild-news">
-        <div className="page-parchment space-y-4">
-          <div>
-            <h2 id="guild-news" className="panel-heading text-2xl">
-              Guild News
-            </h2>
-            <h3 className="mt-3 font-serif text-lg font-semibold">Welcome, Guildmasters</h3>
-            <p>
-              In this single-player adventure, you run your own guild. Recruit adventurers, equip them, and send them on
-              quests and dungeon raids. Read their battle journals when they return and use their rewards to grow your
-              Guild Hall.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-serif text-lg font-semibold">Early days</h3>
-            <p>
-              The game is still in early development. Some features are still being built, and quests, rewards, and
-              combat may change as the game grows.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-serif text-lg font-semibold">On the horizon</h3>
-            <p>
-              The Siege of the Iron Crown is a planned endgame raid where several parties will fight together. It’s
-              still being designed and isn’t playable yet.
-            </p>
-          </div>
-          <div className="border-t border-[var(--line)] pt-3 text-sm">
-            <h3 className="font-semibold">About the title</h3>
-            <p>
-              “The Iron Guild” is a working title. We claim no trademark rights in the name. Any resemblance to an
-              existing title or brand is coincidental.
-            </p>
-          </div>
-        </div>
-      </aside>
+      <GuildNews />
     </div>
   )
 }

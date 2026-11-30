@@ -321,7 +321,6 @@ class ExpeditionTest extends TestCase
         $short = $this->dispatch($shortParty, (string) Str::uuid())->assertCreated()->json('data.id');
         $this->dispatch($spareParty, (string) Str::uuid())->assertConflict()->assertJsonPath('code', 'expedition_active');
         $this->dispatch($overlap, (string) Str::uuid(), 'bramble-run')->assertConflict()->assertJsonPath('code', 'members_on_expedition');
-        $this->dispatch($spareParty, (string) Str::uuid(), 'bramble-run')->assertConflict()->assertJsonPath('code', 'quest_dispatch_limit');
         $this->getJson("/api/v1/parties/$overlap")->assertJsonPath('data.members.0.busy', true);
         $this->getJson('/api/v1/guild')->assertJsonPath('data.active_expedition_id', $short)
             ->assertJsonPath('data.active_expeditions.0.id', $short)->assertJsonPath('data.active_expeditions.1.id', $long)

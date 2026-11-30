@@ -22,4 +22,5 @@ export const accountApi = {
   resetPassword: (credentials: Credentials & { token: string; password_confirmation: string }) =>
     request<void>('/auth/reset-password', 'POST', credentials),
   logout: () => request<void>('/auth/logout', 'POST'),
+  guildNews: () => request<{ html: string }>('/guild-news'),
 }

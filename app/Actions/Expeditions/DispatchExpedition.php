@@ -83,13 +83,6 @@ class DispatchExpedition
                 throw new GuildConflict('members_recovering', 'Still recovering: '.$recovering->pluck('name')->implode(', ').'.');
             }
 
-            $questLimit = $guild->hall()->level;
-            if (! $raid && $guild->pendingExpeditions()
-                ->whereIn('quest_code', Quest::query()->whereNull('raid_hall_level')->select('code'))
-                ->count() >= $questLimit) {
-                throw new GuildConflict('quest_dispatch_limit', "All $questLimit quest dispatch slots are in use. Wait for an expedition to finish.");
-            }
-
             $layout = $raid && ! $siege ? DungeonCatalog::laneLayout($questCode, true) : null;
             if ($layout !== null) {
                 $layout['marked_strike_damage'] = DungeonCatalog::markedStrikeDamage($quest->raid_hall_level);

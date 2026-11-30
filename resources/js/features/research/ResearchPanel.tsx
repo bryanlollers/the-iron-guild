@@ -102,9 +102,7 @@ export function ResearchPanel({ onGuildChanged }: { onGuildChanged: () => void }
                 {project.name} {rankLabel(displayedRank)}
               </h2>
               {project.rank > 0 && project.effect !== null && (
-                <p className="text-sm text-stone-300">
-                  Current benefit &middot; {effectLabel(project, project.rank, project.effect)}
-                </p>
+                <p className="text-sm text-stone-300">{effectLabel(project, project.rank, project.effect)}</p>
               )}
               {next ? (
                 <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
