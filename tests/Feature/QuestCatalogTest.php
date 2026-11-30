@@ -100,7 +100,7 @@ class QuestCatalogTest extends TestCase
         $this->assertSame(60, (int) Quest::whereNull('raid_hall_level')->min('duration_seconds'));
         $this->assertSame(10800, (int) Quest::whereNull('raid_hall_level')->max('duration_seconds'));
         $this->assertSame(10800, Quest::findOrFail('frontier-60-hard')->duration_seconds);
-        $this->assertSame(3320, Quest::findOrFail('frontier-30-normal')->duration_seconds);
+        $this->assertSame(2700, Quest::findOrFail('frontier-30-normal')->duration_seconds);
         $this->assertSame(20, Quest::whereNotNull('raid_hall_level')->where('code', '<>', SiegeCatalog::CODE)->count());
         $this->assertSame([18, 6, 1, 3, 4, 6, 2, 4], array_map('count', Quest::findOrFail(SiegeCatalog::CODE)->enemy_formation));
         $this->assertGreaterThan(375, $itemCount);

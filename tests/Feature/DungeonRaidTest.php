@@ -71,7 +71,7 @@ class DungeonRaidTest extends TestCase
             ->where('code', 'not like', '%-hard')->orderBy('raid_hall_level')->get();
 
         $this->assertSame(range(3, 30, 3), $raids->pluck('raid_hall_level')->all());
-        $this->assertSame([6540, 8040, 9840, 11340, 13140, 14640, 16500, 18000, 19800, 21600], $raids->pluck('duration_seconds')->all());
+        $this->assertSame([7200, 7200, 9000, 9000, 10800, 10800, 12600, 12600, 14400, 14400], $raids->pluck('duration_seconds')->all());
         $this->assertSame([21600], Quest::whereNotNull('raid_hall_level')->where('code', 'like', '%-hard')->distinct()->pluck('duration_seconds')->all());
         foreach ($raids as $raid) {
             $this->assertSame($hardQuests[$raid->raid_hall_level]->max('suggested_level'), $raid->suggested_level);
@@ -80,8 +80,8 @@ class DungeonRaidTest extends TestCase
             $this->assertSame(10 * (int) round($reference->victory_gold * $durationRatio * .095), $raid->victory_gold, $raid->code);
             $this->assertSame(max(180 + 22 * $raid->suggested_level, (int) round($reference->victory_xp_per_member * $durationRatio / 5)), $raid->victory_xp_per_member, $raid->code);
         }
-        $this->assertSame(32700, $raids->last()->victory_gold);
-        $this->assertSame(5181, $raids->last()->victory_xp_per_member);
+        $this->assertSame(21800, $raids->last()->victory_gold);
+        $this->assertSame(3454, $raids->last()->victory_xp_per_member);
         $hardRaids = Quest::whereNotNull('raid_hall_level')->where('code', 'like', '%-hard')->orderBy('raid_hall_level')->get();
         $this->assertSame([37860, 38430, 39000, 39580, 40150, 40730, 41300, 41870, 42450, 43020], $hardRaids->pluck('victory_gold')->all());
         $this->assertSame([0], $hardRaids->pluck('victory_xp_per_member')->unique()->values()->all());
