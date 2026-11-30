@@ -89,7 +89,14 @@ class SettleExpedition
             $guild = $this->upgrades->completeDue($guild);
             $completedAt = now('UTC')->toImmutable();
             $fallenSlots = array_column($result->events, 'fallen_ally_slot');
-            $rewards = $this->reward($guild, $snapshot, $result->outcome === CombatResult::VICTORY, hex2bin($expedition->seed), $fallenSlots, $completedAt->addMinutes($snapshot['recovery_minutes'] ?? 60));
+            $rewards = $this->reward(
+                $guild,
+                $snapshot,
+                $result->outcome === CombatResult::VICTORY,
+                hex2bin($expedition->seed),
+                $fallenSlots,
+                $completedAt,
+            );
             if ($siege) {
                 $rewards = [...$rewards, ...$this->grantSiegeRewards($guild, $result, hex2bin($expedition->seed))];
             }
@@ -124,12 +131,13 @@ class SettleExpedition
             $guild->recordActivity($kind, "$group {$snapshot['party_name']} returned from {$snapshot['quest_title']}. $outcome.");
             GuildNotifications::send($guild, "expedition:{$expedition->id}", $raid ? 'raids' : 'expeditions', $raid ? 'Raid Complete' : 'Expedition Complete',
                 "{$snapshot['quest_title']} · $outcome", "/expeditions/{$expedition->id}");
-            if ($fallenSlots !== []) {
-                $count = count(array_unique($fallenSlots));
-                $message = $count === 1 ? 'An adventurer has returned to duty.' : "$count adventurers have returned to duty.";
-                GuildNotifications::send($guild, "recovery:{$expedition->id}", 'roster', 'Recovery Complete', $message, '/roster',
-                    $completedAt->addMinutes($snapshot['recovery_minutes'] ?? 60));
-            }
+            $this->scheduleRecoveryNotifications(
+                $guild,
+                $expedition,
+                $snapshot['members'],
+                $fallenSlots,
+                $completedAt,
+            );
             if ($result->outcome === CombatResult::VICTORY) {
                 $hardRaid = $raid && str_ends_with($expedition->quest_code, '-hard');
                 $hardQuest = ! $raid && count($snapshot['members']) === 4
@@ -145,6 +153,41 @@ class SettleExpedition
         }, 3);
     }
 
+    private function scheduleRecoveryNotifications(
+        Guild $guild,
+        Expedition $expedition,
+        array $members,
+        array $fallenSlots,
+        CarbonImmutable $completedAt,
+    ): void {
+        $groups = [];
+
+        foreach ($members as $index => $member) {
+            if (! in_array($index + 1, $fallenSlots, true)) {
+                continue;
+            }
+
+            $minutes = $member['recovery_minutes'];
+            $groups[$minutes] = ($groups[$minutes] ?? 0) + 1;
+        }
+
+        foreach ($groups as $minutes => $count) {
+            $message = $count === 1
+                ? 'An adventurer has returned to duty.'
+                : "$count adventurers have returned to duty.";
+
+            GuildNotifications::send(
+                $guild,
+                "recovery:{$expedition->id}:{$minutes}",
+                'roster',
+                'Recovery Complete',
+                $message,
+                '/roster',
+                $completedAt->addMinutes($minutes),
+            );
+        }
+    }
+
     private function isDue(Expedition $expedition): bool
     {
         return $expedition->status === Expedition::PENDING && $expedition->due_at <= now('UTC');
@@ -158,7 +201,14 @@ class SettleExpedition
         return new Combatant($source['name'], $profile['max_hp'], $profile['attack'], $profile['defense'], $profile['speed'], $class, $profile);
     }
 
-    private function reward(Guild $guild, array $snapshot, bool $victory, string $seed, array $fallenSlots, CarbonImmutable $recoveringUntil): array
+    private function reward(
+        Guild $guild,
+        array $snapshot,
+        bool $victory,
+        string $seed,
+        array $fallenSlots,
+        CarbonImmutable $completedAt,
+    ): array
     {
         $xp = $victory ? $snapshot['xp'] : intdiv($snapshot['xp'], 2);
         $maxXp = Progression::xpForLevel(GuildHall::questCap($guild->hall()->level));
@@ -174,7 +224,9 @@ class SettleExpedition
                 $adventurer->xp = min($maxXp, $before + $xp);
             }
             if (in_array($index + 1, $fallenSlots, true)) {
-                $adventurer->recovering_until = $recoveringUntil;
+                $adventurer->recovering_until = $completedAt->addMinutes(
+                    $member['recovery_minutes']
+                );
             }
             if ($adventurer->isDirty()) {
                 $adventurer->save();

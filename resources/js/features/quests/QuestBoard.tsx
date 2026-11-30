@@ -525,7 +525,11 @@ export function QuestBoard({
     meetsRequirements(selectedParty, dispatchQuest)
 
   function chooseParty(quest: Quest) {
-    setSelected('')
+    const firstEligible = parties?.find(
+      (party) => !isAway(party) && !isRecovering(party) && meetsRequirements(party, quest),
+    )
+
+    setSelected(firstEligible?.id ?? '')
     setSwapLanes(false)
     setFailure('')
     setDispatchQuest(quest)
