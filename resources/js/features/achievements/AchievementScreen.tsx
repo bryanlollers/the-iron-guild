@@ -3,7 +3,7 @@ import { request, messageFor } from '../../shared/api/api'
 import { buttonClass, fieldClass, panelClass, ReadState } from '../../shared/components/guildUi'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 
-const categories = ['Hall', 'Roster', 'Workshop', 'Research', 'Quests', 'Raids', 'Endgame'] as const
+const categories = ['Hall', 'Roster', 'Workshop', 'Research', 'Quests', 'Raids', 'Siege'] as const
 type Category = (typeof categories)[number]
 
 interface Achievement {

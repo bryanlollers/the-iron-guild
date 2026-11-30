@@ -104,7 +104,7 @@ final class TrackAchievements
             $add('first-hard', 'Against the Odds', 'Raids', 'Clear any 10-man dungeon on Hard.', 1, count($hard), $hard === [] ? null : min($hard));
             $add('hard-dungeons', 'Conqueror of the Deep', 'Raids', 'Clear every 10-man dungeon on Hard.', $count, count($hard), $hard === [] ? null : max($hard));
             $siegeDate = $wins[SiegeCatalog::CODE] ?? null;
-            $add('crown-fallen-iron-earned', 'Crown Fallen, Iron Earned', 'Endgame', 'Conquer the Iron Crown and defeat the Iron Sovereign.', 1, (int) ($siegeDate !== null), $siegeDate);
+            $add('crown-fallen-iron-earned', 'Crown Fallen, Iron Earned', 'Siege', 'Conquer the Iron Crown and defeat the Iron Sovereign.', 1, (int) ($siegeDate !== null), $siegeDate);
             foreach ([
                 ['back-together', 'Back Together', 'Quests', 'Win a Hard quest with all four adventurers surviving.', 4],
                 ['ten-strong', 'Ten Strong', 'Raids', 'Win a Hard raid with all ten adventurers surviving.', 10],

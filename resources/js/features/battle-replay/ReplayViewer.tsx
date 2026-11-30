@@ -173,12 +173,23 @@ function ReplayPlayback({ replay }: { replay: ReplayData }) {
     }
     return [...parties.entries()].sort(([first], [second]) => first - second)
   }
-  const fighterCards = (side: ReplayCombatant['side'], lane: number) =>
-    visible
-      .filter((fighter) => fighter.side === side && (frame.lanes[fighter.id] ?? 0) === lane)
-      .map((fighter) => (
-        <ReplayFighter key={fighter.id} fighter={fighter} frame={frame} boss={fighter.id === boss?.id} />
-      ))
+  const fightersInLane = (side: ReplayCombatant['side'], lane: number) =>
+    visible.filter((fighter) => fighter.side === side && (frame.lanes[fighter.id] ?? 0) === lane)
+
+  const fighterCards = (side: ReplayCombatant['side'], lane: number) => {
+    const fighters = fightersInLane(side, lane)
+    const compact = side === 'enemy' && fighters.length > 4
+
+    return fighters.map((fighter) => (
+      <ReplayFighter
+        key={fighter.id}
+        fighter={fighter}
+        frame={frame}
+        boss={fighter.id === boss?.id}
+        compact={compact}
+      />
+    ))
+  }
   const laneIds = (
     frame.split ? [...new Set(Object.values(frame.lanes))].sort((first, second) => first - second) : [0]
   ).filter((lane) => partiesInLane(lane).length > 0)
@@ -203,13 +214,14 @@ function ReplayPlayback({ replay }: { replay: ReplayData }) {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="panel-heading">
             {phaseLabel(frame.wave)}
-            {frame.turn > 0 && ' · Turn ' + frame.turn}
+            {index === last ? (
+              <span>{replay.outcome === 'victory' ? ' · Victory' : ' · Defeat'}</span>
+            ) : (
+              frame.turn > 0 && ' · Turn ' + frame.turn
+            )}
           </h3>
-          {index === last && (
-            <strong className="text-amber-100">{replay.outcome === 'victory' ? 'Victory' : 'Defeat'}</strong>
-          )}
         </div>
-        <section className="parchment-inset space-y-1 px-2 py-1.5 text-sm" aria-label="Turn order">
+        {/* <section className="parchment-inset space-y-1 px-2 py-1.5 text-sm" aria-label="Turn order">
           <h4 className="font-semibold">Turn Order</h4>
           <ol className="flex min-h-6 max-h-20 list-none flex-wrap content-start gap-1.5 overflow-y-auto">
             {frame.order.map((id) => {
@@ -234,7 +246,7 @@ function ReplayPlayback({ replay }: { replay: ReplayData }) {
               )
             })}
           </ol>
-        </section>
+        </section> */}
         <div className="flex w-full min-w-0 flex-col items-start gap-3 lg:flex-row">
           {laneIds.map((lane) => {
             const parties = partiesInLane(lane)
@@ -257,8 +269,13 @@ function ReplayPlayback({ replay }: { replay: ReplayData }) {
                 <div className="flex w-full min-w-0 flex-col gap-4 sm:gap-8">
                   <div className="w-full min-w-0">
                     <ol
-                      className="flex flex-wrap justify-center gap-x-2 gap-y-3 [&>li]:w-full [&>li]:max-w-[200px]"
-                      aria-label="Enemy slot order"
+                      className={
+                        fightersInLane('enemy', lane).length === 1 && laneIds.length === 1
+                          ? 'flex w-full min-w-0 justify-center [&>li]:w-1/3'
+                          : fightersInLane('enemy', lane).length > 4
+                            ? 'grid w-full min-w-0 grid-cols-2 gap-x-2 gap-y-3'
+                            : 'flex flex-wrap justify-center gap-x-2 gap-y-3 [&>li]:w-full [&>li]:max-w-[200px]'
+                      }
                     >
                       {fighterCards('enemy', lane)}
                     </ol>

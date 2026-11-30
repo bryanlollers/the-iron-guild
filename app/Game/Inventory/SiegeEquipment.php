@@ -4,6 +4,7 @@ namespace App\Game\Inventory;
 
 use App\Game\Roster\Progression;
 use App\Game\WorldCatalog;
+use App\Models\ItemDefinition;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
 
@@ -103,5 +104,32 @@ final class SiegeEquipment
     private static function catalog(): array
     {
         return self::$catalog ??= array_column(WorldCatalog::read('siege_equipment'), null, 'code');
+    }
+
+    public static function lootCodes(): array
+    {
+        return array_values(array_unique(
+            array_merge(...array_values(self::WAVE_POOLS))
+        ));
+    }
+
+    public static function possibleLoot(): array
+    {
+        $definitions = array_column(
+            self::definitions(),
+            null,
+            'code'
+        );
+
+        return array_map(static function (string $code) use ($definitions): array {
+            $item = (new ItemDefinition)->forceFill($definitions[$code]);
+
+            return [
+                'code' => $item->code,
+                'slot' => $item->slot,
+                'equipment_type' => $item->equipment_type?->value,
+                ...$item->equipmentDetails(),
+            ];
+        }, self::lootCodes());
     }
 }

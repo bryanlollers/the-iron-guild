@@ -7,6 +7,7 @@ use App\Game\DungeonCatalog;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\EquipmentStats;
 use App\Game\SiegeCatalog;
+use App\Game\Inventory\SiegeEquipment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,11 +19,30 @@ class QuestResource extends JsonResource
         $raid = $this->raid_hall_level !== null;
         $gold = $this->resource->victoryGold($guild);
 
-        $loot = $this->loot_table;
-        if (isset($loot['equipment'])) {
-            $loot['equipment'] = array_map(EquipmentStats::turnBasedLootItem(...), $loot['equipment']);
-        }
         $siege = $this->code === SiegeCatalog::CODE;
+
+        $loot = $this->loot_table;
+
+        if ($siege) {
+            $loot['equipment'] = SiegeEquipment::possibleLoot();
+
+            $loot['materials'] = [
+                [
+                    'code' => SiegeEquipment::SIGIL_CODE,
+                    'name' => SiegeEquipment::SIGIL_NAME,
+                    'rarity' => 'legendary',
+                    'min' => 0,
+                    'max' => 9,
+                ],
+            ];
+        }
+
+        if (isset($loot['equipment'])) {
+            $loot['equipment'] = array_map(
+                EquipmentStats::turnBasedLootItem(...),
+                $loot['equipment']
+            );
+        }
         $layout = $raid && ! $siege ? DungeonCatalog::laneLayout($this->code, true) : null;
         $waves = $this->enemy_formation;
         if ($raid && ! $siege) {
