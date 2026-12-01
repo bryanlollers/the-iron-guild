@@ -185,7 +185,6 @@ export function QuestBoard({
       sessionStorage.setItem(storageKey, key)
       const expedition = await expeditionApi.dispatch(selected, dispatchQuest.code, key, swapLanes)
       sessionStorage.removeItem(storageKey)
-      onGuildChanged()
       const returnParams = new URLSearchParams(params)
       if (!raid) {
         if (selectedLevel !== 'all') returnParams.set('level', selectedLevel)
