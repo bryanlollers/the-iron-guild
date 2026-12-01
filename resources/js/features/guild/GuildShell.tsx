@@ -132,7 +132,13 @@ function ActiveTimers({
   roster: Adventurer[] | null
   onGuildChanged: () => void
 }) {
-  const workshop = useGuildRead(loadWorkshop)
+  const activeExpeditionKey = guild.active_expeditions.map(({ id }) => id).join(',')
+
+  const loadWorkshopData = useCallback(() => loadWorkshop(), [activeExpeditionKey])
+
+  const workshop = useGuildRead(loadWorkshopData, {
+    keepDataOnRetry: true,
+  })
   const job = workshop.data?.jobs.find((entry) => !entry.completed_at)
   const construction = guild.hall.upgrade_in_progress
   const research = guild.hall.research_in_progress
@@ -328,12 +334,7 @@ export function GuildOverview({ session, onGuildChanged }: { session: Session; o
             </div>
           </dl>
         </section>
-        <ActiveTimers
-          key={[guild.id, ...guild.active_expeditions.map(({ id }) => id)].join(':')}
-          guild={guild}
-          roster={roster.data}
-          onGuildChanged={onGuildChanged}
-        />
+        <ActiveTimers key={guild.id} guild={guild} roster={roster.data} onGuildChanged={onGuildChanged} />
         <section className="guild-actions" aria-labelledby="guild-actions-title">
           <h2 id="guild-actions-title" className="panel-heading">
             Manage Your Guild
@@ -363,8 +364,8 @@ export function GuildOverview({ session, onGuildChanged }: { session: Session; o
           </div>
         </section>
         <GuildActivityFeed
-          key={[
-            guild.id,
+          key={guild.id}
+          refreshKey={[
             guild.roster_count,
             guild.active_expeditions.map((expedition) => expedition.id).join(','),
             guild.hall.level,

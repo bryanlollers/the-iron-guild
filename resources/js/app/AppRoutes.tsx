@@ -47,17 +47,9 @@ function AdventurersPage({
         </Link>
       </nav>
       {recruitment ? (
-        <RecruitmentScreen
-          key={guild.hall.level}
-          guild={guild}
-          onGuildChanged={onGuildChanged}
-          showToast={notifications.showToast}
-        />
+        <RecruitmentScreen guild={guild} onGuildChanged={onGuildChanged} showToast={notifications.showToast} />
       ) : (
-        <RosterScreen
-          key={guild.hall.level + ':' + guild.active_expeditions.map(({ id }) => id).join(',')}
-          guild={guild}
-        />
+        <RosterScreen guild={guild} />
       )}
     </GuildPage>
   )
@@ -75,7 +67,6 @@ function ContractBoardRoute({
   const [params] = useSearchParams()
   const tab = params.get('tab')
   const mode = tab === 'raids' || tab === 'siege' ? tab : 'quests'
-  const activeKey = guild.active_expeditions.map(({ id }) => id).join(',')
   const navigation = {
     raidUnread: !!notifications.unread.raids,
     logUnread: !!(notifications.unread.expeditions || notifications.unread.raids),
@@ -91,18 +82,12 @@ function ContractBoardRoute({
           maxHallLevel={guild.hall.max_level}
           {...navigation}
         />
-        <ExpeditionHistory key={activeKey} activeExpeditions={guild.active_expeditions} />
+        <ExpeditionHistory activeExpeditions={guild.active_expeditions} />
       </GuildPage>
     )
   }
   return (
-    <QuestBoard
-      key={params.toString() + ':' + activeKey}
-      mode={mode}
-      guild={guild}
-      onGuildChanged={onGuildChanged}
-      {...navigation}
-    />
+    <QuestBoard key={params.toString()} mode={mode} guild={guild} onGuildChanged={onGuildChanged} {...navigation} />
   )
 }
 
@@ -116,7 +101,16 @@ function ContractBoardRedirect({ raid = false }: { raid?: boolean }) {
 
 function DetailScreen(
   props:
-    { type: 'adventurer' } | { type: 'party'; formationDrillsRank: number; showToast: (message: ToastMessage) => void },
+    | {
+        type: 'adventurer'
+        hallLevel: number
+        activeExpeditionKey: string | undefined
+      }
+    | {
+        type: 'party'
+        formationDrillsRank: number
+        showToast: (message: ToastMessage) => void
+      },
 ) {
   const { id } = useParams()
   if (!id) return <Navigate to={props.type === 'party' ? '/parties' : '/adventurers'} replace />
@@ -124,7 +118,7 @@ function DetailScreen(
   return props.type === 'party' ? (
     <PartyScreen key={id} id={id} formationDrillsRank={props.formationDrillsRank} showToast={props.showToast} />
   ) : (
-    <AdventurerScreen key={id} id={id} />
+    <AdventurerScreen key={id} id={id} hallLevel={props.hallLevel} activeExpeditionKey={props.activeExpeditionKey} />
   )
 }
 
@@ -199,7 +193,11 @@ export function AppRoutes({
         path="/roster/:id"
         element={
           session ? (
-            <DetailScreen key={session.guild.hall.level + ':' + activeExpeditionKey} type="adventurer" />
+            <DetailScreen
+              type="adventurer"
+              hallLevel={session.guild.hall.level}
+              activeExpeditionKey={activeExpeditionKey}
+            />
           ) : (
             <Navigate to="/login" replace />
           )

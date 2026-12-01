@@ -2,7 +2,7 @@ import { recruitmentApi } from './recruitmentApi'
 import { serverNow, useServerClock } from '../../shared/hooks/serverClock'
 import { formatGold } from '../../shared/utils/goldFormat'
 import { AttributeBreakdown, TraitBadges } from '../adventurers/AdventurerTraits'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, messageFor } from '../../shared/api/api'
 import type { Guild } from '../guild/guildTypes'
@@ -26,14 +26,18 @@ export function RecruitmentScreen({
   onGuildChanged: () => void
   showToast: (message: ToastMessage) => void
 }) {
-  const { data, error, retry } = useGuildRead(recruitmentApi.offers)
+  const loadOffers = useCallback(() => recruitmentApi.offers(), [guild.hall.level])
+  const { data, error, retry } = useGuildRead(loadOffers, {
+    keepDataOnRetry: true,
+  })
   const [selectedClass, setSelectedClass] = useState<ClassCode | 'all'>('all')
   const candidates = data?.data.filter((candidate) => selectedClass === 'all' || candidate.class_code === selectedClass)
   const [hiring, setHiring] = useState<string>()
   const [failure, setFailure] = useState('')
   const [hireError, setHireError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
-  const [offer, setOffer] = useState<{ id: string; class_code: ClassCode; level: number; cost_gold: number }>()
+  const [offerId, setOfferId] = useState<string>()
+  const offer = data?.data.find((candidate) => candidate.id === offerId)
   const [name, setName] = useState('')
   const [updatingLock, setUpdatingLock] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -42,6 +46,14 @@ export function RecruitmentScreen({
   const locked = data?.data.some((candidate) => candidate.locked)
   const seconds = data ? Math.max(0, Math.ceil((Date.parse(data.meta.refresh_at) - now) / 1000)) : 0
   const full = guild.roster_count >= guild.hall.roster_capacity
+  const canHire =
+    !!offer &&
+    !error &&
+    !full &&
+    !busy &&
+    guild.gold >= offer.cost_gold &&
+    (seconds > 0 || offer.locked) &&
+    !!name.trim()
 
   useEffect(() => {
     if (!data) return
@@ -86,7 +98,7 @@ export function RecruitmentScreen({
   }
 
   function chooseName(candidate: NonNullable<typeof candidates>[number]) {
-    setOffer(candidate)
+    setOfferId(candidate.id)
     setName(cleanAdventurerName(candidate.name).trim())
     setHireError('')
     setFailure('')
@@ -94,7 +106,7 @@ export function RecruitmentScreen({
   }
 
   async function hire() {
-    if (!offer || !name.trim() || busy) return
+    if (!offer || !canHire) return
     setHiring(offer.id)
     setHireError('')
     try {
@@ -156,6 +168,8 @@ export function RecruitmentScreen({
           {failure}
         </p>
       )}
+      {error && data && <ReadState error={error} retry={retry} />}
+
       {!candidates ? (
         <ReadState error={error} retry={retry} />
       ) : candidates.length === 0 ? (
@@ -214,6 +228,11 @@ export function RecruitmentScreen({
             Level {offer.level} {offer.class_code} · {formatGold(offer.cost_gold)} gold
           </p>
         )}
+        {offerId && !offer && (
+          <p role="alert" className="mt-2 text-red-300">
+            This candidate is no longer available.
+          </p>
+        )}
         <form
           className="mt-4 space-y-4"
           onSubmit={(event) => {
@@ -246,7 +265,7 @@ export function RecruitmentScreen({
             >
               Cancel
             </button>
-            <button type="submit" className={buttonClass} disabled={busy || !name.trim()}>
+            <button type="submit" className={buttonClass} disabled={!canHire}>
               {hiring ? 'Hiring…' : 'Confirm Hire'}
             </button>
           </div>

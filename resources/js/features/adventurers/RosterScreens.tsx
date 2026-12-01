@@ -23,7 +23,16 @@ function progressLabel(adventurer: Adventurer) {
 const rosterClassOrder: ClassCode[] = ['warrior', 'ranger', 'mage', 'cleric']
 
 export function RosterScreen({ guild }: { guild: Guild }) {
-  const { data, error, retry } = useGuildRead(adventurerApi.roster)
+  const activeExpeditionKey = guild.active_expeditions.map(({ id }) => id).join(',')
+
+  const loadRoster = useCallback(
+    () => adventurerApi.roster(),
+    [guild.hall.level, guild.roster_count, activeExpeditionKey],
+  )
+
+  const { data, error, retry } = useGuildRead(loadRoster, {
+    keepDataOnRetry: true,
+  })
   const [selectedClass, setSelectedClass] = useState<ClassCode | 'all'>('all')
   const classGroups = rosterClassOrder
     .filter((classCode) => selectedClass === 'all' || classCode === selectedClass)
@@ -43,6 +52,8 @@ export function RosterScreen({ guild }: { guild: Guild }) {
         </p>
         <ClassFilter value={selectedClass} onChange={setSelectedClass} />
       </div>
+      {error && data && <ReadState error={error} retry={retry} />}
+
       {!data ? (
         <ReadState error={error} retry={retry} />
       ) : classGroups.length ? (
@@ -94,9 +105,20 @@ export function RosterScreen({ guild }: { guild: Guild }) {
   )
 }
 
-export function AdventurerScreen({ id }: { id: string }) {
-  const load = useCallback(() => adventurerApi.adventurer(id), [id])
-  const { data, error, retry } = useGuildRead(load, { keepDataOnRetry: true })
+export function AdventurerScreen({
+  id,
+  hallLevel,
+  activeExpeditionKey,
+}: {
+  id: string
+  hallLevel: number
+  activeExpeditionKey: string | undefined
+}) {
+  const load = useCallback(() => adventurerApi.adventurer(id), [id, hallLevel, activeExpeditionKey])
+
+  const { data, error, retry } = useGuildRead(load, {
+    keepDataOnRetry: true,
+  })
   const navigate = useNavigate()
   const dismissDialog = useRef<HTMLDialogElement>(null)
   const confirmationId = useId()
@@ -131,6 +153,7 @@ export function AdventurerScreen({ id }: { id: string }) {
         </Link>
       }
     >
+      {error && data && <ReadState error={error} retry={retry} />}
       {!data ? (
         <ReadState error={error} retry={retry} />
       ) : (
