@@ -12,6 +12,7 @@ import {
 import { ReplayRaidParty } from './ReplayRaidParty'
 import { ReplayQuestParty } from './ReplayQuestParty'
 import { ReplayFighter } from './ReplayFighter'
+import { replayApi } from './replayApi'
 
 export function ReplayViewer({ expeditionId }: { expeditionId: string }) {
   const journalPath = '/expeditions/' + expeditionId
@@ -25,30 +26,30 @@ export function ReplayViewer({ expeditionId }: { expeditionId: string }) {
   }, [replay])
 
   useEffect(() => {
-    const request = new AbortController()
+    const controller = new AbortController()
+
     async function load() {
       try {
-        const response = await fetch('/api/v1' + journalPath + '/replay', {
-          headers: { Accept: 'application/json' },
-          cache: 'no-store',
-          signal: request.signal,
-        })
-        if (response.status === 401 || response.status === 404) {
-          if (!request.signal.aborted) setError(response.status === 401 ? 'sign_in' : 'unavailable')
-          return
+        const result = await replayApi.get(expeditionId, controller.signal)
+
+        if (controller.signal.aborted) return
+
+        if (result.status === 'success') {
+          setReplay(result.data)
+        } else {
+          setError(result.status)
         }
-        if (!response.ok) throw new Error()
-        const data: ReplayData = await response.json()
-        if (data.schema_version !== 1 || data.events?.[0]?.type !== 'wave_started' || !Array.isArray(data.combatants))
-          throw new Error()
-        if (!request.signal.aborted) setReplay(data)
       } catch {
-        if (!request.signal.aborted) setError('retry')
+        if (!controller.signal.aborted) {
+          setError('retry')
+        }
       }
     }
+
     void load()
-    return () => request.abort()
-  }, [journalPath, attempt])
+
+    return () => controller.abort()
+  }, [expeditionId, attempt])
 
   return (
     <main className="guild-main replay-page">

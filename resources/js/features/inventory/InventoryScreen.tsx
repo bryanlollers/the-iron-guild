@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { EquipmentTooltip, equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from './EquipmentTooltip'
 import { Link, useSearchParams } from 'react-router-dom'
-import { request, messageFor } from '../../shared/api/api'
+import { messageFor } from '../../shared/api/api'
 import {
   inventoryApi,
   type AutoEquipPlan,
   type EquipmentSalvagePayout,
   type Item,
-  type EquipmentSlot,
-  type EquipmentTooltipItem,
+  type SourceItem,
 } from './inventoryApi'
 import type { ClassCode } from '../combat/combatProfile'
 import type { ToastMessage } from '../notifications/GuildNotifications'
@@ -317,46 +316,26 @@ function AutoEquipControls({ onEquipped }: { onEquipped: (count: number) => void
   )
 }
 
-type SourceItem = EquipmentTooltipItem & { code: string; slot: EquipmentSlot }
-
-interface GearSources {
-  available_item_levels: number[]
-  hall_level: number
-  workshop_hall_level: number
-  sources: {
-    code: string
-    title: string
-    kind: 'quest' | 'raid' | 'siege' | 'exchange'
-    mode: 'easy' | 'normal' | 'hard' | null
-    suggested_level: number
-    hall_level: number
-    needs_normal_clear: boolean
-    items: SourceItem[]
-  }[]
-  recipes: SourceItem[]
-}
-
 function GearSourceLookup() {
   const [level, setLevel] = useState(1)
   const [slot, setSlot] = useState('all')
   const [classCode, setClassCode] = useState<ClassCode | 'all'>('all')
   const [rarity, setRarity] = useState('all')
+
   const load = useCallback(
-    (signal: AbortSignal) => {
-      const query = new URLSearchParams({ level: String(level) })
-
-      for (const [key, value] of Object.entries({
-        slot,
-        class_code: classCode,
-        rarity,
-      })) {
-        if (value !== 'all') query.set(key, value)
-      }
-
-      return request<GearSources>('/inventory/gear-sources?' + query, 'GET', undefined, false, { signal })
-    },
+    (signal: AbortSignal) =>
+      inventoryApi.gearSources(
+        level,
+        {
+          slot,
+          class_code: classCode,
+          rarity,
+        },
+        signal,
+      ),
     [level, slot, classCode, rarity],
   )
+
   const { data, error, retry } = useGuildRead(load)
 
   return (

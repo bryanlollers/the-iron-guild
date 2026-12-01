@@ -21,6 +21,28 @@ export interface EquipmentTooltipItem {
   }
 }
 
+export type SourceItem = EquipmentTooltipItem & {
+  code: string
+  slot: EquipmentSlot
+}
+
+export interface GearSources {
+  available_item_levels: number[]
+  hall_level: number
+  workshop_hall_level: number
+  sources: {
+    code: string
+    title: string
+    kind: 'quest' | 'raid' | 'siege' | 'exchange'
+    mode: 'easy' | 'normal' | 'hard' | null
+    suggested_level: number
+    hall_level: number
+    needs_normal_clear: boolean
+    items: SourceItem[]
+  }[]
+  recipes: SourceItem[]
+}
+
 export interface Item extends EquipmentTooltipItem {
   id: string
   slot: EquipmentSlot
@@ -127,4 +149,23 @@ export const inventoryApi = {
       false,
       { signal },
     ),
+  gearSources: (
+    level: number,
+    filters: {
+      slot: string
+      class_code: ClassCode | 'all'
+      rarity: string
+    },
+    signal?: AbortSignal,
+  ) => {
+    const query = new URLSearchParams({
+      level: String(level),
+    })
+
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== 'all') query.set(key, value)
+    }
+
+    return request<GearSources>('/inventory/gear-sources?' + query, 'GET', undefined, false, { signal })
+  },
 }
