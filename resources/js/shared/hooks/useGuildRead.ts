@@ -1,33 +1,66 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { messageFor } from '../api/api'
 
-export function useGuildRead<T>(load: () => Promise<T>, { keepDataOnRetry = false } = {}) {
-  const [result, setResult] = useState<{ data: T | null; error: string }>({ data: null, error: '' })
+export function useGuildRead<T>(load: (signal: AbortSignal) => Promise<T>, { keepDataOnRetry = false } = {}) {
   const [attempt, setAttempt] = useState(0)
 
+  const request = useMemo(() => ({ load, attempt, keepDataOnRetry }), [load, attempt, keepDataOnRetry])
+
+  const [result, setResult] = useState<{
+    data: T | null
+    error: string
+    completedRequest: typeof request | null
+  }>({
+    data: null,
+    error: '',
+    completedRequest: null,
+  })
+
   useEffect(() => {
+    const controller = new AbortController()
     let current = true
-    load().then(
+
+    request.load(controller.signal).then(
       (data) => {
-        if (current) setResult({ data, error: '' })
+        if (!current || controller.signal.aborted) return
+
+        setResult({
+          data,
+          error: '',
+          completedRequest: request,
+        })
       },
       (failure: unknown) => {
-        if (current)
-          setResult((previous) => ({ data: keepDataOnRetry ? previous.data : null, error: messageFor(failure) }))
+        if (!current || controller.signal.aborted) return
+
+        setResult((previous) => ({
+          data: request.keepDataOnRetry ? previous.data : null,
+          error: messageFor(failure),
+          completedRequest: request,
+        }))
       },
     )
+
     return () => {
       current = false
+      controller.abort()
     }
-  }, [load, attempt, keepDataOnRetry])
+  }, [request])
 
   const retry = useCallback(() => {
-    setResult((previous) => ({ data: keepDataOnRetry ? previous.data : null, error: '' }))
+    setResult((previous) => ({
+      ...previous,
+      data: keepDataOnRetry ? previous.data : null,
+      error: '',
+    }))
+
     setAttempt((previous) => previous + 1)
   }, [keepDataOnRetry])
 
   return {
-    ...result,
+    data: result.data,
+    error: result.error,
+    loading: result.completedRequest !== request,
     retry,
   }
 }

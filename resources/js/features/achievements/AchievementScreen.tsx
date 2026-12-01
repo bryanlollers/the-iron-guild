@@ -24,7 +24,8 @@ interface AchievementBoard {
   selected_title: string | null
 }
 
-const loadAchievements = () => request<AchievementBoard>('/guild/achievements')
+const loadAchievements = (signal: AbortSignal) =>
+  request<AchievementBoard>('/guild/achievements', 'GET', undefined, false, { signal })
 
 export function AchievementPanel({ onGuildChanged }: { onGuildChanged: () => void }) {
   const { data, error, retry } = useGuildRead(loadAchievements)

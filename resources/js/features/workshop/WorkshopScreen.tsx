@@ -51,7 +51,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   const sourceDialog = useRef<HTMLDialogElement>(null)
   const researchDue = guild.hall.research_in_progress?.due_at
   const load = useCallback(
-    () => workshopApi.board(level, readyOnly && !processing),
+    (signal: AbortSignal) => workshopApi.board(level, readyOnly && !processing, signal),
     [guild.hall.level, level, processing, readyOnly, researchDue],
   )
   const { data, error, retry } = useGuildRead(load)
@@ -762,7 +762,7 @@ function Forge({
 }
 
 function MaterialSourceList({ code, onClose }: { code: string; onClose: () => void }) {
-  const load = useCallback(() => workshopApi.sources(code), [code])
+  const load = useCallback((signal: AbortSignal) => workshopApi.sources(code, signal), [code])
   const { data, error, retry } = useGuildRead(load)
   return (
     <div className="mt-3 space-y-3">

@@ -13,6 +13,7 @@ import { messageFor } from '../../shared/api/api'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { CombatJournal } from './CombatJournal'
 import { EquipmentTooltip, equipmentDisplayName } from '../inventory/EquipmentTooltip'
+import { useGuildPagination } from '../../shared/hooks/useGuildPagination'
 
 function ExpeditionProgress({ startedAt, dueAt, now }: { startedAt: string; dueAt: number; now: number }) {
   const started = Date.parse(startedAt)
@@ -29,8 +30,6 @@ function ExpeditionProgress({ startedAt, dueAt, now }: { startedAt: string; dueA
   )
 }
 
-const loadHistory = () => expeditionApi.history()
-
 function progressFraction(entry: { started_at: string; due_at: string }, now: number) {
   const started = Date.parse(entry.started_at)
   const duration = Date.parse(entry.due_at) - started
@@ -44,33 +43,11 @@ function statusLabel(expedition: Pick<Expedition, 'status' | 'outcome'>) {
 export function ExpeditionHistory({ activeExpeditions }: { activeExpeditions: Guild['active_expeditions'] }) {
   const activeExpeditionKey = activeExpeditions.map(({ id }) => id).join(',')
 
-  const [pageCount, setPageCount] = useState(1)
+  const { data, error, loading, loadingMore, hasMore, loadMore, retry } = useGuildPagination(
+    expeditionApi.history,
+    activeExpeditionKey,
+  )
 
-  const load = useCallback(async () => {
-    const first = await loadHistory()
-    const entries = [...first.data]
-    let cursor = first.meta.next_cursor
-
-    for (let page = 1; page < pageCount && cursor; page++) {
-      const result = await expeditionApi.history(cursor)
-      entries.push(...result.data)
-      cursor = result.meta.next_cursor
-    }
-
-    return {
-      ...first,
-      data: [...new Map(entries.map((entry) => [entry.id, entry])).values()],
-      meta: {
-        ...first.meta,
-        next_cursor: cursor,
-      },
-    }
-  }, [activeExpeditionKey, pageCount])
-
-  const { data, error, retry } = useGuildRead(load, {
-    keepDataOnRetry: true,
-  })
-  const cursor = data?.meta.next_cursor
   const now = useServerClock(activeExpeditions.length > 0)
   const activeIds = new Set(activeExpeditions.map((entry) => entry.id))
   const entries = [
@@ -78,8 +55,12 @@ export function ExpeditionHistory({ activeExpeditions }: { activeExpeditions: Gu
       .sort(
         (a, b) => progressFraction(b, now) - progressFraction(a, now) || Date.parse(a.due_at) - Date.parse(b.due_at),
       )
-      .map((entry) => ({ ...entry, status: 'pending' as const, outcome: null })),
-    ...(data?.data ?? []).filter((entry) => !activeIds.has(entry.id)),
+      .map((entry) => ({
+        ...entry,
+        status: 'pending' as const,
+        outcome: null,
+      })),
+    ...(data ?? []).filter((entry) => !activeIds.has(entry.id)),
   ]
 
   return (
@@ -136,14 +117,14 @@ export function ExpeditionHistory({ activeExpeditions }: { activeExpeditions: Gu
       )}
       {error && data && <ReadState error={error} retry={retry} />}
 
-      {cursor && (
+      {hasMore && (
         <button
           type="button"
           className={buttonClass}
-          disabled={Boolean(error)}
-          onClick={() => setPageCount((previous) => previous + 1)}
+          disabled={loading || loadingMore || Boolean(error)}
+          onClick={loadMore}
         >
-          Load More Expeditions
+          {loadingMore ? 'Loading…' : loading ? 'Refreshing…' : 'Load More Expeditions'}
         </button>
       )}
     </>
@@ -152,7 +133,8 @@ export function ExpeditionHistory({ activeExpeditions }: { activeExpeditions: Gu
 
 function Journal({ expedition }: { expedition: Expedition }) {
   const { id } = expedition
-  const load = useCallback(() => expeditionApi.journal(id), [id])
+
+  const load = useCallback((signal: AbortSignal) => expeditionApi.journal(id, signal), [id])
   const { data, error, retry } = useGuildRead(load)
 
   if (!data) return <ReadState error={error} retry={retry} />

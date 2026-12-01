@@ -341,13 +341,22 @@ function GearSourceLookup() {
   const [slot, setSlot] = useState('all')
   const [classCode, setClassCode] = useState<ClassCode | 'all'>('all')
   const [rarity, setRarity] = useState('all')
-  const load = useCallback(() => {
-    const query = new URLSearchParams({ level: String(level) })
-    for (const [key, value] of Object.entries({ slot, class_code: classCode, rarity })) {
-      if (value !== 'all') query.set(key, value)
-    }
-    return request<GearSources>('/inventory/gear-sources?' + query)
-  }, [level, slot, classCode, rarity])
+  const load = useCallback(
+    (signal: AbortSignal) => {
+      const query = new URLSearchParams({ level: String(level) })
+
+      for (const [key, value] of Object.entries({
+        slot,
+        class_code: classCode,
+        rarity,
+      })) {
+        if (value !== 'all') query.set(key, value)
+      }
+
+      return request<GearSources>('/inventory/gear-sources?' + query, 'GET', undefined, false, { signal })
+    },
+    [level, slot, classCode, rarity],
+  )
   const { data, error, retry } = useGuildRead(load)
 
   return (
@@ -507,15 +516,23 @@ function InventoryEquipment({
 }) {
   const filtered = [slot, rarity, classCode, location].some((value) => value !== 'all')
   const loadPage = useCallback(
-    (cursor?: string) =>
-      inventoryApi.inventory(cursor, location === 'all' ? undefined : location, undefined, {
-        slot,
-        rarity,
-        class_code: classCode,
-      }),
+    (cursor?: string, signal?: AbortSignal) =>
+      inventoryApi.inventory(
+        cursor,
+        location === 'all' ? undefined : location,
+        undefined,
+        {
+          slot,
+          rarity,
+          class_code: classCode,
+        },
+        signal,
+      ),
     [slot, rarity, classCode, location],
   )
-  const { data, error, retry } = useGuildRead(loadPage)
+  const loadInitialPage = useCallback((signal: AbortSignal) => loadPage(undefined, signal), [loadPage])
+
+  const { data, error, retry } = useGuildRead(loadInitialPage)
   const [added, setAdded] = useState<Item[]>([])
   const [next, setNext] = useState<string | null>()
   const [loading, setLoading] = useState(false)
@@ -633,7 +650,7 @@ function EquipmentSalvageModal({
   onConfirmed: (payout: EquipmentSalvagePayout) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const load = useCallback(() => inventoryApi.previewSalvage(item.id), [item.id])
+  const load = useCallback((signal: AbortSignal) => inventoryApi.previewSalvage(item.id, signal), [item.id])
   const { data: payout, error: previewError, retry } = useGuildRead(load)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
