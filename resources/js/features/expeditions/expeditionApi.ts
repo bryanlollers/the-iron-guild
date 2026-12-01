@@ -94,12 +94,14 @@ export const expeditionApi = {
     request<Expedition>('/expeditions', 'POST', { party_id, quest_code, swap_lanes }, false, { idempotencyKey }),
   get: (id: string, signal: AbortSignal) =>
     request<Expedition>('/expeditions/' + id, 'GET', undefined, false, { signal }),
-  history: (cursor?: string) =>
+  history: (cursor?: string, signal?: AbortSignal) =>
     request<Expedition[]>(
       '/expeditions?status=completed' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
       'GET',
       undefined,
       true,
+      { signal },
     ),
-  journal: (id: string) => request<ExpeditionJournal>('/expeditions/' + id + '/journal'),
+  journal: (id: string, signal?: AbortSignal) =>
+    request<ExpeditionJournal>('/expeditions/' + id + '/journal', 'GET', undefined, false, { signal }),
 }

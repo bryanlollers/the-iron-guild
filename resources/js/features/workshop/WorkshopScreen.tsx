@@ -16,7 +16,7 @@ import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { SigilExchange } from './SigilExchange'
 import { Tooltip } from '../../shared/components/Tooltip'
 
-const jobNames = { process: 'Processing', smelt: 'Smelting', forge: 'Crafting' }
+const jobNames = { process: 'Processing', forge: 'Crafting' }
 const slots = { weapon: 'Weapon', body: 'Armor', charm: 'Accessory' }
 const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary']
 type Recipe = WorkshopBoard['recipes'][number]
@@ -51,7 +51,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   const sourceDialog = useRef<HTMLDialogElement>(null)
   const researchDue = guild.hall.research_in_progress?.due_at
   const load = useCallback(
-    () => workshopApi.board(level, readyOnly && !processing),
+    (signal: AbortSignal) => workshopApi.board(level, readyOnly && !processing, signal),
     [guild.hall.level, level, processing, readyOnly, researchDue],
   )
   const { data, error, retry } = useGuildRead(load)
@@ -97,8 +97,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   function stationBlock(kind: WorkshopRequest['kind']) {
     if (busy) return 'Updating the workshop.'
     if (!active || !data) return ''
-    if ((active.kind === 'smelt' ? 'process' : active.kind) !== kind)
-      return 'Finish the current queue before switching stations.'
+    if (active.kind !== kind) return 'Finish the current queue before switching stations.'
     return waiting.length >= data.waiting_limit ? 'The workshop queue is full.' : ''
   }
 
@@ -762,7 +761,7 @@ function Forge({
 }
 
 function MaterialSourceList({ code, onClose }: { code: string; onClose: () => void }) {
-  const load = useCallback(() => workshopApi.sources(code), [code])
+  const load = useCallback((signal: AbortSignal) => workshopApi.sources(code, signal), [code])
   const { data, error, retry } = useGuildRead(load)
   return (
     <div className="mt-3 space-y-3">

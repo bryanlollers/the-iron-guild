@@ -6,7 +6,7 @@ export type WorkshopRequest =
 
 export interface WorkshopJob {
   id: string
-  kind: WorkshopRequest['kind'] | 'smelt'
+  kind: WorkshopRequest['kind']
   name: string
   quantity: number
   starts_at: string | null
@@ -69,19 +69,30 @@ interface SigilExchangeResult {
 }
 
 export const workshopApi = {
-  board: (level?: number, readyOnly = false) => {
+  board: (level?: number, readyOnly = false, signal?: AbortSignal) => {
     const params = new URLSearchParams()
+
     if (level) params.set('level', String(level))
     if (readyOnly) params.set('ready', '1')
-    return request<WorkshopBoard>(params.size ? '/workshop?' + params : '/workshop')
+
+    return request<WorkshopBoard>(params.size ? '/workshop?' + params : '/workshop', 'GET', undefined, false, {
+      signal,
+    })
   },
   start: (input: WorkshopRequest, idempotencyKey: string) =>
     request<WorkshopJob>('/workshop/jobs', 'POST', input, false, { idempotencyKey }),
   moveUp: (id: string) => request<WorkshopJob>('/workshop/jobs/' + id + '/move-up', 'POST'),
   cancel: (id: string) => request<WorkshopJob>('/workshop/jobs/' + id, 'DELETE'),
-  sources: (material: string) =>
-    request<MaterialSources>('/workshop/material-sources?' + new URLSearchParams({ material })),
-  sigilExchange: () => request<SigilExchangeBoard>('/workshop/sigil-exchange'),
+  sources: (material: string, signal?: AbortSignal) =>
+    request<MaterialSources>(
+      '/workshop/material-sources?' + new URLSearchParams({ material }),
+      'GET',
+      undefined,
+      false,
+      { signal },
+    ),
+  sigilExchange: (signal?: AbortSignal) =>
+    request<SigilExchangeBoard>('/workshop/sigil-exchange', 'GET', undefined, false, { signal }),
   exchangeSigils: (itemCode: string, idempotencyKey: string) =>
     request<SigilExchangeResult>('/workshop/sigil-exchange', 'POST', { item_code: itemCode }, false, {
       idempotencyKey,

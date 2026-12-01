@@ -59,14 +59,15 @@ export interface PartyInput {
 }
 
 export const partyApi = {
-  parties: (cursor?: string, kind: PartyKind = 'quest') =>
+  parties: (cursor?: string, kind: PartyKind = 'quest', signal?: AbortSignal) =>
     request<Party[]>(
       '/parties?kind=' + kind + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
       'GET',
       undefined,
       true,
+      { signal },
     ),
-  party: (id: string) => request<Party>('/parties/' + id),
+  party: (id: string, signal?: AbortSignal) => request<Party>('/parties/' + id, 'GET', undefined, false, { signal }),
   createParty: (input: PartyInput) => request<Party>('/parties', 'POST', input),
   updateParty: (id: string, input: PartyInput) => request<Party>('/parties/' + id, 'PUT', input),
   deleteParty: (id: string) => request<void>('/parties/' + id, 'DELETE'),

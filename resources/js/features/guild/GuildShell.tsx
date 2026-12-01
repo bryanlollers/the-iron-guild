@@ -111,7 +111,7 @@ export function GuildSidebar({
   )
 }
 
-const loadWorkshop = () => workshopApi.board()
+const loadWorkshop = (signal?: AbortSignal) => workshopApi.board(undefined, false, signal)
 
 type OverviewTimer = {
   id: string
@@ -134,7 +134,7 @@ function ActiveTimers({
 }) {
   const activeExpeditionKey = guild.active_expeditions.map(({ id }) => id).join(',')
 
-  const loadWorkshopData = useCallback(() => loadWorkshop(), [activeExpeditionKey])
+  const loadWorkshopData = useCallback((signal: AbortSignal) => loadWorkshop(signal), [activeExpeditionKey])
 
   const workshop = useGuildRead(loadWorkshopData, {
     keepDataOnRetry: true,
@@ -246,7 +246,7 @@ function ActiveTimers({
 
 export function GuildOverview({ session, onGuildChanged }: { session: Session; onGuildChanged: () => void }) {
   const { guild } = session
-  const loadRoster = useCallback(() => adventurerApi.roster(), [guild])
+  const loadRoster = useCallback((signal: AbortSignal) => adventurerApi.roster(signal), [guild])
   const roster = useGuildRead(loadRoster, { keepDataOnRetry: true })
   const totalCombatPower = roster.data?.reduce((total, member) => total + member.combat_power, 0)
   const openSlots = guild.hall.roster_capacity - guild.roster_count

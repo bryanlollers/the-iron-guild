@@ -475,7 +475,10 @@ function PartyCard({ party, formationDrillsRank }: { party: Party; formationDril
 }
 
 function PartyList({ kind, formationDrillsRank }: { kind: PartyKind; formationDrillsRank: number }) {
-  const load = useCallback(() => Promise.all([partyApi.parties(undefined, kind), adventurerApi.roster()]), [kind])
+  const load = useCallback(
+    (signal: AbortSignal) => Promise.all([partyApi.parties(undefined, kind, signal), adventurerApi.roster(signal)]),
+    [kind],
+  )
   const { data, error, retry } = useGuildRead(load)
   const [added, setAdded] = useState<Party[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>()
@@ -551,7 +554,10 @@ export function PartyScreen({
   formationDrillsRank: number
   showToast: (message: ToastMessage) => void
 }) {
-  const load = useCallback(() => Promise.all([partyApi.party(id), adventurerApi.roster()]), [id])
+  const load = useCallback(
+    (signal: AbortSignal) => Promise.all([partyApi.party(id, signal), adventurerApi.roster(signal)]),
+    [id],
+  )
   const { data, error, retry } = useGuildRead(load)
   const [saved, setSaved] = useState<Party>()
   const [deleting, setDeleting] = useState(false)

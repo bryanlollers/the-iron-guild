@@ -58,7 +58,7 @@ final class ManageWorkshop
             $kind = $request['kind'];
             $jobs = $this->pendingJobs($guild);
             $active = $jobs->first();
-            if ($active !== null && ($active->kind === 'smelt' ? 'process' : $active->kind) !== $kind) {
+            if ($active !== null && $active->kind !== $kind) {
                 throw new GuildConflict('workshop_busy', 'Finish the current workshop queue before switching between crafting and processing.');
             }
             if ($jobs->count() >= 1 + $this->waitingLimit($guild)) {
@@ -97,7 +97,7 @@ final class ManageWorkshop
         return DB::transaction(function () use ($guild, $id, $cancel): WorkshopJob {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->id);
             $this->settleLocked($guild);
-            $job = $guild->workshopJobs()->whereIn('kind', ['smelt', 'process', 'forge'])->findOrFail($id);
+            $job = $guild->workshopJobs()->whereIn('kind', ['process', 'forge'])->findOrFail($id);
             if ($cancel && $job->cancelled_at !== null) {
                 return $job;
             }
@@ -138,7 +138,7 @@ final class ManageWorkshop
     /** @return Collection<int, WorkshopJob> */
     private function pendingJobs(Guild $guild): Collection
     {
-        return $guild->workshopJobs()->whereIn('kind', ['smelt', 'process', 'forge'])->pending()->orderBy('due_at')->orderBy('id')->get();
+        return $guild->workshopJobs()->whereIn('kind', ['process', 'forge'])->pending()->orderBy('due_at')->orderBy('id')->get();
     }
 
     private function process(Guild $guild, array $request): array

@@ -26,7 +26,7 @@ export function RosterScreen({ guild }: { guild: Guild }) {
   const activeExpeditionKey = guild.active_expeditions.map(({ id }) => id).join(',')
 
   const loadRoster = useCallback(
-    () => adventurerApi.roster(),
+    (signal: AbortSignal) => adventurerApi.roster(signal),
     [guild.hall.level, guild.roster_count, activeExpeditionKey],
   )
 
@@ -114,7 +114,10 @@ export function AdventurerScreen({
   hallLevel: number
   activeExpeditionKey: string | undefined
 }) {
-  const load = useCallback(() => adventurerApi.adventurer(id), [id, hallLevel, activeExpeditionKey])
+  const load = useCallback(
+    (signal: AbortSignal) => adventurerApi.adventurer(id, signal),
+    [id, hallLevel, activeExpeditionKey],
+  )
 
   const { data, error, retry } = useGuildRead(load, {
     keepDataOnRetry: true,
