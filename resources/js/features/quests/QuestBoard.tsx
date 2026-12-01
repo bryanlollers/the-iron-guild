@@ -51,6 +51,29 @@ interface Quest {
 }
 
 const loadBoard = () => Promise.all([request<Quest[]>('/quests'), partyApi.parties(), [] as Quest[]])
+async function loadPartyPages(
+  first: Awaited<ReturnType<typeof partyApi.parties>>,
+  pageCount: number,
+  kind: 'quest' | 'raid' | 'siege',
+) {
+  const parties = [...first.data]
+  let cursor = first.meta.next_cursor
+
+  for (let page = 1; page < pageCount && cursor; page++) {
+    const result = await partyApi.parties(cursor, kind)
+    parties.push(...result.data)
+    cursor = result.meta.next_cursor
+  }
+
+  return {
+    ...first,
+    data: [...new Map(parties.map((party) => [party.id, party])).values()],
+    meta: {
+      ...first.meta,
+      next_cursor: cursor,
+    },
+  }
+}
 const difficultyRank: Record<Quest['difficulty'], number> = { easy: 0, normal: 1, hard: 2 }
 
 function durationLabel(seconds: number): string {
@@ -432,31 +455,42 @@ export function QuestBoard({
   const [params] = useSearchParams()
   const hardUnlocked = guild.hall.level >= guild.hall.max_level
   const [raidModes, setRaidModes] = useState<Record<string, 'normal' | 'hard'>>({})
-  const loadRaids = useCallback(
-    () =>
-      Promise.all([
-        request<Quest[]>('/dungeon-raids'),
-        partyApi.parties(undefined, 'raid'),
-        hardUnlocked ? request<Quest[]>('/dungeon-raids?mode=hard') : [],
-      ]),
-    [hardUnlocked, guild.active_expeditions],
-  )
-  const loadSiege = useCallback(
-    () =>
-      Promise.all([
-        hardUnlocked ? request<Quest>('/siege').then((quest) => [quest]) : [],
-        hardUnlocked ? partyApi.parties(undefined, 'siege') : { data: [], meta: { next_cursor: null } },
-        [] as Quest[],
-      ]),
-    [hardUnlocked],
-  )
-  const { data, error, retry } = useGuildRead(siege ? loadSiege : raid ? loadRaids : loadBoard)
+  const [partyPageCount, setPartyPageCount] = useState(1)
+  const activeExpeditionKey = guild.active_expeditions.map(({ id }) => id).join(',')
+  const loadQuests = useCallback(async () => {
+    const [quests, parties, hardQuests] = await loadBoard()
+
+    return [quests, await loadPartyPages(parties, partyPageCount, 'quest'), hardQuests] as const
+  }, [activeExpeditionKey, guild.hall.level, partyPageCount])
+
+  const loadRaids = useCallback(async () => {
+    const [quests, parties, hardQuests] = await Promise.all([
+      request<Quest[]>('/dungeon-raids'),
+      partyApi.parties(undefined, 'raid'),
+      hardUnlocked ? request<Quest[]>('/dungeon-raids?mode=hard') : [],
+    ])
+
+    return [quests, await loadPartyPages(parties, partyPageCount, 'raid'), hardQuests] as const
+  }, [hardUnlocked, activeExpeditionKey, partyPageCount])
+
+  const loadSiege = useCallback(async () => {
+    const [quests, parties] = await Promise.all([
+      hardUnlocked ? request<Quest>('/siege').then((quest) => [quest]) : [],
+      hardUnlocked ? partyApi.parties(undefined, 'siege') : { data: [], meta: { next_cursor: null } },
+    ])
+
+    return [quests, await loadPartyPages(parties, partyPageCount, 'siege'), [] as Quest[]] as const
+  }, [hardUnlocked, activeExpeditionKey, partyPageCount])
+
+  const { data, error, retry } = useGuildRead(siege ? loadSiege : raid ? loadRaids : loadQuests, {
+    keepDataOnRetry: true,
+  })
   const memberCount = (quest: Quest) => quest.raid_size ?? 4
   const partyName = siege ? 'Siege Group' : raid ? 'Raid Group' : 'Party'
   const requirements = (quest: Quest) =>
     `Requires ${memberCount(quest)} adventurers, all level ${quest.suggested_level} or higher.`
   const dialog = useRef<HTMLDialogElement>(null)
-  const [dispatchQuest, setDispatchQuest] = useState<Quest>()
+  const [dispatchQuestCode, setDispatchQuestCode] = useState<string>()
   const [selected, setSelected] = useState('')
   const [swapLanes, setSwapLanes] = useState(false)
   const [level, setLevel] = useState(raid ? 'all' : (params.get('level') ?? 'all'))
@@ -469,13 +503,13 @@ export function QuestBoard({
   const [questPage, setQuestPage] = useState(1)
   const [dispatching, setDispatching] = useState(false)
   const [failure, setFailure] = useState('')
-  const [moreParties, setMoreParties] = useState<Party[]>([])
-  const [nextCursor, setNextCursor] = useState<string | null>()
-  const [loadingMore, setLoadingMore] = useState(false)
   const navigate = useNavigate()
   const quests = data?.[0]
-  const parties = data && [...data[1].data, ...moreParties]
-  const cursor = nextCursor === undefined ? data?.[1].meta.next_cursor : nextCursor
+  const dispatchQuest = dispatchQuestCode
+    ? [...(data?.[0] ?? []), ...(data?.[2] ?? [])].find((quest) => quest.code === dispatchQuestCode)
+    : undefined
+  const parties = data?.[1].data
+  const cursor = data?.[1].meta.next_cursor
   const dispatchedQuests = new Set(guild.active_expeditions.map((expedition) => expedition.quest_code))
   const members = parties?.flatMap((party) => party.members) ?? []
   const now = useDeadlineClock(members.map(recoveryDeadline))
@@ -532,23 +566,15 @@ export function QuestBoard({
     setSelected(firstEligible?.id ?? '')
     setSwapLanes(false)
     setFailure('')
-    setDispatchQuest(quest)
+    setDispatchQuestCode(quest.code)
     dialog.current?.showModal()
   }
 
-  async function loadMoreParties() {
-    if (!cursor) return
-    setLoadingMore(true)
+  function loadMoreParties() {
+    if (!cursor || dispatching || error) return
+
     setFailure('')
-    try {
-      const page = await partyApi.parties(cursor, siege ? 'siege' : raid ? 'raid' : 'quest')
-      setMoreParties((previous) => [...previous, ...page.data])
-      setNextCursor(page.meta.next_cursor)
-    } catch (error) {
-      setFailure(messageFor(error))
-    } finally {
-      setLoadingMore(false)
-    }
+    setPartyPageCount((previous) => previous + 1)
   }
 
   async function dispatch() {
@@ -842,6 +868,11 @@ export function QuestBoard({
       )}
       <GuildModal dialogRef={dialog} title={'Select a ' + partyName} busy={dispatching}>
         <p className="mt-1 text-stone-300">{dispatchQuest?.title}</p>
+        {dispatchQuestCode && !dispatchQuest && (
+          <p className="mt-2 text-sm text-red-300" role="alert">
+            This contract is no longer available.
+          </p>
+        )}
         {raid && dispatchQuest && <p className="mt-2 text-sm">{requirements(dispatchQuest)}</p>}
         <form
           className="mt-4 space-y-3"
@@ -932,8 +963,8 @@ export function QuestBoard({
             <button
               type="button"
               className={buttonClass}
-              disabled={loadingMore || dispatching}
-              onClick={() => void loadMoreParties()}
+              disabled={dispatching || Boolean(error)}
+              onClick={loadMoreParties}
             >
               Load More Parties
             </button>
