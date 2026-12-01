@@ -26,7 +26,7 @@ export function RecruitmentScreen({
   onGuildChanged: () => void
   showToast: (message: ToastMessage) => void
 }) {
-  const loadOffers = useCallback(() => recruitmentApi.offers(), [guild.hall.level])
+  const loadOffers = useCallback((signal: AbortSignal) => recruitmentApi.offers(signal), [guild.hall.level])
   const { data, error, retry } = useGuildRead(loadOffers, {
     keepDataOnRetry: true,
   })

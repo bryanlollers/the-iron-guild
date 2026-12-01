@@ -2,6 +2,42 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+# v0.3.9 — Stability and Architecture Improvements
+
+This release focuses on application stability, frontend architecture, request efficiency and technical debt remediation.
+
+## Improved
+
+- Optimized paginated data retrieval to avoid repeatedly fetching previously loaded pages.
+- Introduced a reusable pagination hook with request protection and retained data during refreshes.
+- Improved asynchronous request handling through cancellation of obsolete requests.
+- Reduced redundant guild refresh requests during browser lifecycle events and expedition dispatch.
+- Improved frontend component organization and separation of responsibilities.
+- Refactored Contract Board, Inventory, Combat Journal and Combat Replay into smaller, focused components.
+- Improved feature-level API ownership and separation of presentation from data processing.
+
+## Fixed
+
+- Prevented expedition dispatch while relevant contract or party data is refreshing or unavailable.
+- Prevented overlapping pagination operations and repeated load-more requests.
+- Improved protection against stale asynchronous responses.
+- Improved synchronization following failed expedition dispatch attempts.
+- Removed redundant guild refresh requests following successful expedition dispatch.
+
+## Removed
+
+- Removed obsolete Workshop operation compatibility for the retired `smelt` operation identifier.
+- Removed unused frontend code and redundant helper functions.
+- Removed unnecessary component responsibilities from major frontend screens.
+
+## Preserved
+
+- Existing material smelting mechanics.
+- Automatic guild synchronization and gameplay notifications.
+- Existing expedition, recruitment, research and Workshop behavior.
+- Combat Journal and Combat Replay functionality.
+- Existing gameplay mechanics, progression and balance.
+
 ## v0.3.8 — Stability & SPA Improvements
 
 ### Improvements

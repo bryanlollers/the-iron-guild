@@ -20,8 +20,10 @@ export interface Adventurer {
 }
 
 export const adventurerApi = {
-  roster: () => request<Adventurer[]>('/adventurers?per_page=100'),
-  adventurer: (id: string) => request<Adventurer>('/adventurers/' + id),
+  roster: (signal?: AbortSignal) =>
+    request<Adventurer[]>('/adventurers?per_page=100', 'GET', undefined, false, { signal }),
+  adventurer: (id: string, signal?: AbortSignal) =>
+    request<Adventurer>('/adventurers/' + id, 'GET', undefined, false, { signal }),
   dismissAdventurer: (id: string, confirmation: string) =>
     request<void>('/adventurers/' + id, 'DELETE', { confirmation }),
 }

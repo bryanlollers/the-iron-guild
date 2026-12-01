@@ -86,17 +86,35 @@ export function App() {
   useEffect(() => {
     if (!signedIn) return
 
-    const onVisible = () => {
-      if (!document.hidden) refreshGuild()
+    let timeout: number | undefined
+
+    const scheduleRefresh = () => {
+      window.clearTimeout(timeout)
+
+      timeout = window.setTimeout(() => {
+        timeout = undefined
+        refreshGuild()
+      }, 100)
     }
 
-    window.addEventListener('focus', refreshGuild)
-    window.addEventListener('online', refreshGuild)
+    const onVisible = () => {
+      if (!document.hidden) scheduleRefresh()
+    }
+
+    const onOnline = () => {
+      window.clearTimeout(timeout)
+      timeout = undefined
+      refreshGuild()
+    }
+
+    window.addEventListener('focus', scheduleRefresh)
+    window.addEventListener('online', onOnline)
     document.addEventListener('visibilitychange', onVisible)
 
     return () => {
-      window.removeEventListener('focus', refreshGuild)
-      window.removeEventListener('online', refreshGuild)
+      window.clearTimeout(timeout)
+      window.removeEventListener('focus', scheduleRefresh)
+      window.removeEventListener('online', onOnline)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [signedIn, refreshGuild])

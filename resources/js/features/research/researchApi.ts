@@ -18,6 +18,6 @@ export interface ResearchBoard {
 }
 
 export const researchApi = {
-  board: () => request<ResearchBoard>('/guild/hall/research'),
+  board: (signal?: AbortSignal) => request<ResearchBoard>('/guild/hall/research', 'GET', undefined, false, { signal }),
   start: (code: string, rank: number) => request<ResearchBoard>('/guild/hall/research', 'POST', { code, rank }),
 }
