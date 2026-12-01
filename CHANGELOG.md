@@ -2,6 +2,42 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+## v0.3.8 — Stability & SPA Improvements
+
+### Improvements
+
+- Improved SPA data synchronization without unnecessary component remounting.
+- Preserved player selections, filters, dialogs, and pagination during background data refreshes.
+- Improved expedition history and guild activity pagination consistency.
+- Improved dispatch modal synchronization with current contract information and party availability.
+- Enhanced the shared data-loading mechanism with loading-state detection and stale-response protection.
+- Prevented expedition dispatch while relevant data is being refreshed or when a refresh has failed.
+- Improved background refresh error handling while retaining previously loaded data.
+
+### Bug Fixes
+
+- Fixed retired quest catalog entries reappearing after Docker container restarts.
+- Removed unintended database seeding from the migration service startup process.
+- Cleaned up obsolete quest, equipment, and material records.
+- Fixed unnecessary component remounting across:
+  - Recruitment
+  - Adventurer Roster
+  - Adventurer Details
+  - Active Timers
+  - Expedition History
+  - Guild Activity
+  - Contract Board
+- Fixed background refreshes resetting local interaction state.
+- Addressed duplicate records and stale pagination data during history refreshes.
+
+### Technical Changes
+
+- Separated component identity from data invalidation.
+- Replaced stored entity objects with stable identifiers where appropriate.
+- Preserved intentional component remounts during navigation and entity changes.
+- Extended the existing shared data-loading hook without introducing additional dependencies.
+- Improved Docker migration and deployment consistency.
+
 # v0.3.7
 
 ## Added

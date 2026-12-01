@@ -9,7 +9,7 @@ x-application: &application
 services:
   migrate:
     <<: *application
-    command: ["php", "artisan", "migrate", "--seed", "--force"]
+    command: ["php", "artisan", "migrate", "--force", "--no-interaction"]
     depends_on:
       mysql:
         condition: service_healthy

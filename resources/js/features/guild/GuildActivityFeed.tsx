@@ -1,36 +1,42 @@
 import { formatGoldInText } from '../../shared/utils/goldFormat'
-import { useState } from 'react'
-import { guildApi, type GuildActivity } from './guildApi'
-import { messageFor } from '../../shared/api/api'
+import { useCallback, useState } from 'react'
+import { guildApi } from './guildApi'
 import { panelClass, ReadState, buttonClass } from '../../shared/components/guildUi'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 
 const loadActivity = () => guildApi.activity()
 const activityDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-export function GuildActivityFeed() {
-  const { data, error, retry } = useGuildRead(loadActivity)
-  const [older, setOlder] = useState<GuildActivity[]>([])
-  const [next, setNext] = useState<string | null>()
-  const [loading, setLoading] = useState(false)
-  const [pageError, setPageError] = useState('')
-  const cursor = next === undefined ? data?.meta.next_cursor : next
-  const entries = [...(data?.data ?? []), ...older]
+export function GuildActivityFeed({ refreshKey }: { refreshKey: string }) {
+  const [pageCount, setPageCount] = useState(1)
 
-  async function loadOlder() {
-    if (!cursor || loading) return
-    setLoading(true)
-    setPageError('')
-    try {
-      const page = await guildApi.activity(cursor)
-      setOlder((items) => [...items, ...page.data])
-      setNext(page.meta.next_cursor)
-    } catch (failure) {
-      setPageError(messageFor(failure))
-    } finally {
-      setLoading(false)
+  const load = useCallback(async () => {
+    const first = await loadActivity()
+    const entries = [...first.data]
+    let cursor = first.meta.next_cursor
+
+    for (let page = 1; page < pageCount && cursor; page++) {
+      const result = await guildApi.activity(cursor)
+      entries.push(...result.data)
+      cursor = result.meta.next_cursor
     }
-  }
+
+    return {
+      ...first,
+      data: [...new Map(entries.map((entry) => [entry.id, entry])).values()],
+      meta: {
+        ...first.meta,
+        next_cursor: cursor,
+      },
+    }
+  }, [refreshKey, pageCount])
+
+  const { data, error, retry } = useGuildRead(load, {
+    keepDataOnRetry: true,
+  })
+
+  const cursor = data?.meta.next_cursor
+  const entries = data?.data ?? []
 
   return (
     <section className={panelClass + ' mt-6'} aria-labelledby="guild-activity-title">
@@ -57,14 +63,20 @@ export function GuildActivityFeed() {
           ))}
         </ol>
       )}
-      {pageError && (
-        <p className="mt-3 text-sm text-red-300" role="alert">
-          {pageError}
-        </p>
+      {error && data && (
+        <div className="mt-3">
+          <ReadState error={error} retry={retry} />
+        </div>
       )}
+
       {cursor && (
-        <button type="button" className={buttonClass + ' mt-3'} disabled={loading} onClick={() => void loadOlder()}>
-          {loading ? 'Loading...' : 'Load Older Activity'}
+        <button
+          type="button"
+          className={buttonClass + ' mt-3'}
+          disabled={Boolean(error)}
+          onClick={() => setPageCount((previous) => previous + 1)}
+        >
+          Load Older Activity
         </button>
       )}
     </section>

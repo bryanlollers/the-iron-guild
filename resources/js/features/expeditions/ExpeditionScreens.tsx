@@ -42,12 +42,35 @@ function statusLabel(expedition: Pick<Expedition, 'status' | 'outcome'>) {
 }
 
 export function ExpeditionHistory({ activeExpeditions }: { activeExpeditions: Guild['active_expeditions'] }) {
-  const { data, error, retry } = useGuildRead(loadHistory)
-  const [added, setAdded] = useState<Expedition[]>([])
-  const [next, setNext] = useState<string | null>()
-  const [busy, setBusy] = useState(false)
-  const [pageError, setPageError] = useState('')
-  const cursor = next === undefined ? data?.meta.next_cursor : next
+  const activeExpeditionKey = activeExpeditions.map(({ id }) => id).join(',')
+
+  const [pageCount, setPageCount] = useState(1)
+
+  const load = useCallback(async () => {
+    const first = await loadHistory()
+    const entries = [...first.data]
+    let cursor = first.meta.next_cursor
+
+    for (let page = 1; page < pageCount && cursor; page++) {
+      const result = await expeditionApi.history(cursor)
+      entries.push(...result.data)
+      cursor = result.meta.next_cursor
+    }
+
+    return {
+      ...first,
+      data: [...new Map(entries.map((entry) => [entry.id, entry])).values()],
+      meta: {
+        ...first.meta,
+        next_cursor: cursor,
+      },
+    }
+  }, [activeExpeditionKey, pageCount])
+
+  const { data, error, retry } = useGuildRead(load, {
+    keepDataOnRetry: true,
+  })
+  const cursor = data?.meta.next_cursor
   const now = useServerClock(activeExpeditions.length > 0)
   const activeIds = new Set(activeExpeditions.map((entry) => entry.id))
   const entries = [
@@ -56,23 +79,8 @@ export function ExpeditionHistory({ activeExpeditions }: { activeExpeditions: Gu
         (a, b) => progressFraction(b, now) - progressFraction(a, now) || Date.parse(a.due_at) - Date.parse(b.due_at),
       )
       .map((entry) => ({ ...entry, status: 'pending' as const, outcome: null })),
-    ...[...(data?.data ?? []), ...added].filter((entry) => !activeIds.has(entry.id)),
+    ...(data?.data ?? []).filter((entry) => !activeIds.has(entry.id)),
   ]
-
-  async function more() {
-    if (!cursor) return
-    setBusy(true)
-    setPageError('')
-    try {
-      const page = await expeditionApi.history(cursor)
-      setAdded((items) => [...items, ...page.data])
-      setNext(page.meta.next_cursor)
-    } catch (failure) {
-      setPageError(messageFor(failure))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   return (
     <>
@@ -126,13 +134,15 @@ export function ExpeditionHistory({ activeExpeditions }: { activeExpeditions: Gu
           })}
         </ul>
       )}
-      {pageError && (
-        <p role="alert" className="text-red-300">
-          {pageError}
-        </p>
-      )}
+      {error && data && <ReadState error={error} retry={retry} />}
+
       {cursor && (
-        <button type="button" className={buttonClass} disabled={busy} onClick={() => void more()}>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={Boolean(error)}
+          onClick={() => setPageCount((previous) => previous + 1)}
+        >
           Load More Expeditions
         </button>
       )}
