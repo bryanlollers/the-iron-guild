@@ -86,8 +86,8 @@ final class WorkshopController extends Controller
         $goldDiscount = $guild->researchEffect('forge_gold');
         $stock = DB::table('guild_materials')->where('guild_id', $guild->id)->whereIn('material_code', [...array_keys($catalog), ...array_keys($processing)])
             ->pluck('quantity', 'material_code')->map(static fn ($quantity): int => (int) $quantity);
-        $jobs = $guild->workshopJobs()->whereIn('kind', ['smelt', 'process', 'forge'])->pending()->orderBy('due_at')->orderBy('id')->get()
-            ->concat($guild->workshopJobs()->whereIn('kind', ['smelt', 'process', 'forge'])->whereNotNull('completed_at')->orderByDesc('completed_at')->orderByDesc('id')->limit(6)->get());
+        $jobs = $guild->workshopJobs()->whereIn('kind', ['process', 'forge'])->pending()->orderBy('due_at')->orderBy('id')->get()
+            ->concat($guild->workshopJobs()->whereIn('kind', ['process', 'forge'])->whereNotNull('completed_at')->orderByDesc('completed_at')->orderByDesc('id')->limit(6)->get());
         $gold = $guild->refresh()->gold;
         $recipes = WorkshopCatalog::recipes($level);
         if ($query['ready'] ?? false) {

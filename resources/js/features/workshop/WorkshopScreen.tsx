@@ -16,7 +16,7 @@ import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { SigilExchange } from './SigilExchange'
 import { Tooltip } from '../../shared/components/Tooltip'
 
-const jobNames = { process: 'Processing', smelt: 'Smelting', forge: 'Crafting' }
+const jobNames = { process: 'Processing', forge: 'Crafting' }
 const slots = { weapon: 'Weapon', body: 'Armor', charm: 'Accessory' }
 const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary']
 type Recipe = WorkshopBoard['recipes'][number]
@@ -97,8 +97,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   function stationBlock(kind: WorkshopRequest['kind']) {
     if (busy) return 'Updating the workshop.'
     if (!active || !data) return ''
-    if ((active.kind === 'smelt' ? 'process' : active.kind) !== kind)
-      return 'Finish the current queue before switching stations.'
+    if (active.kind !== kind) return 'Finish the current queue before switching stations.'
     return waiting.length >= data.waiting_limit ? 'The workshop queue is full.' : ''
   }
 

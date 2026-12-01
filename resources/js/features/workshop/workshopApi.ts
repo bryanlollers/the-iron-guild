@@ -6,7 +6,7 @@ export type WorkshopRequest =
 
 export interface WorkshopJob {
   id: string
-  kind: WorkshopRequest['kind'] | 'smelt'
+  kind: WorkshopRequest['kind']
   name: string
   quantity: number
   starts_at: string | null
