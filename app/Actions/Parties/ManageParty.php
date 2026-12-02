@@ -2,6 +2,7 @@
 
 namespace App\Actions\Parties;
 
+use App\Actions\Guild\UpgradeHall;
 use App\Game\Combat\FormationType;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
@@ -14,10 +15,13 @@ use Illuminate\Validation\ValidationException;
 
 class ManageParty
 {
+    public function __construct(private UpgradeHall $upgrades) {}
+
     public function save(Guild $guild, ?string $partyId, string $name, array $memberIds, ?string $kind = null, ?string $formationType = null, ?string $secondFormation = null, ?int $firstPartySize = null, ?array $siegeParties = null): Party
     {
         return DB::transaction(function () use ($guild, $partyId, $name, $memberIds, $kind, $formationType, $secondFormation, $firstPartySize, $siegeParties): Party {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->getKey());
+            $guild = $this->upgrades->completeDue($guild);
             $party = $partyId === null
                 ? $guild->parties()->make()
                 : $guild->parties()->findOrFail($partyId);

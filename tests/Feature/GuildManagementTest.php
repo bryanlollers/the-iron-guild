@@ -550,6 +550,25 @@ class GuildManagementTest extends TestCase
         $this->assertDatabaseCount('adventurers', 24);
     }
 
+    public function test_recruiting_completes_a_due_hall_upgrade_before_checking_roster_capacity(): void
+    {
+        $this->freezeSecond();
+        $guild = $this->signIn(500);
+        $offer = $this->getJson('/api/v1/recruitment-offers')->assertOk()->json('data.0.id');
+        $guild->recruitmentOffers()->whereKey($offer)->update(['lock_slot' => 1]);
+        for ($index = 0; $index < 6; $index++) {
+            $guild->adventurers()->create(['name' => 'Guard '.$index, 'class_code' => 'warrior']);
+        }
+        $guild->forceFill(['hall_upgrade_due_at' => now()->subMinute()])->save();
+
+        $this->postJson('/api/v1/adventurers', ['offer_id' => $offer, 'name' => 'New Recruit'])->assertCreated();
+
+        $guild->refresh();
+        $this->assertSame(2, $guild->hall_level);
+        $this->assertNull($guild->hall_upgrade_due_at);
+        $this->assertSame(7, $guild->adventurers()->count());
+    }
+
     private function signIn(int $gold = 120): Guild
     {
         $user = User::factory()->create();

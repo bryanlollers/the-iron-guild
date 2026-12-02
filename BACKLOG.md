@@ -36,7 +36,7 @@ Out of scope:         Read-only displays that may lag up to one sweep: Recruitme
                       ListQuests adventurer_pay (Quest::victoryGold). Change only if separately approved.
 Owner:                backend
 Verification:         Deferred (backlog-wide); feature tests for both actions with a due, unswept upgrade.
-Status:               Pending — recorded 2026-12-03; do not start until the user authorizes
+Status:               Test-verified — 2026-12-03; Accepted by user 2026-12-03
 ```
 
 ### Observations (not tasks)

@@ -62,6 +62,26 @@ class DungeonRaidTest extends TestCase
             ->assertJsonPath('data.0.suggested_level', 60);
     }
 
+    public function test_saving_a_raid_group_completes_a_due_hall_upgrade_first(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $guild = $user->guild()->create(['name' => 'Wardens']);
+        $this->actingAs($user);
+        $guild->forceFill(['hall_level' => 2, 'hall_upgrade_due_at' => now()->subMinute()])->save();
+        $first = $guild->adventurers()->create(['name' => 'Ari', 'class_code' => 'ranger']);
+        $second = $guild->adventurers()->create(['name' => 'Iona', 'class_code' => 'mage']);
+
+        $this->postJson('/api/v1/parties', [
+            'kind' => 'raid', 'name' => 'Belfry Wardens', 'second_formation_type' => 'standard', 'first_party_size' => 1,
+            'member_ids' => [(string) $first->id, (string) $second->id],
+        ])->assertCreated();
+
+        $guild->refresh();
+        $this->assertSame(3, $guild->hall_level);
+        $this->assertNull($guild->hall_upgrade_due_at);
+    }
+
     public function test_every_third_hall_level_unlocks_one_raid_matching_its_highest_hard_quest(): void
     {
         $this->seed();
