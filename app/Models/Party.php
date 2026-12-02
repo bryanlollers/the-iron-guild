@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Game\Combat\FormationType;
+use App\Game\Roster\PartyKind;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -15,7 +16,10 @@ class Party extends Model
 
     protected function casts(): array
     {
-        return ['formation_type' => FormationType::class, 'second_formation_type' => FormationType::class, 'siege_formations' => 'array'];
+        return [
+            'kind' => PartyKind::class, 'formation_type' => FormationType::class,
+            'second_formation_type' => FormationType::class, 'siege_formations' => 'array',
+        ];
     }
 
     public function pendingExpeditions(): HasMany

@@ -115,7 +115,7 @@ class QuestCatalogTest extends TestCase
 
         $this->actingAs(User::factory()->create());
         $response = $this->getJson('/api/v1/quests')->assertOk()->assertJsonCount(180, 'data');
-        $response->assertJsonPath('data.0.code', 'cellar-sweep')
+        $response->assertJsonPath('data.0.code', 'frontier-1-easy')
             ->assertJsonPath('data.0.duration_seconds', 60)
             ->assertJsonPath('data.0.required_hall_level', 1)
             ->assertJsonPath('data.9.required_hall_level', 2)
@@ -205,20 +205,19 @@ class QuestCatalogTest extends TestCase
         $this->assertSame(16, $belfrySword->itemLevel());
         $this->assertSame(10, $belfrySword->minimum_level);
         $this->assertSame($questSword->combatBonuses(), $belfrySword->combatBonuses());
-        $this->assertSame('epic', ItemDefinition::findOrFail('last-watch-mail')->rarity);
         $this->assertSame('Fenward — Break the Guard at Hollow Dike', Quest::findOrFail('frontier-19-hard')->title);
         $this->assertSame('Fenward — Break the Levee Garrison', Quest::findOrFail('frontier-12-hard')->title);
         $this->assertSame('Fenward — Clear the Amber Crossing', Quest::findOrFail('frontier-13-normal')->title);
 
         $frontier = Quest::where('code', 'like', 'frontier-%')->get();
-        $this->assertCount(150, $frontier->pluck('title')->unique());
-        $this->assertCount(150, $frontier->pluck('briefing')->unique());
+        $this->assertCount(180, $frontier->pluck('title')->unique());
+        $this->assertCount(180, $frontier->pluck('briefing')->unique());
         $this->assertStringContainsString('final fortified post on the Crownroad', $frontier->firstWhere('code', 'frontier-60-hard')->briefing);
 
         $this->get('/bestiary')->assertNotFound();
         $this->getJson('/api/v1/bestiary')->assertNotFound();
-        $quest = Quest::findOrFail('ashen-keep');
+        $quest = Quest::findOrFail('frontier-4-hard');
         $this->assertSame('hard', $quest->difficulty);
-        $this->assertSame(['Ash Captain', 'Cinder Guard', 'Cinder Guard'], array_column($quest->enemy_formation, 'name'));
+        $this->assertSame(['Cinder Guard', 'Cinder Prowler', 'Cinder Guard', 'Cinder Prowler'], array_column($quest->enemy_formation, 'name'));
     }
 }

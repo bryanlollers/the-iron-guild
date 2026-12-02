@@ -27,16 +27,12 @@ final class GuildNotifications
             ->orderByDesc('available_at')->orderByDesc('id')->limit(25)
             ->get(['id', 'section', 'title', 'message', 'destination', 'read_at'])
             ->map(static fn (object $item): array => [
-                'id' => (string) $item->id, 'section' => $item->section === 'crafting' ? 'workshop' : $item->section, 'title' => $item->title,
-                'message' => $item->message, 'destination' => preg_replace('~^/crafting(?=\?|$)~', '/workshop', $item->destination),
+                'id' => (string) $item->id, 'section' => $item->section, 'title' => $item->title,
+                'message' => $item->message, 'destination' => $item->destination,
                 'read' => $item->read_at !== null,
             ]);
         $unread = (clone $available)->whereNull('read_at')->groupBy('section')->selectRaw('section, COUNT(*) AS unread')
             ->pluck('unread', 'section')->map(static fn ($count): int => (int) $count);
-
-        if ($unread->has('crafting')) {
-            $unread->put('workshop', $unread->get('workshop', 0) + $unread->pull('crafting'));
-        }
 
         // A single cutoff covers both time and ID so newly delivered notices remain unread.
         return [
@@ -54,9 +50,6 @@ final class GuildNotifications
         } else {
             $query->where('id', '<=', $throughId)->where('available_at', '<=', $throughAt);
             if ($sections !== null) {
-                if (in_array('workshop', $sections, true)) {
-                    $sections[] = 'crafting';
-                }
                 $query->whereIn('section', $sections);
             }
         }

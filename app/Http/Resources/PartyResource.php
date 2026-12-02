@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Game\Roster\PartyKind;
 use App\Models\Adventurer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,10 +25,10 @@ class PartyResource extends JsonResource
         return [
             'id' => (string) $this->id,
             'name' => $this->name,
-            'kind' => $this->kind,
+            'kind' => $this->kind->value,
             'formation_type' => $this->formation_type->value,
             'second_formation_type' => $this->second_formation_type?->value,
-            ...($this->kind === 'siege' ? ['siege_formations' => $this->siege_formations] : []),
+            ...($this->kind === PartyKind::Siege ? ['siege_formations' => $this->siege_formations] : []),
             'members' => $members->all(),
             'total_combat_power' => $members->sum('combat_power'),
             'locked' => (bool) $this->locked,

@@ -3,12 +3,13 @@
 namespace App\Game\Combat;
 
 use App\Game\Roster\AdventurerClass;
+use App\Game\SiegeCatalog;
 
 final class SiegeBattle
 {
-    public const SOVEREIGN_ENRAGE = 9;
+    public const SOVEREIGN_ENRAGE = SiegeCatalog::ENRAGE_TURN;
 
-    public const SOVEREIGN_DEADLINE = 12;
+    public const SOVEREIGN_DEADLINE = SiegeCatalog::WIPE_TURN;
 
     /** @var array<int, int> */
     private array $partyLanes;
@@ -323,7 +324,7 @@ final class SiegeBattle
             $events[] = $event('enrage', null, $turn, $boss, $boss, $boss->hp);
         }
         foreach ($this->allies as $ally) {
-            $ally->healingReceivedPercent = $turn === self::SOVEREIGN_ENRAGE ? 25 : 0;
+            $ally->healingReceivedPercent = $turn === self::SOVEREIGN_ENRAGE ? SiegeCatalog::ENRAGE_INITIAL_HEALING : 0;
         }
         $pressure = CombatRules::enragePulsePercent($boss->combatant->profile, $turn - self::SOVEREIGN_ENRAGE);
         array_push($events, ...$this->pulse($boss, $this->allies, $pressure, $turn, $event, 'enrage_pulse'), ...$this->refreshOpenings($turn));

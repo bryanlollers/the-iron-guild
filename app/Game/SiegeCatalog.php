@@ -13,6 +13,9 @@ final class SiegeCatalog
 
     public const ENRAGE_TURN = 9;
 
+    /** Percentage of healing the raid still receives on the Iron Sovereign's enrage turn. */
+    public const ENRAGE_INITIAL_HEALING = 25;
+
     public const WIPE_TURN = 12;
 
     public const WAVE_NAMES = [

@@ -51,7 +51,7 @@ class RecruitAdventurer
             $this->board->replenish($guild);
 
             $guild->recordActivity('adventurer_recruited', "{$adventurer->name} joined the guild as a ".ucfirst($adventurer->class_code->value).'.');
-            $this->achievements->board($guild, 'Roster');
+            $this->achievements->record($guild, 'Roster');
 
             return $adventurer;
         }, 3);

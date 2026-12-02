@@ -24,8 +24,8 @@ class GuildNotificationTest extends TestCase
         $this->actingAs($user);
         $this->getJson($url)->assertOk()->assertJsonCount(0, 'data.items');
 
-        $this->recordQuestOutcomes($guild, 'roadside-watch', 1);
-        $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1);
+        $this->recordQuestOutcomes($guild, 'frontier-1-normal', 1);
+        $this->recordQuestOutcomes($guild, 'frontier-3-hard', 1);
         foreach (['Ari', 'Bryn', 'Cora'] as $name) {
             $guild->adventurers()->create(['name' => $name, 'class_code' => 'warrior']);
         }
@@ -40,6 +40,23 @@ class GuildNotificationTest extends TestCase
         $this->assertDatabaseCount('guild_notifications', 1);
     }
 
+    public function test_legacy_data_migration_moves_crafting_notifications_to_the_workshop(): void
+    {
+        $user = User::factory()->create();
+        $guild = $user->guild()->create(['name' => 'Wardens']);
+        GuildNotifications::send($guild, 'job:1', 'crafting', 'Materials Processed', 'Added to stash.', '/crafting?tab=process');
+        GuildNotifications::send($guild, 'job:2', 'crafting', 'Item Forged', 'Added to stash.', '/crafting');
+
+        $migration = require database_path('migrations/2026_12_02_000000_remove_legacy_compatibility_data.php');
+        $migration->up();
+
+        $this->assertSame(
+            ['job:1' => ['workshop', '/workshop?tab=process'], 'job:2' => ['workshop', '/workshop']],
+            DB::table('guild_notifications')->orderBy('event_key')->get()
+                ->mapWithKeys(fn ($row): array => [$row->event_key => [$row->section, $row->destination]])->all(),
+        );
+    }
+
     public function test_unread_notifications_are_scoped_and_mark_all_excludes_future_deliveries(): void
     {
         $this->freezeSecond();
@@ -47,7 +64,7 @@ class GuildNotificationTest extends TestCase
         $user = User::factory()->create();
         $guild = $user->guild()->create(['name' => 'Wardens']);
         GuildNotifications::send($guild, 'recovery:1', 'roster', 'Recovery Complete', 'Ready for duty.', '/roster', now('UTC')->toImmutable()->addMinute());
-        GuildNotifications::send($guild, 'job:1', 'crafting', 'Materials Processed', 'Added to stash.', '/crafting?tab=process');
+        GuildNotifications::send($guild, 'job:1', 'workshop', 'Materials Processed', 'Added to stash.', '/workshop?tab=process');
         GuildNotifications::send($guild, 'achievement:1', 'achievements', 'Achievement Unlocked', 'First Contract', '/achievements');
         $this->actingAs($user);
         $inbox = $this->getJson($url)->assertOk()->assertJsonPath('data.unread.workshop', 1)->assertJsonFragment(['destination' => '/workshop?tab=process'])

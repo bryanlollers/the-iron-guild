@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Parties\ManageParty;
+use App\Game\Roster\PartyKind;
 use App\Http\Requests\RosterPageRequest;
 use App\Http\Requests\SavePartyRequest;
 use App\Http\Resources\PartyResource;
@@ -10,12 +11,13 @@ use App\Http\Resources\RosterPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class PartyController extends Controller
 {
     public function index(RosterPageRequest $request): JsonResponse
     {
-        $kind = $request->validate(['kind' => ['sometimes', 'in:quest,raid,siege']])['kind'] ?? 'quest';
+        $kind = $request->validate(['kind' => ['sometimes', Rule::enum(PartyKind::class)]])['kind'] ?? PartyKind::Quest->value;
         $page = $request->user()->guild->parties()->where('kind', $kind)->with(['members.equipment.definition', 'members.guild'])->withExists('pendingExpeditions as locked')->orderBy('id')
             ->cursorPaginate($request->pageSize(), cursor: $request->pageCursor());
 

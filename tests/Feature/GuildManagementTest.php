@@ -211,7 +211,7 @@ class GuildManagementTest extends TestCase
         $this->assertSame([30], array_values(array_unique(array_column(array_column($rankThree, 'next'), 'hall_level'))));
     }
 
-    public function test_rebalanced_research_preserves_progress_and_refunds_retired_work_once(): void
+    public function test_legacy_data_migration_preserves_research_progress_and_refunds_retired_work_once(): void
     {
         $guild = $this->signIn(100);
         $guild->forceFill([
@@ -219,6 +219,14 @@ class GuildManagementTest extends TestCase
             'research_ranks' => ['str' => 1, 'int' => 3, 'recruit_gold' => 3, 'capacity' => 3],
             'research_project' => 'hall_gold', 'research_due_at' => now()->addHour(),
         ])->save();
+
+        $migration = require database_path('migrations/2026_12_02_000000_remove_legacy_compatibility_data.php');
+        $migration->up();
+        $migration->up();
+        $guild->refresh();
+        $this->assertSame(['attributes' => 3, 'recruit_gold' => 3], $guild->research_ranks);
+        $this->assertNull($guild->research_project);
+        $this->assertSame(1, $guild->activities()->where('kind', 'research_cancelled')->count());
         $this->assertSame(['str' => 3, 'vit' => 3, 'dex' => 3, 'int' => 3, 'agi' => 3], array_slice($guild->combatResearch(), 0, 5, true));
         $this->assertSame($guild->hall()->capacity(), $guild->rosterCapacity());
         $url = '/api/v1/guild/hall/research';
@@ -333,9 +341,9 @@ class GuildManagementTest extends TestCase
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
         $this->assertSame(350, $guild->refresh()->gold);
-        $this->recordQuestOutcomes($guild, 'cellar-sweep', 2);
-        $this->recordQuestOutcomes($guild, 'cellar-sweep', 1, 'defeat');
-        $this->recordQuestOutcomes($guild, 'cellar-sweep', 1, status: 'pending');
+        $this->recordQuestOutcomes($guild, 'frontier-1-easy', 2);
+        $this->recordQuestOutcomes($guild, 'frontier-1-easy', 1, 'defeat');
+        $this->recordQuestOutcomes($guild, 'frontier-1-easy', 1, status: 'pending');
 
         $offer = $this->getJson('/api/v1/recruitment-offers')->json('data.0.id');
         for ($index = 0; $index < 6; $index++) {
@@ -347,18 +355,18 @@ class GuildManagementTest extends TestCase
         $this->getJson('/api/v1/guild/hall')->assertJsonPath('data.next_upgrade.requirements.1.current', 0);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
-        $this->recordQuestOutcomes($guild, 'cellar-sweep', 1);
+        $this->recordQuestOutcomes($guild, 'frontier-1-easy', 1);
         $this->getJson('/api/v1/guild/hall')
             ->assertJsonPath('data.next_upgrade.requirements.0.encounters.0.title', 'The Broken Reliquary')
             ->assertJsonPath('data.next_upgrade.requirements.0.met', false);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
-        $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1, 'defeat');
-        $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1, status: 'pending');
+        $this->recordQuestOutcomes($guild, 'frontier-3-hard', 1, 'defeat');
+        $this->recordQuestOutcomes($guild, 'frontier-3-hard', 1, status: 'pending');
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])->assertConflict();
-        $this->recordQuestOutcomes($guild, 'the-broken-reliquary', 1);
+        $this->recordQuestOutcomes($guild, 'frontier-3-hard', 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])->assertConflict();
-        $this->recordQuestOutcomes($guild, 'roadside-watch', 1);
+        $this->recordQuestOutcomes($guild, 'frontier-1-normal', 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 2])
             ->assertOk()->assertJsonPath('data.roster_capacity', 6)
             ->assertJsonPath('data.upgrade_in_progress.due_at', now('UTC')->addMinutes(5)->toISOString());
@@ -386,9 +394,9 @@ class GuildManagementTest extends TestCase
             ->assertJsonPath('data.hall.next_upgrade.requirements.2.current', 0);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])
             ->assertConflict()->assertJsonPath('code', 'hall_requirements_unmet');
-        $this->recordQuestOutcomes($guild, 'hold-of-the-white-banner', 1);
+        $this->recordQuestOutcomes($guild, 'frontier-6-hard', 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])->assertConflict();
-        $this->recordQuestOutcomes($guild, 'the-bellows-below', 1);
+        $this->recordQuestOutcomes($guild, 'frontier-4-normal', 1);
         $this->postJson('/api/v1/guild/hall/upgrades', ['target_level' => 3])
             ->assertOk()->assertJsonPath('data.upgrade_in_progress.target_level', 3);
         $this->travel(50)->minutes();

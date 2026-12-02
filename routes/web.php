@@ -1,5 +1,6 @@
 <?php
 
+use App\Game\Inventory\EquipmentSlot;
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\AdventurerController;
 use App\Http\Controllers\DocumentationController;
@@ -14,7 +15,6 @@ use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Controllers\GuildNewsController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app');
@@ -50,11 +50,6 @@ Route::view('/adventurers', 'app');
 Route::view('/roster', 'app');
 Route::view('/inventory', 'app');
 Route::view('/workshop', 'app')->name('workshop');
-Route::get('/crafting', function (Request $request) {
-    $query = $request->getQueryString();
-
-    return redirect(route('workshop', absolute: false).($query === null ? '' : '?'.$query), 301);
-});
 Route::view('/recruitment', 'app');
 Route::view('/roster/{id}', 'app')->whereNumber('id');
 Route::view('/parties', 'app');
@@ -118,7 +113,7 @@ Route::prefix('api/v1')->group(function (): void {
         Route::put('/adventurers/{id}/equipment/{slot}', [InventoryController::class, 'equip'])->whereNumber('id');
         Route::get('/adventurers/{id}/equipment/{slot}/preview', [InventoryController::class, 'preview'])->whereNumber('id');
         Route::get('/adventurers/{id}/equipment/{slot}/options', [InventoryController::class, 'options'])
-            ->whereNumber('id')->whereIn('slot', ['weapon', 'body', 'charm']);
+            ->whereNumber('id')->whereIn('slot', EquipmentSlot::values());
         Route::delete('/adventurers/{id}/equipment/{slot}', [InventoryController::class, 'unequip'])->whereNumber('id');
         Route::get('/adventurers', [AdventurerController::class, 'index']);
         Route::post('/adventurers', [AdventurerController::class, 'store']);

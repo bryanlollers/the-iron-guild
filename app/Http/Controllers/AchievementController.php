@@ -12,6 +12,7 @@ final class AchievementController extends Controller
     public function index(Request $request, TrackAchievements $achievements, UpgradeHall $upgrades): JsonResponse
     {
         $guild = $upgrades->completeDue($request->user()->guild()->firstOrFail());
+        $achievements->record($guild);
 
         return response()->json(['data' => $achievements->board($guild)]);
     }

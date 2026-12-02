@@ -39,6 +39,10 @@ class SiegeExpeditionTest extends TestCase
         $party->members()->attach($member, ['guild_id' => $guild->id, 'slot' => 1]);
         $this->postJson('/api/v1/expeditions', $payload, ['Idempotency-Key' => (string) Str::uuid()])
             ->assertUnprocessable()->assertJsonValidationErrors('party_id');
+        $this->getJson('/api/v1/siege')->assertOk()->assertJsonPath(
+            "data.party_issues.{$party->id}",
+            'The Siege requires six full parties of level 60 adventurers in saved order.',
+        );
         $this->getJson('/api/v1/dungeon-raids')->assertOk()->assertJsonCount(10, 'data')
             ->assertJsonMissing(['code' => SiegeCatalog::CODE]);
     }

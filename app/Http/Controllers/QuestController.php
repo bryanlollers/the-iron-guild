@@ -2,48 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Guild\UpgradeHall;
-use App\Game\Combat\CombatResult;
-use App\Game\Guild\GuildHall;
+use App\Actions\Expeditions\ListDungeonRaids;
+use App\Game\Roster\PartyKind;
 use App\Game\SiegeCatalog;
 use App\Http\Resources\QuestResource;
-use App\Models\Expedition;
 use App\Models\Quest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class QuestController extends Controller
 {
-    public function siege(): QuestResource
+    public function siege(Request $request): QuestResource
     {
-        return new QuestResource(Quest::query()->findOrFail(SiegeCatalog::CODE));
+        $siege = Quest::query()->findOrFail(SiegeCatalog::CODE);
+        $siege->setAttribute('party_issues', $siege->partyIssues($request->user()->guild()->firstOrFail()->lineups(PartyKind::Siege)));
+
+        return new QuestResource($siege);
     }
 
-    public function raids(Request $request, UpgradeHall $upgrades): AnonymousResourceCollection
+    public function raids(Request $request, ListDungeonRaids $raids): AnonymousResourceCollection
     {
-        $guild = $upgrades->completeDue($request->user()->guild()->firstOrFail());
-
-        $hard = $request->query('mode') === 'hard';
-        if ($hard && $guild->hall()->level < GuildHall::MAX_LEVEL) {
-            return QuestResource::collection([]);
-        }
-        $raids = Quest::query()->with('rewardItem')
-            ->where('code', '<>', SiegeCatalog::CODE)
-            ->where('code', $hard ? 'like' : 'not like', '%-hard')
-            ->whereIn('raid_hall_level', GuildHall::raidUnlockLevels())
-            ->where('raid_hall_level', '<=', $guild->hall()->level)
-            ->orderByDesc('suggested_level')->orderByDesc('raid_hall_level')->get();
-
-        if ($hard) {
-            $cleared = $guild->expeditions()->where('status', Expedition::COMPLETED)
-                ->where('outcome', CombatResult::VICTORY)->distinct()
-                ->whereIn('quest_code', $raids->map->normalRaidCode()->all())->pluck('quest_code')->flip();
-            foreach ($raids as $raid) {
-                $raid->setAttribute('normal_cleared', $cleared->has($raid->normalRaidCode()));
-            }
-        }
-
-        return QuestResource::collection($raids);
+        return QuestResource::collection($raids->handle($request->user()->guild()->firstOrFail(), $request->query('mode') === 'hard'));
     }
 
     public function index(): AnonymousResourceCollection

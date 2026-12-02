@@ -24,7 +24,7 @@ final class FrontierCatalog
         'sword' => ['Sword', 'weapon'], 'bow' => ['Bow', 'weapon'], 'crossbow' => ['Crossbow', 'weapon'],
         'staff' => ['Staff', 'weapon'], 'mace' => ['Mace', 'weapon'], 'heavy' => ['Plate', 'body'],
         'leather' => ['Leathers', 'body'], 'cloth' => ['Robes', 'body'], 'mail' => ['Mail', 'body'],
-        'charm' => ['Seal', 'accessory'],
+        'charm' => ['Seal', 'charm'],
     ];
 
     /**
@@ -131,8 +131,8 @@ final class FrontierCatalog
                 'equipment_type' => $type,
                 'minimum_level' => $tier,
                 'rarity' => $rarity,
-                'max_hp' => $slot === 'body' ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === 'accessory' ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
-                'power' => $slot === 'weapon' ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === 'accessory' ? 2 + intdiv($tier, 8) + $rank : 0),
+                'max_hp' => $slot === 'body' ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === 'charm' ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
+                'power' => $slot === 'weapon' ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === 'charm' ? 2 + intdiv($tier, 8) + $rank : 0),
                 'armor' => $slot === 'body' ? 2 + intdiv($tier, 4) + $rank + match ($type) {
                     'heavy' => 3, 'mail' => 2, 'leather' => 1, default => 0
                 } : 0,
@@ -178,9 +178,10 @@ final class FrontierCatalog
             'victory_gold' => intdiv($baseDuration * (1300 + 22 * $distance) * $rewardMultiplier, 36000),
             'victory_xp_per_member' => intdiv($baseDuration * (1300 + 10 * $distance) * $rewardMultiplier, 36000),
             'enemies' => $formation, 'material_drops' => $materials,
+            // Curated Seals are not quest drops; easy-quest charms come from the generated equipment pool.
             'equipment_drops' => $tier === Progression::MAX_LEVEL && $rank === 2 ? [] : array_map(static fn (string $type): array => [
                 'code' => "frontier-$tier-$rank-$type", 'weight' => 10,
-            ], array_keys(self::GEAR)),
+            ], array_keys(array_filter(self::GEAR, static fn (array $gear): bool => $gear[1] !== 'charm'))),
         ];
     }
 }

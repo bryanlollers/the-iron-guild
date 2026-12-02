@@ -5,6 +5,7 @@ namespace App\Actions\Expeditions;
 use App\Actions\Guild\GuildNotifications;
 use App\Actions\Guild\TrackAchievements;
 use App\Actions\Guild\UpgradeHall;
+use App\Actions\Inventory\MaterialStash;
 use App\Game\Combat\Combatant;
 use App\Game\Combat\CombatReplay;
 use App\Game\Combat\CombatResult;
@@ -30,6 +31,7 @@ class SettleExpedition
         private QuestLoot $loot,
         private UpgradeHall $upgrades,
         private TrackAchievements $achievements,
+        private MaterialStash $materials,
     ) {}
 
     public function handle(int $id): void
@@ -143,12 +145,12 @@ class SettleExpedition
                 $hardQuest = ! $raid && count($snapshot['members']) === 4
                     && Quest::find($expedition->quest_code)?->difficulty === 'hard';
                 if ($fallenSlots === [] && ($hardRaid || $hardQuest)) {
-                    $this->achievements->recordSurvival($guild, $hardRaid ? 'ten-strong' : 'back-together', $completedAt);
+                    $this->achievements->recordSurvival($guild, $hardRaid ? 'eight-strong' : 'back-together', $completedAt);
                 }
-                $this->achievements->board($guild, 'Expeditions');
+                $this->achievements->record($guild, 'Expeditions');
             }
             if ($awardedXp > 0 && $guild->hall_level === GuildHall::MAX_LEVEL) {
-                $this->achievements->board($guild, 'Roster');
+                $this->achievements->record($guild, 'Roster');
             }
         }, 3);
     }
@@ -259,9 +261,7 @@ class SettleExpedition
         $materials = [];
         if ($victory && ! isset($snapshot['siege_formations'])) {
             $guild->gold += $gold;
-            $legacy = ($snapshot['loot_table'] ?? null) === null;
-            $rolled = $legacy ? ['item' => $snapshot['item'], 'materials' => []]
-                : $this->loot->roll($snapshot['loot_table'], $seed, $snapshot['raid_appraisal_chance'] ?? 0);
+            $rolled = $this->loot->roll($snapshot['loot_table'], $seed, $snapshot['raid_appraisal_chance'] ?? 0);
             $item = $rolled['item'];
             $materials = $rolled['materials'];
             $this->bonusMaterial($materials, $seed, $snapshot['salvage_chance'] ?? 0, catalyst: false);
@@ -270,7 +270,6 @@ class SettleExpedition
             $loot = [
                 'item_id' => (string) DB::table('inventory_items')->insertGetId([
                     'guild_id' => $guild->id, 'item_code' => $item['code'], 'slot' => $item['slot'],
-                    'legacy_eligibility' => $legacy,
                 ]),
                 'item_code' => $item['code'],
                 'name' => $item['name'],
@@ -305,11 +304,11 @@ class SettleExpedition
     /** @param list<array{code: string, name: string, rarity: string, quantity: int}> $materials */
     private function creditMaterials(Guild $guild, array $materials): void
     {
+        $quantities = [];
         foreach ($materials as $stack) {
-            $identity = ['guild_id' => $guild->id, 'material_code' => $stack['code']];
-            $current = DB::table('guild_materials')->where($identity)->value('quantity') ?? 0;
-            DB::table('guild_materials')->updateOrInsert($identity, ['quantity' => $current + $stack['quantity']]);
+            $quantities[$stack['code']] = ($quantities[$stack['code']] ?? 0) + $stack['quantity'];
         }
+        $this->materials->add($guild, $quantities);
     }
 
     private function bonusMaterial(array &$materials, string $seed, int $chance, bool $catalyst): void

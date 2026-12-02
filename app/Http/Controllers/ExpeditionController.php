@@ -10,6 +10,7 @@ use App\Http\Resources\ExpeditionJournalResource;
 use App\Http\Resources\ExpeditionResource;
 use App\Http\Resources\RosterPage;
 use App\Models\Expedition;
+use App\Models\ItemDefinition;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -55,7 +56,7 @@ class ExpeditionController extends Controller
             throw new GuildConflict('journal_pending', 'The journal will be available after settlement.');
         }
 
-        return new ExpeditionJournalResource($expedition);
+        return new ExpeditionJournalResource($expedition, ItemDefinition::whereKey($expedition->rewardItemCodes())->get()->keyBy('code'));
     }
 
     public function replay(Request $request, string $id): JsonResponse

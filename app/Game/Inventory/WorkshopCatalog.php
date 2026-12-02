@@ -10,6 +10,9 @@ final class WorkshopCatalog
 {
     public const BATCH_SIZES = [1, 2, 4, 8, 16, 32, 64];
 
+    /** Raw materials consumed for each processed material produced. */
+    public const PROCESS_INPUT_PER_OUTPUT = 2;
+
     private const RECIPES = [
         'common' => [1, 2, 2, 0, 15, 15],
         'uncommon' => [1, 3, 3, 0, 30, 25],

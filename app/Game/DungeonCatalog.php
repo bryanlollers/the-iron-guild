@@ -13,6 +13,11 @@ final class DungeonCatalog
 
     public const array LANE_NAMES = ['Lane 1', 'Lane 2'];
 
+    /** A dungeon raid fields two parties of four. */
+    public const int RAID_SIZE = 8;
+
+    public const int RAID_PARTY_SIZE = 4;
+
     private const array LANE_PRESSURE = [[true, false], [false, false]];
 
     private const int OBJECTIVE_LANE = 1;
@@ -163,6 +168,16 @@ final class DungeonCatalog
         $layout['objective']['lane'] = self::OBJECTIVE_LANE;
 
         return [...$layout, 'lanes' => self::LANE_NAMES, 'pressure' => self::LANE_PRESSURE, 'seed_namespace' => $boss];
+    }
+
+    /** The turn-based lane waves for a dungeon raid, built from its stored enemy formation. */
+    public static function raidWaves(string $code, array $enemyFormation, int $suggestedLevel, bool $hard): array
+    {
+        $waves = array_map(static fn (array $wave): array => CombatRules::enemyFormation(
+            $wave, $suggestedLevel, 'normal', $code, turnBased: true,
+        ), $enemyFormation);
+
+        return self::laneWaves($waves, self::laneLayout($code, true), $hard, turnBased: true, suggestedLevel: $suggestedLevel);
     }
 
     public static function laneWaves(array $waves, array $layout, bool $hard, bool $turnBased = false, ?int $suggestedLevel = null): array

@@ -24,6 +24,7 @@ class SessionController extends Controller
     {
         $user = $register->handle($request->validated());
         Auth::guard('web')->login($user);
+        $user->guild->loadSummary();
 
         return (new SessionResource($user))->response()->setStatusCode(201);
     }
@@ -39,7 +40,10 @@ class SessionController extends Controller
 
     public function show(Request $request): JsonResponse
     {
-        return (new SessionResource($request->user()))->response()->setStatusCode(200);
+        $user = $request->user();
+        $user->guild->loadSummary();
+
+        return (new SessionResource($user))->response()->setStatusCode(200);
     }
 
     public function forgotPassword(Request $request): Response

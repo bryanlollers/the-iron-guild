@@ -36,7 +36,7 @@ class ExpeditionTest extends TestCase
         $this->getJson('/api/v1/quests')->assertOk()->assertJsonCount(180, 'data')
             ->assertJsonPath('data.*.combat_model', array_fill(0, 180, 'turn-based'));
         $rounds = $this->dispatch($firstParty, (string) Str::uuid())->assertCreated()->json('data.id');
-        $timeline = $this->dispatch($secondParty, (string) Str::uuid(), 'roadside-watch')->assertCreated()->json('data.id');
+        $timeline = $this->dispatch($secondParty, (string) Str::uuid(), 'frontier-1-normal')->assertCreated()->json('data.id');
         $legacyExpedition = Expedition::findOrFail($timeline);
         $legacyExpedition->forceFill(['ruleset_version' => 4])->save();
         $migration = require database_path('migrations/2026_11_27_052349_require_completed_legacy_expeditions.php');
@@ -135,7 +135,7 @@ class ExpeditionTest extends TestCase
         Bus::fake();
         [$guild, $party, $member] = $this->createParty(0);
         [, , $second] = $this->createParty(0, $guild);
-        $guild->forceFill(['hall_level' => 30, 'research_ranks' => ['str' => 3, 'recovery' => 2, 'gold' => 3, 'quest_time' => 3, 'raid_appraisal' => 3]])->save();
+        $guild->forceFill(['hall_level' => 30, 'research_ranks' => ['attributes' => 3, 'recovery' => 2, 'gold' => 3, 'quest_time' => 3, 'raid_appraisal' => 3]])->save();
         $lineup = [
             'name' => 'Wardens', 'member_ids' => [$member, $second], 'formation_type' => 'shield_wall',
         ];
@@ -170,8 +170,9 @@ class ExpeditionTest extends TestCase
         $this->assertSame($baseSpeed, $snapshot['members'][0]['combat']['speed']);
         $this->assertSame(10, $snapshot['members'][0]['combat']['damage_reduction']);
         $this->assertSame(5, $snapshot['members'][1]['combat']['damage_reduction']);
-        $this->assertSame(54, $snapshot['recovery_minutes']);
-        $this->assertSame(intdiv(Quest::findOrFail('cellar-sweep')->victory_gold * 115, 100), $snapshot['gold']);
+        // Level 1 recovers in five minutes; Field Medicine rank II shortens it by 10%, rounding back to five.
+        $this->assertSame([5, 5], array_column($snapshot['members'], 'recovery_minutes'));
+        $this->assertSame(intdiv(Quest::findOrFail('frontier-1-easy')->victory_gold * 115, 100), $snapshot['gold']);
         $this->assertTrue($expedition->due_at->equalTo(now()->addSeconds(51)));
     }
 
@@ -182,12 +183,12 @@ class ExpeditionTest extends TestCase
         Bus::fake();
         [$guild, $party, $first] = $this->createParty(70_800);
         [, , $second] = $this->createParty(70_800, $guild);
-        Quest::whereKey('cellar-sweep')->update(['victory_gold' => 101]);
+        Quest::whereKey('frontier-1-easy')->update(['victory_gold' => 101]);
         $guild->forceFill(['hall_level' => 30, 'research_ranks' => ['gold' => 3]])->save();
         $this->putJson("/api/v1/parties/$party", ['name' => 'Wardens', 'member_ids' => [$first, $second], 'formation_type' => 'standard'])->assertOk();
         auth()->user()->unsetRelation('guild');
         $board = $this->getJson('/api/v1/quests')->assertOk()->json('data');
-        $quest = collect($board)->firstWhere('code', 'cellar-sweep');
+        $quest = collect($board)->firstWhere('code', 'frontier-1-easy');
         $this->assertSame(116, $quest['victory_gold']);
         $this->assertSame(111, $quest['net_victory_gold']);
 
@@ -256,10 +257,10 @@ class ExpeditionTest extends TestCase
 
         $this->dispatch($party, $key)->assertOk()->assertJsonPath('data.id', $id);
         Bus::assertDispatchedTimes(ResolveExpedition::class, 1);
-        $this->dispatch($party, $key, 'ashen-keep')->assertConflict()->assertJsonPath('code', 'idempotency_conflict');
+        $this->dispatch($party, $key, 'frontier-4-hard')->assertConflict()->assertJsonPath('code', 'idempotency_conflict');
         $this->dispatch($party, (string) Str::uuid())->assertConflict()->assertJsonPath('code', 'expedition_active');
         $this->getJson('/api/v1/guild')->assertJsonPath('data.active_expedition_id', $id)
-            ->assertJsonPath('data.active_expedition_quest_code', 'cellar-sweep');
+            ->assertJsonPath('data.active_expedition_quest_code', 'frontier-1-easy');
         $this->getJson("/api/v1/adventurers/$member")->assertJsonPath('data.busy', true);
         $this->getJson("/api/v1/parties/$party")->assertJsonPath('data.locked', true);
         $this->deleteJson("/api/v1/parties/$party")->assertConflict()->assertJsonPath('code', 'party_locked');
@@ -317,10 +318,10 @@ class ExpeditionTest extends TestCase
             'name' => 'Overlapping Party', 'member_ids' => [$busyMember],
         ])->assertCreated()->json('data.id');
 
-        $long = $this->dispatch($longParty, (string) Str::uuid(), 'roadside-watch')->assertCreated()->json('data.id');
+        $long = $this->dispatch($longParty, (string) Str::uuid(), 'frontier-1-normal')->assertCreated()->json('data.id');
         $short = $this->dispatch($shortParty, (string) Str::uuid())->assertCreated()->json('data.id');
         $this->dispatch($spareParty, (string) Str::uuid())->assertConflict()->assertJsonPath('code', 'expedition_active');
-        $this->dispatch($overlap, (string) Str::uuid(), 'bramble-run')->assertConflict()->assertJsonPath('code', 'members_on_expedition');
+        $this->dispatch($overlap, (string) Str::uuid(), 'frontier-2-easy')->assertConflict()->assertJsonPath('code', 'members_on_expedition');
         $this->getJson("/api/v1/parties/$overlap")->assertJsonPath('data.members.0.busy', true);
         $this->getJson('/api/v1/guild')->assertJsonPath('data.active_expedition_id', $short)
             ->assertJsonPath('data.active_expeditions.0.id', $short)->assertJsonPath('data.active_expeditions.1.id', $long)
@@ -352,7 +353,7 @@ class ExpeditionTest extends TestCase
         $guild->forceFill(['hall_level' => 30])->save();
         $key = (string) Str::uuid();
         $id = $this->dispatch($party, $key)->assertCreated()->json('data.id');
-        Quest::whereKey('cellar-sweep')->update(['title' => 'Renamed Quest', 'victory_gold' => 999]);
+        Quest::whereKey('frontier-1-easy')->update(['title' => 'Renamed Quest', 'victory_gold' => 999]);
         $settlement = app(SettleExpedition::class);
 
         $this->travel(59)->seconds();
@@ -368,7 +369,7 @@ class ExpeditionTest extends TestCase
             ->assertJsonPath('data.quest_title', 'Cellar Sweep')
             ->assertJsonPath('data.outcome', 'victory')->assertJsonPath('data.rewards.gold', 18)
             ->assertJsonPath('data.rewards.xp_awards.0.xp_gained', 15)
-            ->assertJsonPath('data.rewards.materials.0.code', 'rough-hide');
+            ->assertJsonPath('data.rewards.materials.0.code', 'frontier-1-stock');
         $settled = Expedition::findOrFail($id);
         $this->assertContains($settled->reward_summary['loot']['item_code'], array_column($settled->input_snapshot['loot_table']['equipment'], 'code'));
         $journal = $this->getJson("/api/v1/expeditions/$id/journal")->assertOk()->json('data');
@@ -392,18 +393,14 @@ class ExpeditionTest extends TestCase
             ->assertJsonPath('data.schema_version', 1)
             ->assertJsonPath('data.events', $legacyEvents)
             ->assertJsonMissingPath('data.replay');
-        $legacyEvents[0]['kind'] = 'wave';
-        $legacyEvents[0]['text'] = "Wave 1: 6 ? Drowned Watchman, 2 \u{00B7} Sentry.";
-        $settled->journal->forceFill(['events' => $legacyEvents])->save();
-        $this->getJson("/api/v1/expeditions/$id/journal")->assertOk()
-            ->assertJsonPath('data.events.0.text', "Wave 1: 6 \u{00D7} Drowned Watchman, 2 \u{00D7} Sentry.");
         $this->assertSame(138, $guild->refresh()->gold);
         $this->assertNull($guild->active_expedition_id);
         $this->assertDatabaseCount('inventory_items', 1);
         $quantity = Expedition::findOrFail($id)->reward_summary['materials'][0]['quantity'];
-        $this->assertGreaterThanOrEqual(1, $quantity);
-        $this->assertLessThanOrEqual(3, $quantity);
-        $this->getJson('/api/v1/inventory/materials')->assertJsonFragment(['code' => 'rough-hide', 'quantity' => $quantity]);
+        $range = collect($settled->input_snapshot['loot_table']['materials'])->firstWhere('code', 'frontier-1-stock');
+        $this->assertGreaterThanOrEqual($range['min'], $quantity);
+        $this->assertLessThanOrEqual($range['max'], $quantity);
+        $this->getJson('/api/v1/inventory/materials')->assertJsonFragment(['code' => 'frontier-1-stock', 'quantity' => $quantity]);
         $this->assertDatabaseCount('expedition_journals', 1);
         $activity = $this->getJson('/api/v1/guild/activity?per_page=1')->assertOk()
             ->assertJsonPath('data.0.kind', 'expedition_completed')
@@ -429,7 +426,7 @@ class ExpeditionTest extends TestCase
         Bus::fake();
         [$guild, $party, $member] = $this->createParty(0);
         $guild->forceFill(['hall_level' => 3])->save();
-        $id = $this->dispatch($party, (string) Str::uuid(), 'crownforge-assembly')->assertCreated()->json('data.id');
+        $id = $this->dispatch($party, (string) Str::uuid(), 'frontier-10-normal')->assertCreated()->json('data.id');
 
         Bus::fake();
         $this->artisan('expeditions:recover')->assertSuccessful();
@@ -441,18 +438,19 @@ class ExpeditionTest extends TestCase
 
         $this->getJson("/api/v1/expeditions/$id")->assertJsonPath('data.outcome', 'defeat')
             ->assertJsonPath('data.rewards.gold', 0)->assertJsonPath('data.rewards.loot', null)
-            ->assertJsonPath('data.rewards.xp_awards.0.xp_gained', 102)->assertJsonPath('data.rewards.materials', []);
+            ->assertJsonPath('data.rewards.xp_awards.0.xp_gained', 254)->assertJsonPath('data.rewards.materials', []);
         $this->assertSame(120, $guild->refresh()->gold);
         $this->assertDatabaseCount('inventory_items', 0);
-        $deadline = now()->addHour()->startOfSecond()->toISOString();
+        // Recovery is set by the level at dispatch: five minutes at level 1.
+        $deadline = now()->addMinutes(5)->startOfSecond()->toISOString();
         $this->getJson("/api/v1/adventurers/$member")->assertJsonPath('data.recovering_until', $deadline);
         $otherParty = $this->postJson('/api/v1/parties', ['name' => 'Second Watch', 'member_ids' => [$member]])
             ->assertCreated()->json('data.id');
         $this->dispatch($otherParty, (string) Str::uuid())->assertConflict()->assertJsonPath('code', 'members_recovering');
-        $this->travel(30)->minutes();
+        $this->travel(3)->minutes();
         app(SettleExpedition::class)->handle((int) $id);
         $this->getJson("/api/v1/parties/$party")->assertJsonPath('data.members.0.recovering_until', $deadline);
-        $this->travel(30)->minutes();
+        $this->travel(2)->minutes();
         $this->getJson("/api/v1/adventurers/$member")->assertJsonPath('data.recovering_until', null);
         $this->dispatch($otherParty, (string) Str::uuid())->assertCreated();
     }
@@ -462,22 +460,18 @@ class ExpeditionTest extends TestCase
         $this->seed();
         Bus::fake();
         [$guild, $party] = $this->createParty(0);
-        $this->dispatch($party, (string) Str::uuid(), 'ashen-keep')->assertConflict()->assertJsonPath('code', 'quest_locked');
+        $this->dispatch($party, (string) Str::uuid(), 'frontier-4-hard')->assertConflict()->assertJsonPath('code', 'quest_locked');
         $guild->forceFill(['hall_level' => 2])->save();
-        $this->dispatch($party, (string) Str::uuid(), 'ashen-keep')->assertCreated();
+        $this->dispatch($party, (string) Str::uuid(), 'frontier-4-hard')->assertCreated();
     }
 
-    public function test_dispatch_snapshots_flat_and_quest_specific_attack_modifiers(): void
+    public function test_dispatch_snapshots_the_flat_quest_attack_bonus(): void
     {
         $this->seed();
         Bus::fake();
 
-        foreach ([
-            'slatebreak-nest' => [125, 100, 100],
-            'the-broken-reliquary' => [110, 110, 110],
-            'ashen-keep' => [120, 120, 120],
-            'bridge-toll' => [100, 100, 100],
-        ] as $code => $attackPercentages) {
+        // Early hard quests keep full enemy attack and add the level 1-5 flat bonus of one.
+        foreach (['frontier-1-hard', 'frontier-2-hard', 'frontier-3-hard', 'frontier-4-hard'] as $code) {
             [$guild, $party, $warrior] = $this->createParty(1800);
             $guild->forceFill(['hall_level' => 2])->save();
             $members = [$warrior];
@@ -492,10 +486,9 @@ class ExpeditionTest extends TestCase
             $id = $this->dispatch($party, (string) Str::uuid(), $code)->assertCreated()->json('data.id');
             $snapshot = Expedition::findOrFail($id)->input_snapshot;
             $expected = [];
-            foreach ($quest->enemy_formation as $index => $enemy) {
+            foreach ($quest->enemy_formation as $enemy) {
                 $combat = CombatRules::enemy($enemy, $quest->suggested_level, $quest->difficulty, turnBased: true);
-                $combat['attack'] = (int) round($combat['attack'] * $attackPercentages[$index] / 100)
-                    + ($quest->suggested_level <= 5 ? 1 : 2);
+                $combat['attack'] += 1;
                 $expected[] = [...$enemy, 'combat' => $combat];
             }
 
@@ -508,12 +501,12 @@ class ExpeditionTest extends TestCase
         $this->seed();
         Bus::fake();
         [$guild, $party] = $this->createParty(0);
-        $this->dispatch($party, (string) Str::uuid(), 'charcoal-road')->assertConflict()->assertJsonPath('code', 'quest_locked');
+        $this->dispatch($party, (string) Str::uuid(), 'frontier-4-easy')->assertConflict()->assertJsonPath('code', 'quest_locked');
         $guild->forceFill(['hall_level' => 2])->save();
         $key = (string) Str::uuid();
-        $this->dispatch($party, $key, 'stormline-survey')->assertConflict()->assertJsonPath('code', 'quest_locked');
+        $this->dispatch($party, $key, 'frontier-7-easy')->assertConflict()->assertJsonPath('code', 'quest_locked');
         $guild->forceFill(['hall_level' => 3])->save();
-        $this->dispatch($party, $key, 'stormline-survey')->assertCreated();
+        $this->dispatch($party, $key, 'frontier-7-easy')->assertCreated();
     }
 
     public function test_dispatch_survives_failed_queue_publication(): void
@@ -594,7 +587,7 @@ class ExpeditionTest extends TestCase
         return [$guild, $party, $id];
     }
 
-    private function dispatch(string $party, string $key, string $quest = 'cellar-sweep'): TestResponse
+    private function dispatch(string $party, string $key, string $quest = 'frontier-1-easy'): TestResponse
     {
         return $this->postJson('/api/v1/expeditions', ['party_id' => $party, 'quest_code' => $quest], ['Idempotency-Key' => $key]);
     }

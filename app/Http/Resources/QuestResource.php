@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Game\Combat\CombatRules;
 use App\Game\DungeonCatalog;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\EquipmentStats;
@@ -32,7 +31,7 @@ class QuestResource extends JsonResource
                     'name' => SiegeEquipment::SIGIL_NAME,
                     'rarity' => 'legendary',
                     'min' => 0,
-                    'max' => 9,
+                    'max' => SiegeEquipment::maxSigils(),
                 ],
             ];
         }
@@ -44,13 +43,9 @@ class QuestResource extends JsonResource
             );
         }
         $layout = $raid && ! $siege ? DungeonCatalog::laneLayout($this->code, true) : null;
-        $waves = $this->enemy_formation;
-        if ($raid && ! $siege) {
-            $waves = DungeonCatalog::laneWaves(array_map(
-                fn (array $wave): array => CombatRules::enemyFormation($wave, $this->suggested_level, 'normal', $this->code, turnBased: true),
-                $waves,
-            ), $layout, $this->resource->normalRaidCode() !== null, turnBased: true, suggestedLevel: $this->suggested_level);
-        }
+        $waves = $layout === null ? $this->enemy_formation : DungeonCatalog::raidWaves(
+            $this->code, $this->enemy_formation, $this->suggested_level, $this->resource->normalRaidCode() !== null,
+        );
 
         return [
             'code' => $this->code,
@@ -64,17 +59,18 @@ class QuestResource extends JsonResource
                 'waves' => array_map(static fn (array $wave): array => array_column($wave, 'name'), $waves),
                 'raid_size' => SiegeCatalog::SIZE,
                 'enrage_round' => SiegeCatalog::ENRAGE_TURN,
-                'enrage_initial_healing' => 25,
+                'enrage_initial_healing' => SiegeCatalog::ENRAGE_INITIAL_HEALING,
                 'siege_wipe_turn' => SiegeCatalog::WIPE_TURN,
             ] : ($raid ? [
                 'waves' => array_map(static fn (array $wave): array => array_column($wave, 'name'), $waves),
-                'raid_size' => 8,
+                'raid_size' => DungeonCatalog::RAID_SIZE,
                 'lane_plan' => array_intersect_key($layout, array_flip(['lanes', 'waves', 'pressure', 'additional_pressures', 'objective'])),
                 'enrage_round' => $waves[2][0]['combat']['enrage_round'] ?? null,
                 'enrage_initial_healing' => $waves[2][0]['combat']['enrage_initial_healing'] ?? null,
                 'marked_strike_damage' => DungeonCatalog::markedStrikeDamage($this->raid_hall_level),
                 'normal_cleared' => $this->resource->normalRaidCode() === null || (bool) $this->normal_cleared,
             ] : [])),
+            ...($this->party_issues !== null ? ['party_issues' => (object) $this->party_issues] : []),
             'loot' => $loot,
             'suggested_level' => $this->suggested_level,
             'victory_gold' => $gold['gold'],

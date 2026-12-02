@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
-use App\Game\Combat\CombatResult;
+use App\Game\Combat\FormationType;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\Roster\PartyKind;
 use App\Game\SiegeCatalog;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 #[Fillable(['name'])]
 class Guild extends Model
@@ -60,16 +63,23 @@ class Guild extends Model
                 : null;
         }
 
-        $activeResearch = $this->research_project === null ? null : ResearchCatalog::currentCode($this->research_project);
-        $activeResearchRank = ($this->research_ranks[$this->research_project] ?? 0) + 1;
+        $activeResearch = $this->research_project;
+        $activeResearchRank = ($this->research_ranks[$activeResearch] ?? 0) + 1;
+        $drillsRank = $this->formationDrillsRank();
 
         return [
             'level' => $hall->level,
             'max_level' => GuildHall::MAX_LEVEL,
             'roster_capacity' => $this->rosterCapacity(),
-            'advanced_formations_unlocked' => $this->formationDrillsRank() > 0,
-            'formation_drills_rank' => $this->formationDrillsRank(),
-            'research_in_progress' => ! isset(ResearchCatalog::PROJECTS[$activeResearch]) || ! $this->research_due_at?->isFuture() ? null : [
+            'advanced_formations_unlocked' => $drillsRank > 0,
+            'formation_drills_rank' => $drillsRank,
+            'formations' => array_map(static fn (FormationType $formation): array => [
+                'type' => $formation->value,
+                'required_rank' => $formation->requiredRank(),
+                'unlocked' => $formation->requiredRank() <= $drillsRank,
+                'slot_bonuses' => $formation->slotBonuses(),
+            ], FormationType::cases()),
+            'research_in_progress' => $activeResearch === null || ! $this->research_due_at?->isFuture() ? null : [
                 'name' => ResearchCatalog::PROJECTS[$activeResearch][0],
                 'rank' => $activeResearchRank,
                 'duration_seconds' => ResearchCatalog::rank($activeResearch, $activeResearchRank)['seconds'],
@@ -107,10 +117,7 @@ class Guild extends Model
                 ->where('code', 'not like', '%-hard')->orderBy('code')->limit(1)->get(['code', 'title', 'suggested_level'])->toArray();
         }
 
-        $won = $this->expeditions()->where('status', Expedition::COMPLETED)
-            ->where('outcome', CombatResult::VICTORY)
-            ->whereIn('quest_code', array_column(array_merge(...array_values($options)), 'code'))
-            ->distinct()->pluck('quest_code')->flip();
+        $won = $this->victoriousQuestCodes(array_column(array_merge(...array_values($options)), 'code'));
 
         $requirements = [];
         if ($hall->level === 2) {
@@ -133,7 +140,7 @@ class Guild extends Model
             $ranks[$this->research_project] = ($ranks[$this->research_project] ?? 0) + 1;
         }
 
-        return ResearchCatalog::currentRanks($ranks);
+        return $ranks;
     }
 
     public function researchEffect(string $code): int
@@ -186,6 +193,24 @@ class Guild extends Model
         return $this->hasMany(Expedition::class);
     }
 
+    /**
+     * @param  list<string>|null  $codes  limit the lookup to these quest codes
+     * @return Collection<string, int> quest codes this guild has won, as keys
+     */
+    public function victoriousQuestCodes(?array $codes = null): Collection
+    {
+        return $this->expeditions()->victorious()
+            ->when($codes !== null, static fn ($query) => $query->whereIn('quest_code', $codes))
+            ->distinct()->pluck('quest_code')->flip();
+    }
+
+    /** Load what the guild summary response needs: the roster size and the expeditions in progress. */
+    public function loadSummary(): static
+    {
+        return $this->loadCount('adventurers')->load(['pendingExpeditions' => static fn ($query) => $query
+            ->select(['id', 'guild_id', 'quest_code', 'started_at', 'due_at', 'input_snapshot'])]);
+    }
+
     public function pendingExpeditions(): HasMany
     {
         return $this->expeditions()->where('status', Expedition::PENDING)->orderBy('due_at')->orderBy('id');
@@ -215,5 +240,11 @@ class Guild extends Model
     public function parties(): HasMany
     {
         return $this->hasMany(Party::class);
+    }
+
+    /** @return EloquentCollection<int, Party> saved lineups of one kind, with members loaded for lineup checks */
+    public function lineups(PartyKind $kind): EloquentCollection
+    {
+        return $this->parties()->where('kind', $kind)->with('members.guild')->get();
     }
 }

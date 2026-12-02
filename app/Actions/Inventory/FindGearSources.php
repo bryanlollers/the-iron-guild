@@ -2,12 +2,10 @@
 
 namespace App\Actions\Inventory;
 
-use App\Game\Combat\CombatResult;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\WorkshopCatalog;
 use App\Game\Roster\Progression;
-use App\Models\Expedition;
 use App\Models\Guild;
 use App\Models\ItemDefinition;
 use App\Models\Quest;
@@ -22,11 +20,8 @@ final class FindGearSources
             && ($slot === null || $slot === $item['slot'])
             && ($class === null || in_array($class, $item['allowed_classes'], true))
             && ($rarity === null || $rarity === $item['rarity']);
-        $cleared = $guild->expeditions()->where('status', Expedition::COMPLETED)
-            ->where('outcome', CombatResult::VICTORY)->where('quest_code', 'like', 'raid-%')
-            ->distinct()->pluck('quest_code')->flip();
-        $quests = Quest::query()->where(static fn ($query) => $query->whereNull('raid_hall_level')
-            ->orWhereIn('raid_hall_level', GuildHall::raidUnlockLevels()))
+        $cleared = $guild->victoriousQuestCodes();
+        $quests = Quest::query()->dispatchable()
             ->orderBy('suggested_level')->orderBy('code')->get(['code', 'title', 'suggested_level', 'difficulty', 'raid_hall_level', 'loot_table']);
 
         $sources = [];

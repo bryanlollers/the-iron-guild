@@ -10,7 +10,7 @@ final class EquipmentSalvage
     public static function reward(InventoryItem $item): array
     {
         $type = $item->definition->equipment_type
-            ?? ($item->equipmentSlot() === 'charm' ? EquipmentType::Charm : EquipmentType::Sword);
+            ?? ($item->slot === 'charm' ? EquipmentType::Charm : EquipmentType::Sword);
         $quantity = match ($item->definition->effectiveRarity()) {
             'common', 'uncommon' => 1,
             'rare', 'epic' => 2,

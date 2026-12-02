@@ -14,8 +14,8 @@ class InventoryItemResource extends JsonResource
         return [
             'id' => (string) $this->id,
             'item_code' => $this->item_code,
-            ...$this->definition->equipmentDetails((bool) $this->legacy_eligibility),
-            'slot' => $this->resource->equipmentSlot(),
+            ...$this->definition->equipmentDetails(),
+            'slot' => $this->slot,
             'equipment_type' => $type?->value,
             'bonuses' => $this->resource->bonuses(),
             'combat_power_preview' => $this->whenHas('combat_power_preview'),

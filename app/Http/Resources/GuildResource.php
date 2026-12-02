@@ -9,9 +9,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class GuildResource extends JsonResource
 {
+    /** Expects Guild::loadSummary() to have loaded the roster count and pending expeditions. */
     public function toArray(Request $request): array
     {
-        $pending = $this->resource->pendingExpeditions()->get(['id', 'quest_code', 'started_at', 'due_at', 'input_snapshot']);
+        $pending = $this->pendingExpeditions;
         $next = $pending->first();
 
         return [
@@ -19,7 +20,7 @@ class GuildResource extends JsonResource
             'name' => $this->name,
             'achievement_title' => TrackAchievements::title($this->achievement_title),
             'gold' => $this->gold,
-            'roster_count' => $this->adventurers_count ?? $this->resource->adventurers()->count(),
+            'roster_count' => $this->adventurers_count,
             'active_expedition_id' => $next === null ? null : (string) $next->id,
             'active_expedition_quest_code' => $next?->quest_code,
             'active_expeditions' => $pending->map(static fn ($expedition): array => [

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Game\Combat\CombatResult;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -25,6 +27,22 @@ class Expedition extends Model
             'input_snapshot' => 'array',
             'reward_summary' => 'array',
         ];
+    }
+
+    public function scopeVictorious(Builder $query): Builder
+    {
+        return $query->where('status', self::COMPLETED)->where('outcome', CombatResult::VICTORY);
+    }
+
+    /** @return list<string> item codes granted by this expedition's rewards */
+    public function rewardItemCodes(): array
+    {
+        $rewards = $this->reward_summary ?? [];
+
+        return array_values(array_unique([
+            ...(isset($rewards['loot']['item_code']) ? [$rewards['loot']['item_code']] : []),
+            ...array_column($rewards['siege_loot'] ?? [], 'item_code'),
+        ]));
     }
 
     public function journal(): HasOne

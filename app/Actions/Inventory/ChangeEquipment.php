@@ -3,6 +3,7 @@
 namespace App\Actions\Inventory;
 
 use App\Game\Guild\GuildConflict;
+use App\Game\Inventory\EquipmentSlot;
 use App\Models\Adventurer;
 use App\Models\Guild;
 use App\Models\InventoryItem;
@@ -29,7 +30,7 @@ class ChangeEquipment
 
     public function handle(Guild $guild, string $adventurerId, string $slot, ?string $itemId): Adventurer
     {
-        if (! in_array($slot, ['weapon', 'body', 'charm'], true)) {
+        if (EquipmentSlot::tryFrom($slot) === null) {
             throw ValidationException::withMessages(['slot' => 'Choose a weapon, armor, or accessory slot.']);
         }
 
@@ -41,7 +42,7 @@ class ChangeEquipment
                 throw new GuildConflict('adventurer_busy', 'Equipment is locked while the adventurer is away.');
             }
 
-            $slotItems = $adventurer->equipment()->whereIn('slot', $slot === 'charm' ? ['charm', 'accessory'] : [$slot]);
+            $slotItems = $adventurer->equipment()->where('slot', $slot);
             if ($itemId === null) {
                 $slotItems->update(['equipped_adventurer_id' => null]);
 
@@ -93,7 +94,7 @@ class ChangeEquipment
 
     public function previewStashItem(Adventurer $adventurer, InventoryItem $item, int $currentPower): ?array
     {
-        if (! $this->supportsClass($adventurer, $item) || $adventurer->level() < $item->minimumLevel()) {
+        if (! $this->supportsClass($adventurer, $item) || $adventurer->level() < $item->definition->minimumLevel()) {
             return null;
         }
 
@@ -105,21 +106,21 @@ class ChangeEquipment
     /** @return Collection<int, InventoryItem> */
     private function projectedLoadout(Adventurer $adventurer, InventoryItem $item): Collection
     {
-        $slot = $item->equipmentSlot();
+        $slot = $item->slot;
 
         return $adventurer->equipment
-            ->reject(static fn (InventoryItem $equipped): bool => $equipped->equipmentSlot() === $slot)
+            ->reject(static fn (InventoryItem $equipped): bool => $equipped->slot === $slot)
             ->push($item);
     }
 
     private function validateItem(Adventurer $adventurer, InventoryItem $item, string $slot): void
     {
-        if ($item->equipmentSlot() !== $slot || ! $this->supportsClass($adventurer, $item)) {
+        if ($item->slot !== $slot || ! $this->supportsClass($adventurer, $item)) {
             throw ValidationException::withMessages(['item_id' => 'That item is incompatible with this class or slot.']);
         }
 
-        if ($adventurer->level() < $item->minimumLevel()) {
-            throw ValidationException::withMessages(['item_id' => 'This equipment requires adventurer level '.$item->minimumLevel().'.']);
+        if ($adventurer->level() < $item->definition->minimumLevel()) {
+            throw ValidationException::withMessages(['item_id' => 'This equipment requires adventurer level '.$item->definition->minimumLevel().'.']);
         }
     }
 

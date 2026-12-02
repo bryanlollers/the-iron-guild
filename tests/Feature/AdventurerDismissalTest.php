@@ -45,7 +45,7 @@ final class AdventurerDismissalTest extends TestCase
         $first = $guild->adventurers()->create(['name' => 'Ari', 'class_code' => 'ranger']);
         $last = $guild->adventurers()->create(['name' => 'Iona', 'class_code' => 'mage']);
         $sword = DB::table('inventory_items')->insertGetId([
-            'guild_id' => $guild->id, 'item_code' => 'iron-sidearm', 'slot' => 'weapon',
+            'guild_id' => $guild->id, 'item_code' => 'frontier-1-0-sword', 'slot' => 'weapon',
             'equipped_adventurer_id' => $adventurer->id,
         ]);
         $main = $this->postJson('/api/v1/parties', [
@@ -64,7 +64,7 @@ final class AdventurerDismissalTest extends TestCase
         $outsider->guild()->create(['name' => 'Outsiders']);
         $this->actingAs($outsider)->deleteJson($url, ['confirmation' => 'DISMISS'])->assertNotFound();
         $this->actingAs($owner);
-        $expedition = $this->postJson('/api/v1/expeditions', ['quest_code' => 'cellar-sweep', 'party_id' => $solo], [
+        $expedition = $this->postJson('/api/v1/expeditions', ['quest_code' => 'frontier-1-easy', 'party_id' => $solo], [
             'Idempotency-Key' => (string) Str::uuid(),
         ])->assertCreated()->json('data.id');
         $this->deleteJson($url, ['confirmation' => 'DISMISS'])->assertConflict()->assertJsonPath('code', 'adventurer_busy');

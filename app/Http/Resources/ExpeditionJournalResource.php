@@ -6,47 +6,42 @@ use App\Game\Combat\CombatSimulator;
 use App\Models\ItemDefinition;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 class ExpeditionJournalResource extends JsonResource
 {
+    /** @param Collection<string, ItemDefinition> $definitions the reward item definitions, keyed by code */
+    public function __construct(mixed $resource, private readonly Collection $definitions)
+    {
+        parent::__construct($resource);
+    }
+
     public function toArray(Request $request): array
     {
         $rewards = $this->reward_summary;
         $loot = $rewards['loot'] ?? null;
-        if ($loot !== null && ($definition = ItemDefinition::find($loot['item_code'])) !== null) {
-            $rewards['loot']['equipment'] = $definition->equipmentDetails(($this->input_snapshot['loot_table'] ?? null) === null);
+        if ($loot !== null && ($definition = $this->definitions->get($loot['item_code'])) !== null) {
+            $rewards['loot']['equipment'] = $definition->equipmentDetails();
         }
         if (! empty($rewards['siege_loot'])) {
-            $definitions = ItemDefinition::whereKey(array_column($rewards['siege_loot'], 'item_code'))->get()->keyBy('code');
             foreach ($rewards['siege_loot'] as &$drop) {
-                $definition = $definitions->get($drop['item_code']);
+                $definition = $this->definitions->get($drop['item_code']);
                 if ($definition !== null) {
                     $drop['equipment'] = $definition->equipmentDetails();
                 }
             }
             unset($drop);
         }
-        $combatModel = CombatSimulator::modelName((int) $this->ruleset_version);
-        $events = array_map(static function (array $event) use ($combatModel): array {
-            if ($event['kind'] === 'wave') {
-                $event['text'] = preg_replace('/(^Wave \d+: |, )(\d+) (?:\?|\x{00B7}) /u', '$1$2'." \u{00D7} ", $event['text']);
-            }
-            if ($combatModel === 'turn-based' && $event['kind'] === 'enrage') {
-                $event['text'] = str_replace('Each round, damage to the raid increases and healing weakens.', 'Each pulse deals more damage to the raid and weakens healing.', $event['text']);
-            }
-
-            return $event;
-        }, $this->journal->events);
         $replay = $this->journal->replay;
 
         return [
             'expedition_id' => (string) $this->id,
             'schema_version' => $this->journal->schema_version,
-            'combat_model' => $combatModel,
+            'combat_model' => CombatSimulator::modelName((int) $this->ruleset_version),
             'replay_available' => $replay !== null,
             ...($replay === null ? [] : ['battle_waves' => $this->battleWaves($replay)]),
             'outcome' => $this->outcome,
-            'events' => $events,
+            'events' => $this->journal->events,
             'rewards' => $rewards,
             'combatants' => $this->combatants($this->input_snapshot),
         ];

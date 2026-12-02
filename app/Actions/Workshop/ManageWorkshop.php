@@ -5,11 +5,13 @@ namespace App\Actions\Workshop;
 use App\Actions\Guild\GuildNotifications;
 use App\Actions\Guild\TrackAchievements;
 use App\Actions\Guild\UpgradeHall;
+use App\Actions\Inventory\MaterialStash;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\WorkshopCatalog;
 use App\Models\Guild;
+use App\Models\ItemDefinition;
 use App\Models\WorkshopJob;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,72 @@ final class ManageWorkshop
 {
     private const BASE_WAITING_LIMIT = 2;
 
-    public function __construct(private UpgradeHall $upgrades, private TrackAchievements $achievements) {}
+    /** Job kinds that occupy the workshop queue; sigil exchange receipts share the table but not the queue. */
+    private const QUEUE_KINDS = ['process', 'forge'];
+
+    private const RECENT_JOBS = 6;
+
+    public function __construct(
+        private UpgradeHall $upgrades,
+        private TrackAchievements $achievements,
+        private MaterialStash $materials,
+    ) {}
+
+    /** The workshop screen: recipes up to the hall's level cap, processing options, stock, and the job queue. */
+    public function board(Guild $guild, ?int $level, bool $readyOnly): array
+    {
+        $guild = $this->upgrades->completeDue($guild);
+        $this->completeDue($guild);
+        $guild->refresh();
+
+        $cap = GuildHall::questCap($guild->hall()->level);
+        $level = min($cap, $level ?? $cap);
+        $catalog = WorkshopCatalog::materials();
+        $processing = WorkshopCatalog::processing();
+        $processDiscount = $guild->researchEffect('process_time');
+        $forgeDiscount = $guild->researchEffect('forge_time');
+        $goldDiscount = $guild->researchEffect('forge_gold');
+        $stock = $this->materials->quantities($guild, [...array_keys($catalog), ...array_keys($processing)]);
+        $jobs = $this->pendingJobs($guild)->concat($guild->workshopJobs()->whereIn('kind', self::QUEUE_KINDS)
+            ->whereNotNull('completed_at')->orderByDesc('completed_at')->orderByDesc('id')->limit(self::RECENT_JOBS)->get());
+        $recipes = WorkshopCatalog::recipes($level);
+        if ($readyOnly) {
+            $recipes = [];
+            for ($itemLevel = $cap; $itemLevel >= 1; $itemLevel--) {
+                foreach (WorkshopCatalog::recipes($itemLevel) as $recipe) {
+                    if ($guild->gold >= ResearchCatalog::adjust($recipe['gold'], -$goldDiscount)
+                        && collect($recipe['inputs'])->every(static fn (int $quantity, string $code): bool => $stock->get($code, 0) >= $quantity)) {
+                        $recipes[] = $recipe;
+                    }
+                }
+            }
+        }
+
+        return [
+            'cap' => $cap, 'level' => $level, 'gold' => $guild->gold, 'stock' => (object) $stock->all(),
+            'ready_only' => $readyOnly,
+            'processing' => array_values(array_map(static fn (array $entry): array => [
+                ...$entry, 'minutes' => ResearchCatalog::adjust($entry['minutes'] * 60, -$processDiscount) / 60,
+            ], array_filter($processing, static fn (array $entry): bool => $entry['minimum_level'] <= $cap))),
+            'batch_sizes' => WorkshopCatalog::BATCH_SIZES,
+            'recipes' => array_values(array_map(static function (array $recipe) use ($catalog, $forgeDiscount, $goldDiscount): array {
+                $item = (new ItemDefinition)->forceFill($recipe['item']);
+                $inputs = [];
+                foreach ($recipe['inputs'] as $code => $quantity) {
+                    $inputs[] = ['code' => $code, 'name' => $catalog[$code]['name'], 'quantity' => $quantity];
+                }
+
+                return [
+                    'code' => $item->code, 'slot' => $item->slot,
+                    ...$item->equipmentDetails(),
+                    'inputs' => $inputs, 'gold' => ResearchCatalog::adjust($recipe['gold'], -$goldDiscount),
+                    'minutes' => ResearchCatalog::adjust($recipe['minutes'] * 60, -$forgeDiscount) / 60,
+                ];
+            }, $recipes)),
+            'waiting_limit' => $this->waitingLimit($guild),
+            'jobs' => $jobs->map(static fn (WorkshopJob $job): array => $job->summary())->values(),
+        ];
+    }
 
     public function waitingLimit(Guild $guild): int
     {
@@ -97,7 +164,7 @@ final class ManageWorkshop
         return DB::transaction(function () use ($guild, $id, $cancel): WorkshopJob {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->id);
             $this->settleLocked($guild);
-            $job = $guild->workshopJobs()->whereIn('kind', ['process', 'forge'])->findOrFail($id);
+            $job = $guild->workshopJobs()->whereIn('kind', self::QUEUE_KINDS)->findOrFail($id);
             if ($cancel && $job->cancelled_at !== null) {
                 return $job;
             }
@@ -109,9 +176,7 @@ final class ManageWorkshop
                 throw new GuildConflict('workshop_job_locked', 'Only waiting jobs can be changed.');
             }
             if ($cancel) {
-                foreach ($job->reserved_cost['materials'] as $material => $quantity) {
-                    $this->addMaterial($guild, $material, $quantity);
-                }
+                $this->materials->add($guild, $job->reserved_cost['materials']);
                 if ($job->reserved_cost['gold'] > 0) {
                     $guild->gold += $job->reserved_cost['gold'];
                     $guild->save();
@@ -138,7 +203,7 @@ final class ManageWorkshop
     /** @return Collection<int, WorkshopJob> */
     private function pendingJobs(Guild $guild): Collection
     {
-        return $guild->workshopJobs()->whereIn('kind', ['process', 'forge'])->pending()->orderBy('due_at')->orderBy('id')->get();
+        return $guild->workshopJobs()->whereIn('kind', self::QUEUE_KINDS)->pending()->orderBy('due_at')->orderBy('id')->get();
     }
 
     private function process(Guild $guild, array $request): array
@@ -152,7 +217,7 @@ final class ManageWorkshop
         return [
             ['material_code' => $recipe['output'], 'name' => $recipe['output_name'], 'quantity' => $quantity],
             ResearchCatalog::adjust($recipe['minutes'] * 60, -$guild->researchEffect('process_time')) * $quantity,
-            [$recipe['material'] => 2 * $quantity], 0,
+            [$recipe['material'] => WorkshopCatalog::PROCESS_INPUT_PER_OUTPUT * $quantity], 0,
         ];
     }
 
@@ -180,31 +245,11 @@ final class ManageWorkshop
         if ($guild->gold < $gold) {
             throw new GuildConflict('insufficient_gold', 'The guild cannot afford this recipe.');
         }
-        $materials = DB::table('guild_materials')->where('guild_id', $guild->id);
-        $stock = (clone $materials)->whereIn('material_code', array_keys($inputs))->pluck('quantity', 'material_code');
-        foreach ($inputs as $code => $quantity) {
-            if (($stock[$code] ?? 0) < $quantity) {
-                throw new GuildConflict('insufficient_materials', 'The stash is missing ingredients for this recipe.');
-            }
-        }
-        foreach ($inputs as $code => $quantity) {
-            if ((int) $stock[$code] === $quantity) {
-                (clone $materials)->where('material_code', $code)->delete();
-            } else {
-                (clone $materials)->where('material_code', $code)->decrement('quantity', $quantity);
-            }
-        }
+        $this->materials->remove($guild, $inputs, 'insufficient_materials', 'The stash is missing ingredients for this recipe.');
         if ($gold > 0) {
             $guild->gold -= $gold;
             $guild->save();
         }
-    }
-
-    private function addMaterial(Guild $guild, string $material, int $quantity): void
-    {
-        $key = ['guild_id' => $guild->id, 'material_code' => $material];
-        $stock = DB::table('guild_materials')->where($key)->value('quantity') ?? 0;
-        DB::table('guild_materials')->updateOrInsert($key, ['quantity' => $stock + $quantity]);
     }
 
     private function settleLocked(Guild $guild): void
@@ -218,7 +263,7 @@ final class ManageWorkshop
                 DB::table('item_definitions')->upsert([$item], ['code'], ['code']);
                 DB::table('inventory_items')->insert(['guild_id' => $guild->id, 'item_code' => $item['code'], 'slot' => $item['slot']]);
             } else {
-                $this->addMaterial($guild, $output['material_code'], $output['quantity']);
+                $this->materials->add($guild, [$output['material_code'] => $output['quantity']]);
             }
             $job->completed_at = $now;
             $job->save();
@@ -234,6 +279,6 @@ final class ManageWorkshop
             $multiple ? 'Workshop Jobs Complete' : ($forged ? 'Equipment Crafted' : 'Materials Processed'),
             $multiple ? $jobs->count().' jobs finished. Their outputs were added to the stash.' : $last->output['name'].' was added to the stash.',
             $forged ? '/inventory' : '/workshop?tab=process');
-        $this->achievements->board($guild, 'Workshop');
+        $this->achievements->record($guild, 'Workshop');
     }
 }

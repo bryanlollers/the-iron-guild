@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Game\Combat\FormationType;
+use App\Game\Roster\PartyKind;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +13,7 @@ class SavePartyRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:60'],
-            'kind' => ['sometimes', 'in:quest,raid,siege'],
+            'kind' => ['sometimes', Rule::enum(PartyKind::class)],
             'formation_type' => ['sometimes', 'required', Rule::enum(FormationType::class)],
             'second_formation_type' => ['sometimes', 'required', Rule::enum(FormationType::class)],
             'first_party_size' => ['required_with:second_formation_type', 'integer', 'between:0,4'],

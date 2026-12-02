@@ -147,6 +147,28 @@ final class CombatPower
         return self::measures($class, $profile, $level, updatedSkills: $attackHealing);
     }
 
+    /**
+     * HP adjusted for the share of incoming damage the adventurer avoids or mitigates, before skills.
+     * Used to compare how long adventurers hold the line; it does not change Combat Power.
+     */
+    public static function durability(array $stats, int $level): int
+    {
+        [$physicalDamage, $magicDamage] = self::damageTaken($stats, $level);
+
+        return (int) round($stats['max_hp'] / ((.7 * $physicalDamage + .3 * $magicDamage) * (1 - ($stats['damage_reduction'] ?? 0) / 100)));
+    }
+
+    /** @return array{float, float} the physical and magic damage fractions taken per hit */
+    private static function damageTaken(array $stats, int $level): array
+    {
+        $defenseScale = 24 + $level;
+        $physicalDamage = (1 - $stats['evasion'] / 10000) / (1 + $stats['defense'] / $defenseScale);
+        $physicalDamage *= 1 - ($stats['block_chance'] ?? 0) / 10000 * CombatRules::BLOCK_REDUCTION / 100;
+        $magicDamage = 1 / (1 + $stats['magic_defense'] / $defenseScale);
+
+        return [$physicalDamage, $magicDamage];
+    }
+
     private static function measures(AdventurerClass $class, array $profile, int $level, bool $updatedSkills = false): array
     {
         $stats = $profile['derived'];
@@ -156,10 +178,7 @@ final class CombatPower
         if (! $magic) {
             $attack *= 1.3 / (1.3 - .003 * ($stats['armor_penetration'] ?? 0));
         }
-        $defenseScale = 24 + $level;
-        $physicalDamage = (1 - $stats['evasion'] / 10000) / (1 + $stats['defense'] / $defenseScale);
-        $physicalDamage *= 1 - ($stats['block_chance'] ?? 0) / 10000 * CombatRules::BLOCK_REDUCTION / 100;
-        $magicDamage = 1 / (1 + $stats['magic_defense'] / $defenseScale);
+        [$physicalDamage, $magicDamage] = self::damageTaken($stats, $level);
         $survival = $stats['max_hp'] / ((.7 * $physicalDamage + .3 * $magicDamage) * (1 - ($stats['damage_reduction'] ?? 0) / 100));
         $healing = $stats['healing'] ?? 0;
 

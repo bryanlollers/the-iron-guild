@@ -16,7 +16,7 @@ class GuildController extends Controller
     {
         $guild = $upgrade->completeDue($request->user()->guild()->firstOrFail());
 
-        return (new GuildResource($guild->loadCount('adventurers')))->response()->setStatusCode(200);
+        return (new GuildResource($guild->loadSummary()))->response()->setStatusCode(200);
     }
 
     public function activity(RosterPageRequest $request, UpgradeHall $upgrade): JsonResponse

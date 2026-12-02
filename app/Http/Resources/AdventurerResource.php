@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Game\Combat\CombatPower;
 use App\Game\Roster\Progression;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -27,6 +28,7 @@ class AdventurerResource extends JsonResource
             'traits' => $profile['traits'],
             'combat_profile' => $profile,
             ...$this->resource->combatPowerBreakdown($profile),
+            'durability' => CombatPower::durability($profile['derived'], $level),
             'stats' => $this->resource->effectiveStats(),
             'busy' => (bool) $this->busy,
             'recovering_until' => $this->resource->recoveryDeadline()?->toISOString(),

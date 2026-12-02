@@ -18,6 +18,8 @@ interface Page<T, Meta = { next_cursor: string | null }> {
 interface RequestOptions {
   idempotencyKey?: string
   signal?: AbortSignal
+  /** Set false for endpoints that return their payload without a `data` envelope. */
+  envelope?: boolean
 }
 
 export function request<T>(
@@ -76,7 +78,7 @@ export async function request<T>(
     throw new ApiError(response.status, payload.message, payload.errors)
   }
 
-  return paginated ? payload : payload.data
+  return paginated || options?.envelope === false ? payload : payload.data
 }
 
 export function messageFor(failure: unknown): string {
