@@ -49,7 +49,7 @@ export function QuestBoard({
   const loadRaids = useCallback(
     async (signal: AbortSignal): Promise<[Quest[], Quest[]]> =>
       Promise.all([questApi.raids('normal', signal), hardUnlocked ? questApi.raids('hard', signal) : []]),
-    [hardUnlocked, activeExpeditionKey],
+    [hardUnlocked, activeExpeditionKey, guild.hall.level],
   )
 
   const loadSiege = useCallback(
@@ -155,6 +155,7 @@ export function QuestBoard({
     !isAway(selectedParty) &&
     !hallLocked(dispatchQuest, guild.hall.level) &&
     !isRecovering(selectedParty, now) &&
+    (!raid || dispatchQuest.party_issues !== undefined) &&
     !lineupIssue(selectedParty, dispatchQuest)
 
   function chooseParty(quest: Quest) {
@@ -166,6 +167,8 @@ export function QuestBoard({
     setSwapLanes(false)
     setFailure('')
     setDispatchQuestCode(quest.code)
+    retryContracts()
+    refreshParties()
     dialog.current?.showModal()
   }
 
@@ -495,6 +498,7 @@ export function QuestBoard({
               {parties?.map((party) => {
                 const recovering = isRecovering(party, now)
                 const away = isAway(party)
+                const issue = dispatchQuest ? lineupIssue(party, dispatchQuest) : undefined
                 return (
                   <option
                     key={party.id}
@@ -502,17 +506,28 @@ export function QuestBoard({
                     disabled={
                       away ||
                       recovering ||
-                      (dispatchQuest !== undefined && Boolean(lineupIssue(party, dispatchQuest)))
+                      Boolean(issue)
                     }
                   >
                     {party.name}
                     {dispatchQuest?.raid_size ? ' (' + party.members.length + '/' + dispatchQuest.raid_size + ')' : ''}
                     {away ? ' · Members Away' : recovering ? ' · Recovering' : ''}
+                    {issue ? ' · ' + issue : ''}
                   </option>
                 )
               })}
             </select>
           </label>
+          {raid && dispatchQuest && !loading && dispatchQuest.party_issues === undefined && (
+            <p className="text-sm text-red-300" role="alert">
+              Lineup eligibility is unavailable. Refresh the contract before dispatching.
+            </p>
+          )}
+          {dispatchQuest && selectedParty && lineupIssue(selectedParty, dispatchQuest) && (
+            <p className="text-sm text-red-300" role="alert">
+              {lineupIssue(selectedParty, dispatchQuest)}
+            </p>
+          )}
           {lanePlan && (
             <div className="parchment-inset space-y-2 px-3 py-2 text-sm">
               {lanePlan.lanes.map((lane, index) => {
