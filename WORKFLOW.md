@@ -38,7 +38,7 @@ Combine stages for small tasks, but don't skip their responsibilities. Go back a
 
 **Review.** Check the full diff against requirements, ownership, contracts, types, state synchronization, security, data integrity, and removed code. Fix introduced defects before claiming completion.
 
-**Verify.** Use the authorized methods (static review, typecheck, build, unit/feature tests, UI check). A successful build doesn't prove correct behavior. On failure: find whether the code, test, or environment is wrong, fix the root cause within scope, and rerun if authorized.
+**Verify.** Treat executable verification as a consolidated backlog-wide phase rather than a per-task requirement. Complete all actionable implementation, refactoring, remediation, documentation reconciliation, and static reviews before beginning executable verification. Deferred verification does not prevent task completion or progression to subsequent backlog tasks. Once authorized, execute the applicable verification suite, remediate confirmed failures, and rerun affected checks.
 
 **Report.** See AGENTS.md §11 and the status terms below.
 
