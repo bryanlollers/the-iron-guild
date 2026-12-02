@@ -12,6 +12,7 @@ Before any task, read:
 | [BEST_PRACTICES.md](./BEST_PRACTICES.md) | Technical standards for this stack |
 | [docs/developer/ARCHITECTURE.md](docs/developer/ARCHITECTURE.md) | Module ownership, expedition lifecycle, frontend structure |
 | `.agents/skills/*` | Domain skill for the files being changed (see WORKFLOW.md §8) |
+| [.agents/harness/README.md](.agents/harness/README.md) | Session continuity: active-task state, checkpoints, recovery |
 
 Apply them in proportion to the task's size and risk. If a required document is missing, stop the affected work and report it.
 
@@ -25,7 +26,7 @@ Apply them in proportion to the task's size and risk. If a required document is 
 
 Skills and WORKFLOW.md follow this file and grant no additional permissions.
 
-**Authorization must name the specific action or scope.** Silence, tool access, earlier unrelated approvals, and agent-generated plans are not authorization. Approving a plan authorizes only the restricted actions it explicitly lists. Existing non-compliant code is not a precedent.
+**Authorization must name the specific action or scope.** Silence, tool access, earlier unrelated approvals, agent-generated plans, and harness checkpoints or state are not authorization. Approving a plan authorizes only the restricted actions it explicitly lists. Existing non-compliant code is not a precedent.
 
 When a conflict, missing authorization, or a significant security or data-integrity risk appears: stop the affected work, explain it, ask, and continue only independent authorized work.
 
@@ -86,6 +87,7 @@ Protected: `AGENTS.md`, `BEST_PRACTICES.md`, `WORKFLOW.md`, `VIOLATIONS.md`, `do
 - Do not create, edit, rename, move, or delete them without authorization.
 - Do not reword, shorten, or reinterpret rules during unrelated work, or sync one governing file to another automatically.
 - When an edit is authorized: read the whole file, change only what was approved, keep everything else, check for conflicts, and show the diff.
+- `.agents/harness/state/` and `.agents/harness/checkpoints/` are working records, not governing files; agents update them during their tasks. The rest of `.agents/harness/` is governing.
 
 Rules are never changed to fit an implementation. The implementation is changed to fit the rules.
 

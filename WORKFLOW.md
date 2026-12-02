@@ -118,6 +118,6 @@ When a task spans domains, complete them in this order, finishing each before st
 | Rules handoff note | game-systems | Changed definitions, snapshot fields, ruleset version, values the API must expose, docs to update |
 | API contract note | backend | Method and path, request and response fields with types, status and error codes, idempotency |
 
-The next domain starts from the note, not from guesses. The reviewer must give a verdict before a task is reported as Implementation complete.
+Handoff notes are recorded in the task's harness checkpoint (`.agents/harness/README.md`). The next domain starts from the note, not from guesses. The reviewer must give a verdict before a task is reported as Implementation complete.
 
 **Understand before designing. Design before implementing. Review before verifying. Report only what has been established.**

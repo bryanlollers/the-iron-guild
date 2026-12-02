@@ -6,6 +6,8 @@
 .phpactor.json
 .phpunit.result.cache
 opencode.json
+/.agents/harness/checkpoints/
+/.agents/harness/state/
 /.codex/
 /.cursor/
 /.idea
