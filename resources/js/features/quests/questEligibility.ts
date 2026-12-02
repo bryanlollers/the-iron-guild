@@ -16,5 +16,7 @@ export function hallLocked(quest: Quest, hallLevel: number): boolean {
 
 /** The server's reason this saved lineup cannot be dispatched to the encounter, if any. */
 export function lineupIssue(party: Party, quest: Quest): string | undefined {
-  return quest.party_issues?.[party.id]
+  if (quest.raid_size === undefined) return undefined
+  const issue = quest.party_issues?.[party.id]
+  return issue === undefined ? 'Lineup eligibility has not been assessed. Refresh availability.' : (issue ?? undefined)
 }

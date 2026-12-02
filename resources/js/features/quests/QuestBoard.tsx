@@ -98,7 +98,7 @@ export function QuestBoard({
   const error = contractError || partyError
   const partyName = siege ? 'Siege Group' : raid ? 'Raid Group' : 'Party'
   const requirements = (quest: Quest) =>
-    `Requires ${quest.raid_size} adventurers, all level ${quest.suggested_level} or higher.`
+    `Requires ${quest.raid_size} adventurers, all level ${quest.suggested_level}${siege ? '' : ' or higher'}.`
   const dialog = useRef<HTMLDialogElement>(null)
   const [dispatchQuestCode, setDispatchQuestCode] = useState<string>()
   const [selected, setSelected] = useState('')
@@ -155,7 +155,6 @@ export function QuestBoard({
     !isAway(selectedParty) &&
     !hallLocked(dispatchQuest, guild.hall.level) &&
     !isRecovering(selectedParty, now) &&
-    (!raid || dispatchQuest.party_issues !== undefined) &&
     !lineupIssue(selectedParty, dispatchQuest)
 
   function chooseParty(quest: Quest) {
@@ -176,6 +175,7 @@ export function QuestBoard({
     if (!hasMore || loading || dispatching || error) return
 
     setFailure('')
+    retryContracts()
     loadMore()
   }
 

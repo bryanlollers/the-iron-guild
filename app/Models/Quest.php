@@ -67,14 +67,12 @@ class Quest extends Model
         return $this->partyKindIssue($party) ?? $this->lineupShapeIssue($party);
     }
 
-    /** @param iterable<Party> $parties @return array<string, string> lineup issues keyed by party id */
+    /** @param iterable<Party> $parties @return array<string, string|null> assessed lineup issues keyed by party id */
     public function partyIssues(iterable $parties): array
     {
         $issues = [];
         foreach ($parties as $party) {
-            if (($issue = $this->lineupIssue($party)) !== null) {
-                $issues[(string) $party->id] = $issue;
-            }
+            $issues[(string) $party->id] = $this->lineupIssue($party);
         }
 
         return $issues;
