@@ -2,6 +2,45 @@
 
 This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
 
+# v0.3.10 — Remediation and Rules Consistency
+
+Released 2026-12-03.
+
+This release completes the backend and frontend remediation backlog and aligns raids, sieges, equipment and the Workshop with their authoritative rules.
+
+## Added
+
+- Auto-Fill Party proposes adventurers for empty slots while keeping your selections in place.
+- The Gear Sources tab covers item levels up to 75 and lists Siege and Sigil exchange sources.
+
+## Changed
+
+- Raid durations and rewards follow updated level brackets. See the [dungeon boss catalog](docs/player/DUNGEON_BOSSES.md).
+- Quest base durations follow eight level brackets, from one minute to three hours.
+- Any number of quest expeditions can run at once as long as they share no adventurers.
+- Workshop processing supports batches of 1, 2, 4, 8, 16, 32 or 64 outputs.
+- Recovery scales with adventurer level, from 5 minutes at level 1 to 60 minutes at level 60. Field Medicine shortens it by 5%, 10% or 15%.
+- Defeat grants half the XP recorded at dispatch, rounded down.
+- Raid and siege dispatch requires an explicit lineup eligibility check, and contract eligibility refreshes when you select a lineup.
+- The Hard raid survival achievement is now Eight Strong.
+
+## Fixed
+
+- Accessory is the equipment slot for charms, signets, foci, brooches and reliquaries again.
+- Saving a raid or siege group and recruiting now complete a due Guild Hall upgrade first, so the new Hall level applies immediately.
+- Historical siege results display without invented wave totals.
+- Historical expeditions keep the combat power recorded at dispatch.
+
+## Removed
+
+- Removed the Refresh Availability button from the dispatch dialog. Reopen the dialog to check again.
+- Removed legacy compatibility data and the prior-rules item eligibility flag.
+- Removed the named early quest equipment list in favor of per-quest item pools.
+
+## Deployment
+
+This release includes database migrations. Deploy with `make deploy-migrate`.
+
 # v0.3.9 — Stability and Architecture Improvements
 
 This release focuses on application stability, frontend architecture, request efficiency and technical debt remediation.
