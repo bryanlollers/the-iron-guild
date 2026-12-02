@@ -30,16 +30,15 @@ export interface GearSources {
   available_item_levels: number[]
   hall_level: number
   workshop_hall_level: number
-  sources: {
+  sources: ({
     code: string
     title: string
-    kind: 'quest' | 'raid' | 'siege' | 'exchange'
     mode: 'easy' | 'normal' | 'hard' | null
     suggested_level: number
     hall_level: number
     needs_normal_clear: boolean
     items: SourceItem[]
-  }[]
+  } & ({ kind: 'quest' | 'raid' | 'siege' } | { kind: 'exchange'; exchange_cost: number }))[]
   recipes: SourceItem[]
 }
 

@@ -123,7 +123,7 @@ export function GearSourceLookup() {
                 </p>
 
                 {source.kind === 'exchange' && (
-                  <p className="text-sm text-stone-300">5 Iron Crown Sigils per equipment</p>
+                  <p className="text-sm text-stone-300">{source.exchange_cost.toLocaleString()} Iron Crown {source.exchange_cost === 1 ? 'Sigil' : 'Sigils'} per equipment</p>
                 )}
 
                 {requirements.length ? (

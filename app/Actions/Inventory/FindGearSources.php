@@ -2,6 +2,7 @@
 
 namespace App\Actions\Inventory;
 
+use App\Actions\Workshop\ExchangeSiegeSigils;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\WorkshopCatalog;
@@ -101,6 +102,7 @@ final class FindGearSources
                 'code' => $source['code'],
                 'title' => $source['title'],
                 'kind' => $source['kind'],
+                ...($source['kind'] === 'exchange' ? ['exchange_cost' => ExchangeSiegeSigils::COST] : []),
                 'mode' => null,
                 'suggested_level' => Progression::MAX_LEVEL,
                 'hall_level' => GuildHall::MAX_LEVEL,

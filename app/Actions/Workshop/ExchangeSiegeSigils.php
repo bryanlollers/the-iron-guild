@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 final class ExchangeSiegeSigils
 {
-    private const COST = 5;
+    public const COST = 5;
 
     private const RECEIPT_KIND = 'exchange';
 
