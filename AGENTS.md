@@ -90,7 +90,11 @@ Rules are never changed to fit an implementation. The implementation is changed 
 
 ## 9. Testing and verification
 
-- Run only the verification the task authorizes; respect explicit deferrals.
+- **Backlog-wide deferred verification.** Defer all executable verification, including tests, builds, type checks, and linters, until all actionable implementation, refactoring, and remediation tasks in the active backlog are complete and statically reviewed.
+- Continue to the next actionable backlog task without requiring executable verification of each completed task.
+- Reading, writing, and updating tests within authorized scope remains permitted; executing them remains deferred.
+- Begin executable verification only after the backlog-wide implementation and static review phases are complete and the user explicitly authorizes verification.
+- Earlier verification requires explicit user authorization.
 - Before changing a test expectation, establish whether the code or the test is wrong. Change tests only for approved behavior changes or demonstrated test defects.
 - Never weaken assertions, skip tests, remove coverage, or alter balance to get a pass.
 - Never report unexecuted verification as passed.
