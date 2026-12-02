@@ -33,7 +33,7 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | PUT /parties/{id} | name, member_ids in slot order, and optional formation fields. Siege Groups use name and siege_parties. The saved kind is retained. 200 Party. |
 | DELETE /parties/{id} | 204. |
 | GET /quests | 200 array of Quest. Easy, Normal, and Hard accept one to four adventurers. Suggested levels are advisory. |
-| GET /dungeon-raids | Dungeon definitions. Use mode=hard for Hard raids. Each includes `party_issues`: the guild's raid groups that cannot dispatch to it, as {party_id: reason}. |
+| GET /dungeon-raids | Dungeon definitions. Use mode=hard for Hard raids. Each includes `party_issues`: all assessed raid groups, as {party_id: reason or null}; null means lineup requirements are satisfied, a missing ID means unassessed. |
 | GET /inventory/gear-sources | Equipment acquisition sources. |
 | GET /inventory/equipment/auto-equip | Preview an auto-equip plan. |
 | POST /inventory/equipment/auto-equip | Apply auto-equip to eligible adventurers. |
@@ -60,7 +60,7 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | GET /guild/notifications | Read guild notifications. |
 | PUT /guild/notifications/read | Mark notifications as read. |
 | GET /guild/activity | Paginated guild activity. |
-| GET /siege | 200 Siege contract for the Contract Board, with `party_issues` for the guild's Siege Groups as {party_id: reason}. |
+| GET /siege | 200 Siege contract for the Contract Board, with `party_issues` for all assessed Siege Groups as {party_id: reason or null}; null means lineup requirements are satisfied, a missing ID means unassessed. |
 | POST /expeditions | party_id, quest_code, optional swap_lanes for dungeon raids, and Idempotency-Key header. 201 Expedition on creation, 200 current Expedition on replay. For the Siege, use a saved Siege Group and the Siege contract code. |
 | GET /expeditions | Optional status pending or completed. 200 paginated Expedition. |
 | GET /expeditions/{id} | 200 Expedition. |
