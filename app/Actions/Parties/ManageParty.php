@@ -37,14 +37,14 @@ class ManageParty
             if ($siegeParties !== null) {
                 foreach ($siegeParties as $partyIndex => $siegeParty) {
                     foreach ($siegeParty['member_ids'] as $slot => $memberId) {
-                        $memberIds[$partyIndex * 4 + $slot] = $memberId;
+                        $memberIds[$partyIndex * PartyKind::SLOTS_PER_PARTY + $slot] = $memberId;
                     }
                 }
                 if ($memberIds === []) {
                     throw ValidationException::withMessages(['siege_parties' => 'Choose at least one adventurer.']);
                 }
             }
-            if ($party->kind === PartyKind::Quest && count($memberIds) > 4) {
+            if ($party->kind === PartyKind::Quest && count($memberIds) > PartyKind::Quest->capacity()) {
                 throw ValidationException::withMessages(['member_ids' => 'Quest parties can have at most four adventurers.']);
             }
 
@@ -53,7 +53,7 @@ class ManageParty
             }
 
             if ($secondFormation !== null && ($party->kind !== PartyKind::Raid || $firstPartySize === null
-                || $firstPartySize > count($memberIds) || count($memberIds) - $firstPartySize > 4)) {
+                || $firstPartySize > count($memberIds) || count($memberIds) - $firstPartySize > PartyKind::SLOTS_PER_PARTY)) {
                 throw ValidationException::withMessages(['member_ids' => 'A split raid group can have up to four adventurers in each party.']);
             }
             if (($party->kind === PartyKind::Raid && $secondFormation === null) || ($secondFormation === null && $firstPartySize !== null)) {
@@ -112,7 +112,7 @@ class ManageParty
         $party->members()->detach();
         $lineup = [];
         foreach ($memberIds as $index => $memberId) {
-            $lineup[$memberId] = ['guild_id' => $guild->getKey(), 'slot' => $firstPartySize !== null && $index >= $firstPartySize ? 5 + $index - $firstPartySize : $index + 1];
+            $lineup[$memberId] = ['guild_id' => $guild->getKey(), 'slot' => $firstPartySize !== null && $index >= $firstPartySize ? PartyKind::SLOTS_PER_PARTY + 1 + $index - $firstPartySize : $index + 1];
         }
         $party->members()->attach($lineup);
     }

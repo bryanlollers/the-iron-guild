@@ -6,6 +6,7 @@ use App\Game\Combat\CombatRules;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\EquipmentDrops;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\Roster\PartyKind;
 
 final class DungeonCatalog
 {
@@ -14,9 +15,9 @@ final class DungeonCatalog
     public const array LANE_NAMES = ['Lane 1', 'Lane 2'];
 
     /** A dungeon raid fields two parties of four. */
-    public const int RAID_SIZE = 8;
+    public const int RAID_SIZE = PartyKind::RAID_PARTIES * PartyKind::SLOTS_PER_PARTY;
 
-    public const int RAID_PARTY_SIZE = 4;
+    public const int RAID_PARTY_SIZE = PartyKind::SLOTS_PER_PARTY;
 
     private const array LANE_PRESSURE = [[true, false], [false, false]];
 

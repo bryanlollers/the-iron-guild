@@ -3,13 +3,14 @@
 namespace App\Game;
 
 use App\Game\Guild\GuildHall;
+use App\Game\Roster\PartyKind;
 use App\Game\Roster\Progression;
 
 final class SiegeCatalog
 {
     public const CODE = 'raid-iron-crown-siege';
 
-    public const SIZE = 24;
+    public const SIZE = PartyKind::SIEGE_PARTIES * PartyKind::SLOTS_PER_PARTY;
 
     public const ENRAGE_TURN = 9;
 
