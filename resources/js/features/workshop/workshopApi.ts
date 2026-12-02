@@ -32,6 +32,7 @@ export interface WorkshopBoard {
     item_level: number
   }[]
   batch_sizes: number[]
+  process_input_per_output: number
   recipes: (EquipmentTooltipItem & {
     code: string
     slot: EquipmentSlot

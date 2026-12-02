@@ -5,13 +5,13 @@ namespace App\Actions\Inventory;
 use App\Actions\Workshop\ExchangeSiegeSigils;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\EquipmentStats;
+use App\Game\Inventory\SiegeEquipment;
 use App\Game\Inventory\WorkshopCatalog;
 use App\Game\Roster\Progression;
+use App\Game\SiegeCatalog;
 use App\Models\Guild;
 use App\Models\ItemDefinition;
 use App\Models\Quest;
-use App\Game\Inventory\SiegeEquipment;
-use App\Game\SiegeCatalog;
 
 final class FindGearSources
 {
@@ -117,7 +117,6 @@ final class FindGearSources
             }
         }
 
-        
         $recipes = [];
         foreach ($level <= Progression::MAX_LEVEL ? WorkshopCatalog::recipes($level) : [] as $recipe) {
             $definition = (new ItemDefinition)->forceFill($recipe['item']);
@@ -130,7 +129,7 @@ final class FindGearSources
         $availableItemLevels = array_values(array_unique($availableItemLevels));
 
         rsort($availableItemLevels, SORT_NUMERIC);
-        
+
         return [
             'hall_level' => $guild->hall()->level,
             'workshop_hall_level' => GuildHall::requiredLevelForQuest(min($level, Progression::MAX_LEVEL)),

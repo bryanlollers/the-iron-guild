@@ -3,6 +3,7 @@
 namespace App\Game\Combat;
 
 use App\Game\Roster\AdventurerClass;
+use App\Game\Roster\PartyKind;
 use App\Game\SiegeCatalog;
 
 final class SiegeBattle
@@ -256,7 +257,7 @@ final class SiegeBattle
 
     private function party(Fighter $fighter): int
     {
-        return intdiv($fighter->slot - 1, 4);
+        return intdiv($fighter->slot - 1, PartyKind::SLOTS_PER_PARTY);
     }
 
     private function livingAttendants(): array

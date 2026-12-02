@@ -15,10 +15,10 @@ use App\Game\Guild\GuildHall;
 use App\Game\Inventory\QuestLoot;
 use App\Game\Inventory\SiegeEquipment;
 use App\Game\Roster\AdventurerClass;
+use App\Game\Roster\PartyKind;
 use App\Game\Roster\Progression;
 use App\Models\Expedition;
 use App\Models\Guild;
-use App\Models\Quest;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -142,8 +142,8 @@ class SettleExpedition
             );
             if ($result->outcome === CombatResult::VICTORY) {
                 $hardRaid = $raid && str_ends_with($expedition->quest_code, '-hard');
-                $hardQuest = ! $raid && count($snapshot['members']) === 4
-                    && Quest::find($expedition->quest_code)?->difficulty === 'hard';
+                $hardQuest = ! $raid && count($snapshot['members']) === PartyKind::Quest->capacity()
+                    && $snapshot['difficulty'] === 'hard';
                 if ($fallenSlots === [] && ($hardRaid || $hardQuest)) {
                     $this->achievements->recordSurvival($guild, $hardRaid ? 'eight-strong' : 'back-together', $completedAt);
                 }
@@ -210,8 +210,7 @@ class SettleExpedition
         string $seed,
         array $fallenSlots,
         CarbonImmutable $completedAt,
-    ): array
-    {
+    ): array {
         $xp = $victory ? $snapshot['xp'] : intdiv($snapshot['xp'], 2);
         $maxXp = Progression::xpForLevel(GuildHall::questCap($guild->hall()->level));
         $members = $guild->adventurers()->whereKey(array_column($snapshot['members'], 'id'))

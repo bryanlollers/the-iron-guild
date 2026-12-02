@@ -39,3 +39,5 @@ All guild writes lock the guild row first, then affected child rows. Registratio
 
 Snapshot the ordered adventurer IDs, names, classes and effective stats, equipped item summaries, party name, quest copy and formation, and all reward inputs including item code. Item definition codes represent stable mechanics. Publish a new code for changed item mechanics so an in-flight reward still grants the captured item. Keep snapshots and journals with history. Retention and account deletion policy remain open.
 
+Expedition members store their displayed Combat Power in `input_snapshot.members[].combat_power`. The one-time `2026_12_02_000003_store_historical_expedition_combat_power` migration fills missing totals when the previous display calculation can produce a value. It preserves existing totals, combat inputs, journals, and rewards. Members without enough information still return a null score through the API.
+

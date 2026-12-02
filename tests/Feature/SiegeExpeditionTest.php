@@ -28,6 +28,8 @@ class SiegeExpeditionTest extends TestCase
         $this->actingAs($user);
         $this->getJson('/api/v1/siege')->assertOk()->assertJsonPath('data.raid_size', 24)
             ->assertJsonPath('data.required_hall_level', 30)->assertJsonPath('data.siege_wipe_turn', 12)
+            ->assertJsonPath('data.siege_wave_names', SiegeCatalog::WAVE_NAMES)
+            ->assertJsonPath('data.siege_recovery_percent', 30)
             ->assertJsonCount(8, 'data.waves');
         $party = $guild->parties()->create(['name' => 'The Crown Company']);
         $party->forceFill(['kind' => 'siege', 'siege_formations' => array_fill(0, 6, 'standard')])->save();

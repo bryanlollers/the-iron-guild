@@ -8,7 +8,7 @@ Each quest rolls one item from its own pool, using the item-level range and rari
 
 ## Equipment rules
 
-- An adventurer has one Weapon, one Armor, and one Accessory slot. The existing API uses `weapon`, `body`, and `charm`.
+- An adventurer has one Weapon, one Armor, and one Accessory slot.
 - Warriors use swords, warhammers, and heavy armor. Rangers use bows, crossbows, and leather armor. Mages use staves, wands, and cloth armor. Clerics use maces, scepters, and mail. Each class has a dedicated accessory type, and every class can equip charms.
 - Quest drops use the catalog minimum equip level. Gear above the holder's level may be stored in the stash.
 - Gear grants flat bonuses. Eligible gear also gains a core percentage or flat Speed line from item level 40 and an advanced modifier from item level 50. Each drop creates one independent item instance. Loadout changes remain locked during expeditions. The dispatch snapshot captures effective stats.
@@ -42,6 +42,6 @@ Level 3–4 Ember Charms use Cut Ember Shards and favor INT. Level 9–10 Starfa
 | Hide | Leather | Leather armor |
 | Fiber or raw cloth | Woven cloth | Robes |
 
-Processing consumes two raw materials per unit in batches of 1, 2, 4, 8, 16, 32, or 64. Processing and forging share one active slot. Workshop Queue research can add waiting slots. The base queue holds two waiting jobs, with up to three more from Workshop Scheduling research. Waiting jobs must match the active job type and can be reordered or cancelled for a refund. Inputs are reserved on acceptance. Completed outputs go into the stash even while the player is offline. See [Crafting Materials](MATERIALS.md) for the quest sources.
+Processing consumes two raw materials per unit in batches of 1, 2, 4, 8, 16, 32, or 64. Processing and forging share one active slot. The base queue holds two waiting jobs, with up to three more from Workshop Scheduling research. Waiting jobs must match the active job type and can be reordered or cancelled for a refund. Inputs are reserved on acceptance. Completed outputs go into the stash even while the player is offline. See [Crafting Materials](MATERIALS.md) for the quest sources.
 
 Ember Steel also smelts into Embersteel Ingots. Frost Silver also smelts into Starforged Ingots. Both use the same rate and time as the corresponding ore.

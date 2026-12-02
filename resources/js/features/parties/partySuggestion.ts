@@ -7,16 +7,8 @@ const damageReason = 'Damage contribution'
 const assaultReason = 'Damage for Assault’s strongest Attack bonus'
 
 function score(member: Adventurer, role: Role) {
-  const stats = member.combat_profile.derived
   if (role === 'frontline' || role === 'secondFrontline') return member.durability
-  if (role === 'healing') {
-    return (stats.healing ?? 0) * (1 + (stats.healing_done ?? 0) / 100)
-  }
-  return (
-    (stats.attack ?? 0) *
-    (1 + (stats.damage_boost ?? 0) / 100) *
-    (1 + ((stats.crit ?? 0) * (stats.crit_damage ?? 0)) / 10000)
-  )
+  return member.party_role_scores[role]
 }
 
 export function suggestParty(
@@ -38,7 +30,7 @@ export function suggestParty(
       !member.busy &&
       (!member.recovering_until || Date.parse(member.recovering_until) <= now),
   )
-  const open = slots.flatMap((id, index) => (id ? [] : [index])).slice(0, available.length)
+  const open = slots.flatMap((id, index) => (id ? [] : [index]))
   const members = () => result.flatMap((entry) => (entry ? [entry.member] : []))
 
   function choose(
@@ -79,6 +71,8 @@ export function suggestParty(
   const damageSlots =
     formation === 'assault' && open.includes(3) ? [3, ...open.filter((index) => index !== 3)] : [...open]
   for (const index of damageSlots) {
+    if (!available.length) break
+
     const covered = new Set(
       members()
         .filter((member) => member.class_code === 'ranger' || member.class_code === 'mage')

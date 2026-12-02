@@ -422,6 +422,8 @@ class EquipmentTest extends TestCase
             ->assertJsonPath('data.members.0.combat_power', $warrior->fresh()->combatPower());
         unset($input['members'][0]['combat_power']);
         $record->forceFill(['input_snapshot' => $input])->save();
+        $migration = require database_path('migrations/2026_12_02_000003_store_historical_expedition_combat_power.php');
+        $migration->up();
         $this->getJson("/api/v1/expeditions/$expedition")->assertOk()
             ->assertJsonPath('data.members.0.combat_power', $snapshot['combat_power']);
         $this->assertSame(13, $snapshot['power']);
@@ -485,6 +487,18 @@ class EquipmentTest extends TestCase
         $this->assertDatabaseHas('guild_materials', ['guild_id' => $guild->id, 'material_code' => 'starfall-yew', 'quantity' => 5]);
         $this->assertDatabaseCount('guild_materials', 1);
         $this->assertDatabaseMissing('inventory_items', ['id' => $bow]);
+    }
+
+    public function test_accessory_salvage_uses_the_slot_when_equipment_type_is_absent(): void
+    {
+        $this->seed();
+        $guild = $this->signIn();
+        $code = 'frontier-1-0-charm';
+        DB::table('item_definitions')->where('code', $code)->update(['equipment_type' => null]);
+        $id = $this->item($guild, $code, 'accessory');
+
+        $this->getJson("/api/v1/inventory/items/$id/salvage")->assertOk()
+            ->assertJsonPath('data.materials.0.code', 'frontier-1-relic');
     }
 
     public function test_equipped_and_foreign_equipment_cannot_be_salvaged(): void

@@ -62,11 +62,11 @@ final class DungeonCatalog
 
             $title = $boss['dungeon'];
             $duration = match (true) {
-                $hall <= 6  => 120 * 60,
+                $hall <= 6 => 120 * 60,
                 $hall <= 12 => 150 * 60,
                 $hall <= 18 => 180 * 60,
                 $hall <= 24 => 210 * 60,
-                default     => 240 * 60,
+                default => 240 * 60,
             };
             $referenceQuest = $hardQuestsByLevel[$level];
             $durationRatio = $duration / $referenceQuest['duration_seconds'];

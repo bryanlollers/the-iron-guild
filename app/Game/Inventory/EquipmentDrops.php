@@ -43,8 +43,8 @@ final class EquipmentDrops
         $difficulty = $quest['difficulty'];
         [$slot, $types] = match ($difficulty) {
             'easy' => [EquipmentSlot::Accessory->value, EquipmentType::accessories()],
-            'normal' => ['body', self::armor()],
-            'hard' => ['weapon', self::weapons()],
+            'normal' => [EquipmentSlot::Body->value, self::armor()],
+            'hard' => [EquipmentSlot::Weapon->value, self::weapons()],
         };
 
         return self::pool($level, $difficulty, self::weights($level, $difficulty), $quest['equipment_drops'], $types, $items, $slot);
@@ -98,7 +98,7 @@ final class EquipmentDrops
                 if ($item['rarity'] === $rarity && $item['item_level'] >= max(1, $level + $low)
                     && $item['item_level'] <= $maxItemLevel && $item['minimum_level'] <= $level
                     && $item['slot'] === $slot) {
-                    if ($slot === 'weapon') {
+                    if ($slot === EquipmentSlot::Weapon->value) {
                         $curatedWeapons[$item['item_level']][$item['minimum_level']][$item['equipment_type']] = $item;
                     } else {
                         $group[$item['code']] = $item;
@@ -221,7 +221,7 @@ final class EquipmentDrops
             'minimum_level' => $required,
             'rarity' => $rarity,
             // Keep the current expedition rules playable until the combat ruleset switches.
-            'max_hp' => $slot === 'weapon' ? 0 : 2 + intdiv($level, 3),
+            'max_hp' => $slot === EquipmentSlot::Weapon->value ? 0 : 2 + intdiv($level, 3),
             'power' => intdiv($stats['weapon_damage'], 2),
             'armor' => intdiv($stats['defense'], 2),
         ];

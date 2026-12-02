@@ -133,7 +133,11 @@ function PartyForm({
                 : {}),
             },
       )
-      setSlots(parties.flatMap(({ member_ids }) => Array.from({ length: slotsPerParty }, (_, index) => member_ids[index] ?? '')))
+      setSlots(
+        parties.flatMap(({ member_ids }) =>
+          Array.from({ length: slotsPerParty }, (_, index) => member_ids[index] ?? ''),
+        ),
+      )
     } catch (failure) {
       setError(messageFor(failure))
     } finally {
@@ -222,7 +226,9 @@ function PartyForm({
                       <h4 className="font-semibold">
                         {partyName(partyIndex)}
                         {(() => {
-                          const members = lineup.filter((member) => slots.slice(start, start + slotsPerParty).includes(member.id))
+                          const members = lineup.filter((member) =>
+                            slots.slice(start, start + slotsPerParty).includes(member.id),
+                          )
                           return members.length
                             ? ' · Total CP ' + members.reduce((total, member) => total + member.combat_power, 0)
                             : ''
@@ -402,7 +408,15 @@ export function PartiesScreen({
   )
 }
 
-function PartyCard({ party, guildFormations, lineupStructure }: { party: Party; guildFormations: Formation[]; lineupStructure: LineupStructure }) {
+function PartyCard({
+  party,
+  guildFormations,
+  lineupStructure,
+}: {
+  party: Party
+  guildFormations: Formation[]
+  lineupStructure: LineupStructure
+}) {
   const slotsPerParty = lineupStructure.slots_per_party
   const partyCount = lineupStructure.party_counts[party.kind]
   const capacity = partyCount * slotsPerParty
@@ -468,7 +482,15 @@ function PartyCard({ party, guildFormations, lineupStructure }: { party: Party; 
   )
 }
 
-function PartyList({ kind, guildFormations, lineupStructure }: { kind: PartyKind; guildFormations: Formation[]; lineupStructure: LineupStructure }) {
+function PartyList({
+  kind,
+  guildFormations,
+  lineupStructure,
+}: {
+  kind: PartyKind
+  guildFormations: Formation[]
+  lineupStructure: LineupStructure
+}) {
   const load = useCallback(
     (signal: AbortSignal) => Promise.all([partyApi.parties(undefined, kind, signal), adventurerApi.roster(signal)]),
     [kind],
@@ -507,7 +529,8 @@ function PartyList({ kind, guildFormations, lineupStructure }: { kind: PartyKind
             <PartyForm
               roster={data[1]}
               kind={kind}
-              guildFormations={guildFormations} lineupStructure={lineupStructure}
+              guildFormations={guildFormations}
+              lineupStructure={lineupStructure}
               onSave={async (input) => {
                 const party = await partyApi.createParty({ ...input, kind })
                 navigate('/parties/' + party.id)
@@ -517,7 +540,12 @@ function PartyList({ kind, guildFormations, lineupStructure }: { kind: PartyKind
           {data[0].data.length ? (
             <ul className="grid items-start gap-3 md:grid-cols-2">
               {[...data[0].data, ...added].map((party) => (
-                <PartyCard key={party.id} party={party} guildFormations={guildFormations} lineupStructure={lineupStructure} />
+                <PartyCard
+                  key={party.id}
+                  party={party}
+                  guildFormations={guildFormations}
+                  lineupStructure={lineupStructure}
+                />
               ))}
             </ul>
           ) : (
@@ -602,7 +630,8 @@ export function PartyScreen({
               roster={data[1]}
               kind={party.kind}
               party={party}
-              guildFormations={guildFormations} lineupStructure={lineupStructure}
+              guildFormations={guildFormations}
+              lineupStructure={lineupStructure}
               onSave={async (input) => {
                 const result = await partyApi.updateParty(id, input)
                 setSaved(result)

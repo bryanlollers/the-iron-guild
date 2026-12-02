@@ -85,6 +85,8 @@ Special recruits cost twice the regular fee. In addition to their traits, they g
 
 Save up to four adventurers in a named party. Assign each adventurer a slot and choose a formation for the party. A legal lineup needs at least one available adventurer to dispatch. A saved lineup can reuse adventurers from another lineup, but each adventurer can take part in only one active expedition.
 
+**Auto-Fill Party** proposes adventurers for empty slots while keeping your selections in place. It considers formation priorities even when there are too few candidates to fill the party. Enable sharing to consider available members of other saved quest parties. When you save, members keep their relative order and move into consecutive slots starting at slot 1.
+
 | Formation | Unlock | Effect |
 | --- | --- | --- |
 | Standard | Available immediately | Uses the adventurers’ normal stats |
@@ -141,7 +143,7 @@ Living combatants take turns. Speed and delay help determine who acts first, and
 In newly dispatched expeditions, default adventurer attacks choose from living enemies in the same lane that the action can target. They prioritize non-boss enemies, then lowest current HP within each group. If HP is tied, they favor enemies already attacked by an ally in the lane that round, then follow enemy formation order. Multi-target attacks use the same priority. Pinning Shot, Finishing Shot, and ally support use their own targeting. See [Combat and stats](COMBAT_AND_STATS.md#how-adventurers-choose-targets) for details.
 
 - **Victory** awards the listed gold and XP and any equipment or materials earned. The Siege has its own completion rewards.
-- **Defeat** in quests and dungeon raids gives half the listed XP.
+- **Defeat** in quests and dungeon raids gives half the XP recorded at dispatch, rounded down.
 - **Recovery** applies to fallen adventurers even after victory. It scales with the adventurer’s level, from 5 minutes at level 1 to 60 minutes at level 60. **Field Medicine** shortens it by 5%, 10%, or 15% at ranks I, II, or III.
 
 ## Inventory

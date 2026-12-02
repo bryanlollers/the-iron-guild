@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Expeditions\DispatchExpedition;
+use App\Actions\Expeditions\ListExpeditions;
 use App\Game\Guild\GuildConflict;
 use App\Http\Requests\DispatchExpeditionRequest;
 use App\Http\Requests\ExpeditionPageRequest;
@@ -16,17 +17,14 @@ use Illuminate\Http\Request;
 
 class ExpeditionController extends Controller
 {
-    public function index(ExpeditionPageRequest $request): JsonResponse
+    public function index(ExpeditionPageRequest $request, ListExpeditions $expeditions): JsonResponse
     {
-        $query = $request->user()->guild->expeditions();
-        if (($status = $request->validated('status')) !== null) {
-            $query->where('status', $status);
-        }
-        if ($status === Expedition::COMPLETED) {
-            $query->select('expeditions.*')->selectRaw('COALESCE(completed_at, started_at) as completion_order');
-        }
-        $page = $query->orderByDesc($request->orderColumn())->orderByDesc('id')
-            ->cursorPaginate($request->pageSize(), cursor: $request->pageCursor());
+        $page = $expeditions->handle(
+            $request->user()->guild,
+            $request->validated('status'),
+            $request->pageSize(),
+            $request->pageCursor(),
+        );
 
         return RosterPage::response($page, ExpeditionResource::collection($page->items()));
     }

@@ -3,21 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Expeditions\ListDungeonRaids;
-use App\Game\Roster\PartyKind;
-use App\Game\SiegeCatalog;
+use App\Actions\Expeditions\ListQuests;
+use App\Actions\Expeditions\ShowSiege;
 use App\Http\Resources\QuestResource;
-use App\Models\Quest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class QuestController extends Controller
 {
-    public function siege(Request $request): QuestResource
+    public function siege(Request $request, ShowSiege $siege): QuestResource
     {
-        $siege = Quest::query()->findOrFail(SiegeCatalog::CODE);
-        $siege->setAttribute('party_issues', $siege->partyIssues($request->user()->guild()->firstOrFail()->lineups(PartyKind::Siege)));
-
-        return new QuestResource($siege);
+        return new QuestResource($siege->handle($request->user()->guild()->firstOrFail()));
     }
 
     public function raids(Request $request, ListDungeonRaids $raids): AnonymousResourceCollection
@@ -25,10 +21,8 @@ class QuestController extends Controller
         return QuestResource::collection($raids->handle($request->user()->guild()->firstOrFail(), $request->query('mode') === 'hard'));
     }
 
-    public function index(): AnonymousResourceCollection
+    public function index(ListQuests $quests): AnonymousResourceCollection
     {
-        return QuestResource::collection(
-            Quest::query()->whereNull('raid_hall_level')->with('rewardItem')->orderBy('suggested_level')->orderBy('duration_seconds')->orderBy('code')->get()
-        );
+        return QuestResource::collection($quests->handle());
     }
 }

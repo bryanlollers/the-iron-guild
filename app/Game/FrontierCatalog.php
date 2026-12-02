@@ -30,7 +30,7 @@ final class FrontierCatalog
     ];
 
     /**
-     * @param array<string, array{title: string, briefing: string}> $questText
+     * @param  array<string, array{title: string, briefing: string}>  $questText
      */
     public static function build(array $questText): array
     {
@@ -134,9 +134,9 @@ final class FrontierCatalog
                 'equipment_type' => $type,
                 'minimum_level' => $tier,
                 'rarity' => $rarity,
-                'max_hp' => $slot === 'body' ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === EquipmentSlot::Accessory->value ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
-                'power' => $slot === 'weapon' ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === EquipmentSlot::Accessory->value ? 2 + intdiv($tier, 8) + $rank : 0),
-                'armor' => $slot === 'body' ? 2 + intdiv($tier, 4) + $rank + match ($type) {
+                'max_hp' => $slot === EquipmentSlot::Body->value ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === EquipmentSlot::Accessory->value ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
+                'power' => $slot === EquipmentSlot::Weapon->value ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === EquipmentSlot::Accessory->value ? 2 + intdiv($tier, 8) + $rank : 0),
+                'armor' => $slot === EquipmentSlot::Body->value ? 2 + intdiv($tier, 4) + $rank + match ($type) {
                     'heavy' => 3, 'mail' => 2, 'leather' => 1, default => 0
                 } : 0,
             ];

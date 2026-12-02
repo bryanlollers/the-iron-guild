@@ -3,8 +3,6 @@ import type { EquipmentTooltipItem, MaterialStack } from '../inventory/inventory
 import type { FormationMember } from '../parties/partyApi'
 import type { FormationType } from '../combat/formations'
 
-export const siegeQuestCode = 'raid-iron-crown-siege'
-
 export interface Rewards {
   gold: number
   gross_gold?: number

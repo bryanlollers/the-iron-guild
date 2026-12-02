@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Actions\Expeditions\SettleExpedition;
 use App\Game\Combat\CombatRules;
 use App\Game\Combat\CombatSimulator;
+use App\Game\Roster\AdventurerClass;
+use App\Game\Roster\CharacterAttributes;
 use App\Jobs\ResolveExpedition;
 use App\Models\Expedition;
 use App\Models\ExpeditionJournal;
@@ -23,6 +25,42 @@ use Tests\TestCase;
 class ExpeditionTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_historical_combat_power_backfill_preserves_saved_scores_and_other_snapshot_fields(): void
+    {
+        $this->seed();
+        Bus::fake();
+        [, $party] = $this->createParty(120);
+        $id = $this->dispatch($party, (string) Str::uuid())->assertCreated()->json('data.id');
+        $expedition = Expedition::findOrFail($id);
+        $snapshot = $expedition->input_snapshot;
+        $profile = CharacterAttributes::profile(AdventurerClass::Warrior, 60, [], legacyProgression: true, legacySkills: true);
+        $snapshot['members'] = [
+            ['name' => 'Saved', 'combat_power' => 500],
+            ['name' => 'Combined', 'general_combat_power' => 320, 'combat_stat_bonus' => 2.5],
+            ['name' => 'Scaled', 'base_combat_power' => 200, 'combat_power_multiplier' => 1.25],
+            ['name' => 'Estimated', 'class_code' => 'warrior',
+                'combat' => array_diff_key(CombatRules::ally($profile, 60, withSkills: true), ['skill_rework' => true])],
+            ['name' => 'Unknown'],
+        ];
+        $snapshot['empty_map'] = (object) [];
+        $expedition->forceFill(['input_snapshot' => $snapshot])->save();
+
+        $migration = require database_path('migrations/2026_12_02_000003_store_historical_expedition_combat_power.php');
+        $migration->up();
+        $raw = $expedition->refresh()->getRawOriginal('input_snapshot');
+        $migration->up();
+
+        $this->assertSame($raw, $expedition->refresh()->getRawOriginal('input_snapshot'));
+        $this->assertInstanceOf(\stdClass::class, json_decode($raw, flags: JSON_THROW_ON_ERROR)->empty_map);
+        foreach ([1 => 323, 2 => 250, 3 => 824] as $index => $power) {
+            $snapshot['members'][$index]['combat_power'] = $power;
+        }
+        $snapshot['empty_map'] = [];
+        $this->assertSame($snapshot, $expedition->input_snapshot);
+        $this->getJson("/api/v1/expeditions/$id")->assertOk()
+            ->assertJsonPath('data.members.*.combat_power', [500, 323, 250, 824, null]);
+    }
 
     public function test_new_quests_use_turn_based_combat_and_completed_timeline_journals_remain_readable(): void
     {

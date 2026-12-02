@@ -19,6 +19,8 @@ final class SiegeCatalog
 
     public const WIPE_TURN = 12;
 
+    public const WAVE_RECOVERY_PERCENT = 30;
+
     public const WAVE_NAMES = [
         'The Gate Watch', 'The Siege Engines', 'The Iron Gatekeeper', 'The Three Bastions',
         'The Crown Forgebinder', 'The Hollow Guard', 'The Crown’s Twin Regents', 'The Iron Sovereign',

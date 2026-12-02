@@ -215,7 +215,12 @@ class DungeonRaidTest extends TestCase
         $this->getJson('/api/v1/parties?kind=raid')->assertOk()
             ->assertJsonPath('data.0.members.0.combat_power', $power)
             ->assertJsonPath('data.0.total_combat_power', $totalPower);
-        $this->getJson('/api/v1/dungeon-raids')->assertOk()->assertJsonPath('data.0.party_issues', []);
+        $this->getJson('/api/v1/dungeon-raids')->assertOk()->assertJsonPath('data.0.party_issues', [(int) $party => null]);
+        $legacyGroup->members()->updateExistingPivot($members[7], ['slot' => 9]);
+        $this->getJson('/api/v1/dungeon-raids')->assertOk()
+            ->assertJsonPath("data.0.party_issues.$party", 'Choose a split raid group with four members in each party.');
+        $dispatch('raid-bellkeeper')->assertUnprocessable()->assertJsonValidationErrors('party_id');
+        $legacyGroup->members()->updateExistingPivot($members[7], ['slot' => 8]);
         $last = $guild->adventurers()->findOrFail(end($members));
         $last->forceFill(['xp' => Progression::xpForLevel(9)])->save();
         $this->getJson('/api/v1/dungeon-raids')->assertOk()
@@ -247,11 +252,16 @@ class DungeonRaidTest extends TestCase
         $this->assertSame($members[4], $expedition->input_snapshot['members'][0]['id']);
         $this->assertSame($members[0], $expedition->input_snapshot['members'][4]['id']);
         $this->assertRaidAttackBonus('raid-bellkeeper', $expedition->input_snapshot, 2);
-        $expedition->forceFill(['seed' => hash('sha256', 'battle')])->save();
+        $snapshot = $expedition->input_snapshot;
+        $snapshot['lane_plan']['lanes'] = ['West Passage', 'East Passage'];
+        $expedition->forceFill(['seed' => hash('sha256', 'battle'), 'input_snapshot' => $snapshot])->save();
         $this->travel(Quest::findOrFail('raid-bellkeeper')->duration_seconds)->seconds();
         $settlement = app(SettleExpedition::class);
         $settlement->handle((int) $id);
         $settlement->handle((int) $id);
+
+        $this->getJson("/api/v1/expeditions/$id")->assertOk()
+            ->assertJsonPath('data.lanes', ['West Passage', 'East Passage']);
 
         $result = $this->getJson("/api/v1/expeditions/$id/journal")->assertOk()
             ->assertJsonPath('data.outcome', 'victory')

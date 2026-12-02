@@ -97,14 +97,14 @@ class QuestCatalogSeeder extends Seeder
     private function questDuration(int $level, string $difficulty): int
     {
         $minutes = match (true) {
-            $level <= 3  => [1, 2, 5],
-            $level <= 6  => [3, 5, 10],
+            $level <= 3 => [1, 2, 5],
+            $level <= 6 => [3, 5, 10],
             $level <= 10 => [5, 10, 15],
             $level <= 20 => [15, 30, 45],
             $level <= 30 => [30, 45, 60],
             $level <= 40 => [45, 60, 90],
             $level <= 50 => [60, 90, 120],
-            default      => [75, 120, 180],
+            default => [75, 120, 180],
         };
 
         $index = match ($difficulty) {

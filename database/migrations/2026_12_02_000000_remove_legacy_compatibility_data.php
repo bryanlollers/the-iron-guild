@@ -1,6 +1,5 @@
 <?php
 
-use App\Game\Guild\ResearchCatalog;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +12,16 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    public $withinTransaction = false;
+
     private const ATTRIBUTE_PROJECTS = ['str', 'vit', 'dex', 'int', 'agi'];
+
+    /** Research identifiers retained by this conversion, fixed at the time it was introduced. */
+    private const RETAINED_PROJECTS = [
+        'recovery', 'xp', 'gold', 'workshop_queue', 'attributes', 'forge_gold', 'process_time',
+        'quest_salvage', 'recruit_gold', 'recruit_count', 'max_hp', 'forge_time', 'defense',
+        'magic_defense', 'raid_appraisal', 'quest_time', 'raid_salvage', 'catalyst', 'speed', 'raid_time',
+    ];
 
     /** Base gold used to repay research projects that were retired while in progress. */
     private const RETIRED_BASE_GOLD = ['hall_gold' => 7000, 'capacity' => 14000, 'hard_gold' => 20400];
@@ -22,10 +30,20 @@ return new class extends Migration
 
     public function up(): void
     {
-        DB::transaction(function (): void {
-            $this->unifyCharmSlot();
-            $this->moveCraftingNotifications();
-            $this->normalizeResearch();
+        // SQLite can change foreign-key enforcement only before the transaction begins.
+        Schema::withoutForeignKeyConstraints(function (): void {
+            DB::transaction(function (): void {
+                $this->unifyCharmSlot();
+                $this->moveCraftingNotifications();
+                $this->normalizeResearch();
+
+                if (DB::table('inventory_items as items')
+                    ->leftJoin('item_definitions as definitions', function ($join): void {
+                        $join->on('items.item_code', '=', 'definitions.code')->on('items.slot', '=', 'definitions.slot');
+                    })->whereNull('definitions.code')->exists()) {
+                    throw new RuntimeException('Equipment slot conversion would leave an invalid item reference.');
+                }
+            });
         });
 
         if (Schema::hasColumn('inventory_items', 'legacy_eligibility')) {
@@ -47,10 +65,8 @@ return new class extends Migration
             ->update(['equipped_adventurer_id' => null]);
 
         // inventory_items(item_code, slot) references item_definitions(code, slot); both change together.
-        Schema::disableForeignKeyConstraints();
         DB::table('item_definitions')->where('slot', 'accessory')->update(['slot' => 'charm']);
         DB::table('inventory_items')->where('slot', 'accessory')->update(['slot' => 'charm']);
-        Schema::enableForeignKeyConstraints();
     }
 
     private function moveCraftingNotifications(): void
@@ -84,7 +100,7 @@ return new class extends Migration
         $ranks = [];
         foreach ($stored as $code => $rank) {
             $code = $this->currentCode($code);
-            if (isset(ResearchCatalog::PROJECTS[$code])) {
+            if (in_array($code, self::RETAINED_PROJECTS, true)) {
                 $ranks[$code] = max($ranks[$code] ?? 0, $rank);
             }
         }
@@ -95,11 +111,11 @@ return new class extends Migration
         }
 
         $project = $guild->research_project;
-        if ($project !== null && ! isset(ResearchCatalog::PROJECTS[$project])) {
+        if ($project !== null && ! in_array($project, self::RETAINED_PROJECTS, true)) {
             $current = $this->currentCode($project);
             $startedRank = ($stored[$project] ?? 0) + 1;
             $refund = null;
-            if (! isset(ResearchCatalog::PROJECTS[$current])) {
+            if (! in_array($current, self::RETAINED_PROJECTS, true)) {
                 $refund = intdiv((self::RETIRED_BASE_GOLD[$project] ?? 0) * ($startedRank + 1), 2);
             } elseif ($startedRank <= ($ranks[$current] ?? 0)) {
                 // The merged project already holds this rank, so the research in progress adds nothing.

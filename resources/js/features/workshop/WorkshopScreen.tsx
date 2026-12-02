@@ -152,6 +152,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
       )}
       {exchanging ? (
         <SigilExchange
+          guildId={guild.id}
           onExchanged={() => {
             retry()
             onGuildChanged()
@@ -404,13 +405,14 @@ function ProcessMaterials({
   const selected = owned.find((entry) => entry.material === materialCode)
   const quantity = board.batch_sizes.includes(requestedQuantity) ? requestedQuantity : 1
   const input = selected ? (board.stock[selected.material] ?? 0) : 0
+  const requiredInput = board.process_input_per_output * quantity
   const output = selected ? (board.stock[selected.output] ?? 0) : 0
   const reason =
     blocked ||
     (!selected
       ? 'Choose a raw material.'
-      : input < 2 * quantity
-        ? `Requires ${2 * quantity - input} more ${selected.name}.`
+      : input < requiredInput
+        ? `Requires ${requiredInput - input} more ${selected.name}.`
         : '')
 
   return (
@@ -473,7 +475,7 @@ function ProcessMaterials({
               <div className="flex flex-wrap justify-between gap-2 py-1">
                 <dt>Input · {selected.name}</dt>
                 <dd>
-                  {input} in stash / {2 * quantity} needed
+                  {input} in stash / {requiredInput} needed
                 </dd>
               </div>
               <div className="flex flex-wrap justify-between gap-2 py-1">
@@ -487,7 +489,7 @@ function ProcessMaterials({
                 <dd>{formatCountdown(Math.round(quantity * selected.minutes * 60))}</dd>
               </div>
             </dl>
-            {input < 2 * quantity && (
+            {input < requiredInput && (
               <button
                 type="button"
                 className={linkClass + ' text-sm'}
@@ -520,7 +522,9 @@ function processingShortcut(
 ): { entry: Material; quantity: number } | undefined {
   const options = board.processing.flatMap((entry) => {
     if (entry.output !== code) return []
-    const affordable = board.batch_sizes.filter((size) => (board.stock[entry.material] ?? 0) >= 2 * size)
+    const affordable = board.batch_sizes.filter(
+      (size) => (board.stock[entry.material] ?? 0) >= board.process_input_per_output * size,
+    )
     const quantity = affordable.find((size) => size >= missing) ?? affordable.at(-1)
     return quantity ? [{ entry, quantity }] : []
   })

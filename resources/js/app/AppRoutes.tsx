@@ -121,7 +121,13 @@ function DetailScreen(
   if (!id) return <Navigate to={props.type === 'party' ? '/parties' : '/adventurers'} replace />
 
   return props.type === 'party' ? (
-    <PartyScreen key={id} id={id} guildFormations={props.guildFormations} lineupStructure={props.lineupStructure} showToast={props.showToast} />
+    <PartyScreen
+      key={id}
+      id={id}
+      guildFormations={props.guildFormations}
+      lineupStructure={props.lineupStructure}
+      showToast={props.showToast}
+    />
   ) : (
     <AdventurerScreen key={id} id={id} hallLevel={props.hallLevel} activeExpeditionKey={props.activeExpeditionKey} />
   )

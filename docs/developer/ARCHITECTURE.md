@@ -25,7 +25,7 @@ One Laravel modular monolith with a same-origin React SPA.
 | Guild | `Actions/Guild`, `Game/Guild`, `Models/Guild` | Gold, Hall levels and upgrades (`GuildHall`, `UpgradeHall`), research (`ResearchCatalog`, `ManageResearch`), achievements and titles, notifications, activity feed, guild news |
 | Roster | `Actions/Roster`, `Game/Roster` | Classes, attributes and growth, traits, XP and levels (`Progression`), recovery time, recruitment board (offers, refresh, locks, special recruits), dismissal |
 | Parties | `Actions/Parties`, `Game/Roster/PartyKind` | Saved lineups by kind (`quest`, `raid`, `siege`): quest parties, raid groups (2 × 4 with a second formation), siege groups (6 × 4 with per-party formations) |
-| Inventory | `Actions/Inventory`, `Game/Inventory` | Item definitions, equipment slots (`EquipmentSlot`: weapon, body, charm), stats and types, drops and quest loot, equip, unequip, auto-equip, salvage, inventory listing, gear-source lookup, **material balances (`MaterialStash`, the only writer of `guild_materials`)** |
+| Inventory | `Actions/Inventory`, `Game/Inventory` | Item definitions, equipment slots (`EquipmentSlot`: weapon, body, accessory), stats and types, drops and quest loot, equip, unequip, auto-equip, salvage, inventory listing, gear-source lookup, **material balances (`MaterialStash`, the only writer of `guild_materials`)** |
 | Workshop | `Actions/Workshop`, `Game/Inventory/WorkshopCatalog` | Material processing and forging queue, material-source lookup, Iron Crown Sigil exchange |
 | World & content | `Game/WorldCatalog`, `FrontierCatalog`, `DungeonCatalog`, `SiegeCatalog`, `database/data/*.json`, `QuestCatalogSeeder` | Regions, 180 quests, 10 dungeons (Normal/Hard, lane layouts, bosses), Siege of the Iron Crown |
 | Expeditions | `Actions/Expeditions`, `Jobs/ResolveExpedition`, `RecoverExpeditions` | Dispatch, settlement, rewards, recovery sweep, journals and replays |
@@ -62,7 +62,8 @@ Settlement accepts only these versions. A ruleset can be retired only after no p
 **Development-data conversions.** Retired identifiers are converted once by migration rather than translated at runtime, for example:
 
 - `2026_12_02_000000_remove_legacy_compatibility_data`: the `accessory` slot becomes `charm`, the `legacy_eligibility` column is dropped, `/crafting` notification links are rewritten, and retired research projects are merged or refunded;
-- `2026_12_02_000001_rename_ten_strong_achievement`: `ten-strong` becomes `eight-strong`.
+- `2026_12_02_000001_rename_ten_strong_achievement`: `ten-strong` becomes `eight-strong`;
+- `2026_12_02_000002_restore_accessory_equipment_slot`: restores `accessory` in item definitions, inventory items, quest loot tables, pending expedition snapshots, and unfinished, uncancelled Workshop outputs. Completed expedition and Workshop records retain the slot identifiers recorded at the time.
 
 These data rewrites are not reversible.
 

@@ -40,7 +40,7 @@ final class WorkshopTest extends TestCase
         $this->start(['kind' => 'process', 'material' => 'bog-iron', 'quantity' => 1])->assertCreated();
         $this->getJson($url)->assertOk()->assertJsonPath('data.balance', 11)
             ->assertJsonPath('data.cost', 5)->assertJsonCount(17, 'data.items')
-            ->assertJsonFragment(['code' => $code, 'name' => "Battle-Tested Iron Guild Sword"]);
+            ->assertJsonFragment(['code' => $code, 'name' => 'Battle-Tested Iron Guild Sword']);
         $this->postJson($url, ['item_code' => 'siege-crowncleaver'], $headers)->assertUnprocessable();
         $this->postJson($url, ['item_code' => $code])->assertUnprocessable();
 
@@ -75,7 +75,8 @@ final class WorkshopTest extends TestCase
 
         $user = User::factory()->create();
         $user->guild()->create(['name' => 'Wardens']);
-        $processing = $this->actingAs($user)->getJson('/api/v1/workshop')->assertOk()->json('data.processing');
+        $processing = $this->actingAs($user)->getJson('/api/v1/workshop')->assertOk()
+            ->assertJsonPath('data.process_input_per_output', 2)->json('data.processing');
 
         $this->assertSame(2, array_column($processing, 'item_level', 'material')['bog-iron']);
     }

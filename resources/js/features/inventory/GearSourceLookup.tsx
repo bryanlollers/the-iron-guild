@@ -28,7 +28,7 @@ export function GearSourceLookup() {
     [level, slot, classCode, rarity],
   )
 
-  const { data, error, retry } = useGuildRead(load)
+  const { data, error, loading, retry } = useGuildRead(load)
 
   return (
     <>
@@ -76,7 +76,7 @@ export function GearSourceLookup() {
           </select>
         </label>
       </div>
-      {!data ? (
+      {loading || !data ? (
         <ReadState error={error} retry={retry} />
       ) : !data.sources.length && !data.recipes.length ? (
         <p className="text-stone-300">No gear sources match these filters.</p>
@@ -123,7 +123,10 @@ export function GearSourceLookup() {
                 </p>
 
                 {source.kind === 'exchange' && (
-                  <p className="text-sm text-stone-300">{source.exchange_cost.toLocaleString()} Iron Crown {source.exchange_cost === 1 ? 'Sigil' : 'Sigils'} per equipment</p>
+                  <p className="text-sm text-stone-300">
+                    {source.exchange_cost.toLocaleString()} Iron Crown {source.exchange_cost === 1 ? 'Sigil' : 'Sigils'}{' '}
+                    per equipment
+                  </p>
                 )}
 
                 {requirements.length ? (

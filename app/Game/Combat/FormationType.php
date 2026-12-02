@@ -2,6 +2,8 @@
 
 namespace App\Game\Combat;
 
+use App\Game\Roster\PartyKind;
+
 enum FormationType: string
 {
     case Standard = 'standard';
@@ -20,7 +22,7 @@ enum FormationType: string
     }
 
     /** Formation bonuses cover the first four slots of a party. */
-    public const SLOTS = 4;
+    public const SLOTS = PartyKind::SLOTS_PER_PARTY;
 
     /**
      * The bonus this formation grants the adventurer in a party slot.

@@ -10,6 +10,7 @@ use App\Game\DungeonCatalog;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
+use App\Game\Roster\PartyKind;
 use App\Game\Roster\RecoveryDuration;
 use App\Game\SiegeCatalog;
 use App\Models\Adventurer;
@@ -94,7 +95,7 @@ class DispatchExpedition
             if (($shapeIssue = $quest->lineupShapeIssue($party)) !== null) {
                 throw ValidationException::withMessages(['party_id' => $shapeIssue]);
             }
-            $partySize = DungeonCatalog::RAID_PARTY_SIZE;
+            $partySize = PartyKind::SLOTS_PER_PARTY;
 
             $formationRank = $guild->formationDrillsRank();
             $partyFormation = $party->formation_type->requiredRank() <= $formationRank ? $party->formation_type : FormationType::Standard;
@@ -151,11 +152,11 @@ class DispatchExpedition
                         ])->all(),
                         ...$member->effectiveStats(),
                         'combat' => ($siege
-                            ? ($siegeFormations[intdiv($member->pivot->slot - 1, 4)] ?? FormationType::Standard)
-                            : ($raid && $member->pivot->slot > 4 ? $secondFormation : $partyFormation))->apply(
+                            ? ($siegeFormations[intdiv($member->pivot->slot - 1, $partySize)] ?? FormationType::Standard)
+                            : ($raid && $member->pivot->slot > $partySize ? $secondFormation : $partyFormation))->apply(
                                 CombatRules::ally($member->combatProfile(), $member->level(), withSkills: true),
-                                $raid ? ($member->pivot->slot - 1) % 4 + 1 : $member->pivot->slot,
-                                $raid ? 4 : $party->members->count(),
+                                $raid ? ($member->pivot->slot - 1) % $partySize + 1 : $member->pivot->slot,
+                                $raid ? $partySize : $party->members->count(),
                             ),
                     ])->all(),
                     'quest_title' => $quest->title,

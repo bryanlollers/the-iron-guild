@@ -298,6 +298,7 @@ export function QuestBoard({
         quests?.[0] ? (
           <SiegeCard
             quest={quests[0]}
+            lineupStructure={guild.lineup_structure}
             canStart={hasParty}
             onStart={() => chooseParty(quests[0])}
             activeId={guild.active_expeditions.find((expedition) => expedition.quest_code === quests[0].code)?.id}
@@ -508,15 +509,7 @@ export function QuestBoard({
                 const away = isAway(party)
                 const issue = dispatchQuest ? lineupIssue(party, dispatchQuest) : undefined
                 return (
-                  <option
-                    key={party.id}
-                    value={party.id}
-                    disabled={
-                      away ||
-                      recovering ||
-                      Boolean(issue)
-                    }
-                  >
+                  <option key={party.id} value={party.id} disabled={away || recovering || Boolean(issue)}>
                     {party.name}
                     {dispatchQuest?.raid_size ? ' (' + party.members.length + '/' + dispatchQuest.raid_size + ')' : ''}
                     {away ? ' · Members Away' : recovering ? ' · Recovering' : ''}

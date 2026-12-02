@@ -69,6 +69,7 @@ final class ManageWorkshop
                 ...$entry, 'minutes' => ResearchCatalog::adjust($entry['minutes'] * 60, -$processDiscount) / 60,
             ], array_filter($processing, static fn (array $entry): bool => $entry['minimum_level'] <= $cap))),
             'batch_sizes' => WorkshopCatalog::BATCH_SIZES,
+            'process_input_per_output' => WorkshopCatalog::PROCESS_INPUT_PER_OUTPUT,
             'recipes' => array_values(array_map(static function (array $recipe) use ($catalog, $forgeDiscount, $goldDiscount): array {
                 $item = (new ItemDefinition)->forceFill($recipe['item']);
                 $inputs = [];

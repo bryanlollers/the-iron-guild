@@ -92,8 +92,8 @@ class Quest extends Model
     public function lineupShapeIssue(Party $party): ?string
     {
         if ($this->code === SiegeCatalog::CODE) {
-            $fits = count($party->siege_formations ?? []) === 6
-                && $party->members->pluck('pivot.slot')->map(static fn ($slot): int => (int) $slot)->all() === range(1, SiegeCatalog::SIZE)
+            $fits = count($party->siege_formations ?? []) === PartyKind::Siege->partyCount()
+                && $this->lineupSlots($party) === range(1, SiegeCatalog::SIZE)
                 && ! $party->members->contains(fn (Adventurer $member): bool => $member->level() !== $this->suggested_level);
 
             return $fits ? null : $this->siegeLineupRequirement();
@@ -106,12 +106,22 @@ class Quest extends Model
         if ($party->second_formation_type === null || $party->members->where('pivot.slot', '<=', $partySize)->count() !== $partySize) {
             return 'Choose a split raid group with four members in each party.';
         }
+        if ($party->members->count() === DungeonCatalog::RAID_SIZE
+            && $this->lineupSlots($party) !== range(1, DungeonCatalog::RAID_SIZE)) {
+            return 'Choose a split raid group with four members in each party.';
+        }
         if ($party->members->count() !== DungeonCatalog::RAID_SIZE
             || $party->members->contains(fn (Adventurer $member): bool => $member->level() < $this->suggested_level)) {
             return 'Dungeon raids require exactly '.DungeonCatalog::RAID_SIZE." adventurers at level {$this->suggested_level} or higher.";
         }
 
         return null;
+    }
+
+    /** @return list<int> */
+    private function lineupSlots(Party $party): array
+    {
+        return $party->members->pluck('pivot.slot')->map(static fn ($slot): int => (int) $slot)->all();
     }
 
     public function siegeLineupRequirement(): string

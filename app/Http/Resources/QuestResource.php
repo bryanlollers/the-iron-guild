@@ -5,8 +5,8 @@ namespace App\Http\Resources;
 use App\Game\DungeonCatalog;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\EquipmentStats;
-use App\Game\SiegeCatalog;
 use App\Game\Inventory\SiegeEquipment;
+use App\Game\SiegeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -61,6 +61,8 @@ class QuestResource extends JsonResource
                 'enrage_round' => SiegeCatalog::ENRAGE_TURN,
                 'enrage_initial_healing' => SiegeCatalog::ENRAGE_INITIAL_HEALING,
                 'siege_wipe_turn' => SiegeCatalog::WIPE_TURN,
+                'siege_wave_names' => SiegeCatalog::WAVE_NAMES,
+                'siege_recovery_percent' => SiegeCatalog::WAVE_RECOVERY_PERCENT,
             ] : ($raid ? [
                 'waves' => array_map(static fn (array $wave): array => array_column($wave, 'name'), $waves),
                 'raid_size' => DungeonCatalog::RAID_SIZE,

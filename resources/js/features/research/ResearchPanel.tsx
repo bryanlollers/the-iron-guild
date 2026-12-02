@@ -8,13 +8,7 @@ import { messageFor } from '../../shared/api/api'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { type ResearchBoard, type ResearchProject, researchApi } from './researchApi'
 
-export function ResearchPanel({
-  formations,
-  onGuildChanged,
-}: {
-  formations: Formation[]
-  onGuildChanged: () => void
-}) {
+export function ResearchPanel({ formations, onGuildChanged }: { formations: Formation[]; onGuildChanged: () => void }) {
   const { data, error, retry } = useGuildRead(researchApi.board)
   const [updated, setUpdated] = useState<ResearchBoard>()
   const [busy, setBusy] = useState(false)

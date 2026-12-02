@@ -279,7 +279,10 @@ export function GuildOverview({ session, onGuildChanged }: { session: Session; o
       title: 'Raid Groups',
       description: 'Assemble eight adventurers for dungeon raids.',
       locked: guild.hall.level < guild.hall.raid_unlock_level,
-      status: guild.hall.level < guild.hall.raid_unlock_level ? `Unlocks at Guild Hall Level ${guild.hall.raid_unlock_level}` : undefined,
+      status:
+        guild.hall.level < guild.hall.raid_unlock_level
+          ? `Unlocks at Guild Hall Level ${guild.hall.raid_unlock_level}`
+          : undefined,
     },
     {
       to: '/guild/hall',

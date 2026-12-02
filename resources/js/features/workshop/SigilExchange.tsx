@@ -6,31 +6,37 @@ import { equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from 
 import { rarityLabel, slots } from '../inventory/equipmentLabels'
 import { workshopApi } from './workshopApi'
 
-export function SigilExchange({ onExchanged }: { onExchanged: () => void }) {
+export function SigilExchange({ guildId, onExchanged }: { guildId: string; onExchanged: () => void }) {
   const { data, error, retry } = useGuildRead(workshopApi.sigilExchange)
   const [itemCode, setItemCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [exchangeError, setExchangeError] = useState('')
   const [received, setReceived] = useState('')
+  const [retryPending, setRetryPending] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  const idempotencyKey = useRef<string | null>(null)
   const selected = data?.items.find((item) => item.code === itemCode)
   const cost = data ? `${data.cost.toLocaleString()} Iron Crown ${data.cost === 1 ? 'Sigil' : 'Sigils'}` : ''
+  const storageKeyFor = (code: string) => 'sigil-exchange:' + guildId + ':' + code
 
   function chooseItem(code: string) {
     setItemCode(code)
     setExchangeError('')
-    idempotencyKey.current = null
+    setRetryPending(code !== '' && sessionStorage.getItem(storageKeyFor(code)) !== null)
   }
 
   async function exchange() {
-    if (!selected || busy || !idempotencyKey.current) return
+    if (!selected || busy) return
 
     setBusy(true)
     setExchangeError('')
 
     try {
-      const { item } = await workshopApi.exchangeSigils(selected.code, idempotencyKey.current)
+      const storageKey = storageKeyFor(selected.code)
+      const key = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
+      sessionStorage.setItem(storageKey, key)
+      setRetryPending(true)
+      const { item } = await workshopApi.exchangeSigils(selected.code, key)
+      sessionStorage.removeItem(storageKey)
 
       setReceived(equipmentDisplayName(item.name))
       chooseItem('')
@@ -107,7 +113,7 @@ export function SigilExchange({ onExchanged }: { onExchanged: () => void }) {
           </fieldset>
 
           <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
-            {data.balance < data.cost && (
+            {data.balance < data.cost && !retryPending && (
               <p className="text-sm">
                 Requires {(data.cost - data.balance).toLocaleString()} more{' '}
                 {data.cost - data.balance === 1 ? 'sigil' : 'sigils'}.
@@ -117,13 +123,10 @@ export function SigilExchange({ onExchanged }: { onExchanged: () => void }) {
             <button
               type="button"
               className={buttonClass}
-              disabled={!selected || busy || data.balance < data.cost}
-              onClick={() => {
-                idempotencyKey.current ??= crypto.randomUUID()
-                dialog.current?.showModal()
-              }}
+              disabled={!selected || busy || (data.balance < data.cost && !retryPending)}
+              onClick={() => dialog.current?.showModal()}
             >
-              Exchange Sigils
+              {retryPending ? 'Retry Exchange' : 'Exchange Sigils'}
             </button>
           </div>
         </>

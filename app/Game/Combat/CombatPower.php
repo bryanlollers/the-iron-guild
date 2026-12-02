@@ -84,6 +84,7 @@ final class CombatPower
         return (int) round((100 + 20 * ($level - 1)) * $weighted / 100);
     }
 
+    /** Reproduce the pre-backfill display value for the historical expedition migration. */
     public static function fromExpeditionSnapshot(array $member): ?int
     {
         if (isset($member['combat_power'])) {
@@ -126,8 +127,8 @@ final class CombatPower
             AdventurerClass::Cleric => [EquipmentType::Mace, EquipmentType::Mail],
         };
         $equipment = [
-            EquipmentStats::calculate($level, 'uncommon', 'weapon', $weapon),
-            EquipmentStats::calculate($level, 'uncommon', 'body', $armor),
+            EquipmentStats::calculate($level, 'uncommon', $weapon->slot()->value, $weapon),
+            EquipmentStats::calculate($level, 'uncommon', $armor->slot()->value, $armor),
             EquipmentStats::calculate($level, 'uncommon', EquipmentType::Charm->slot()->value, EquipmentType::Charm),
         ];
 

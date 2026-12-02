@@ -6,6 +6,7 @@ use App\Http\Controllers\AdventurerController;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ExpeditionController;
 use App\Http\Controllers\GuildController;
+use App\Http\Controllers\GuildNewsController;
 use App\Http\Controllers\GuildNotificationController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\InventoryController;
@@ -14,7 +15,6 @@ use App\Http\Controllers\QuestController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\WorkshopController;
-use App\Http\Controllers\GuildNewsController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app');

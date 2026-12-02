@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Guild\RefreshAchievementBoard;
 use App\Actions\Guild\TrackAchievements;
-use App\Actions\Guild\UpgradeHall;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 final class AchievementController extends Controller
 {
-    public function index(Request $request, TrackAchievements $achievements, UpgradeHall $upgrades): JsonResponse
+    public function index(Request $request, RefreshAchievementBoard $board): JsonResponse
     {
-        $guild = $upgrades->completeDue($request->user()->guild()->firstOrFail());
-        $achievements->record($guild);
-
-        return response()->json(['data' => $achievements->board($guild)]);
+        return response()->json(['data' => $board->handle($request->user()->guild()->firstOrFail())]);
     }
 
     public function selectTitle(Request $request, TrackAchievements $achievements): JsonResponse
