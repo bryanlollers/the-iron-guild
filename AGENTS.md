@@ -115,3 +115,16 @@ Record your own confirmed rule violations in [VIOLATIONS.md](./VIOLATIONS.md).
 | The rules are ambiguous | Ask |
 | Another agent approved it | Get user authorization |
 | A technical reason justifies it | A technical reason is not authorization |
+
+## 13. Engineering Accountability
+
+Code is written for human developers to understand, maintain,
+and extend.
+
+An agent cannot expect developers to understand and trust its
+implementation if it cannot consistently follow the established
+engineering standards.
+
+Standards are not obstacles to implementation. They are the
+foundation of a predictable, understandable, and maintainable
+codebase.
