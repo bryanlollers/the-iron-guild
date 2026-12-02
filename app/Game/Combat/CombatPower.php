@@ -128,7 +128,7 @@ final class CombatPower
         $equipment = [
             EquipmentStats::calculate($level, 'uncommon', 'weapon', $weapon),
             EquipmentStats::calculate($level, 'uncommon', 'body', $armor),
-            EquipmentStats::calculate($level, 'uncommon', 'charm', EquipmentType::Charm),
+            EquipmentStats::calculate($level, 'uncommon', EquipmentType::Charm->slot()->value, EquipmentType::Charm),
         ];
 
         $profile = CharacterAttributes::profile($class, $level, [], $equipment, legacyProgression: $legacyProgression, legacySkills: $legacySkills, balancedGrowth: false, legacyHealing: ! $attackHealing);

@@ -126,7 +126,7 @@ final class EquipmentStats
         $hp = match ($slot) {
             // Count the levels where Defense stayed flat, so every armor tier gains a bonus.
             'body' => $level - 1 - ($defense - intdiv(23 * $armorWeight * $strength, 50000)),
-            'charm' => $level,
+            EquipmentSlot::Accessory->value => $level,
             default => 0,
         };
 

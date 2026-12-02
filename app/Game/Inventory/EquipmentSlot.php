@@ -7,7 +7,7 @@ enum EquipmentSlot: string
 {
     case Weapon = 'weapon';
     case Body = 'body';
-    case Charm = 'charm';
+    case Accessory = 'accessory';
 
     /** @return list<string> */
     public static function values(): array

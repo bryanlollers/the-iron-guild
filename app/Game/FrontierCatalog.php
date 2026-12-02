@@ -3,6 +3,8 @@
 namespace App\Game;
 
 use App\Game\Inventory\EquipmentNames;
+use App\Game\Inventory\EquipmentSlot;
+use App\Game\Inventory\EquipmentType;
 use App\Game\Roster\Progression;
 
 final class FrontierCatalog
@@ -21,10 +23,10 @@ final class FrontierCatalog
     ];
 
     private const GEAR = [
-        'sword' => ['Sword', 'weapon'], 'bow' => ['Bow', 'weapon'], 'crossbow' => ['Crossbow', 'weapon'],
-        'staff' => ['Staff', 'weapon'], 'mace' => ['Mace', 'weapon'], 'heavy' => ['Plate', 'body'],
-        'leather' => ['Leathers', 'body'], 'cloth' => ['Robes', 'body'], 'mail' => ['Mail', 'body'],
-        'charm' => ['Seal', 'charm'],
+        'sword' => 'Sword', 'bow' => 'Bow', 'crossbow' => 'Crossbow',
+        'staff' => 'Staff', 'mace' => 'Mace', 'heavy' => 'Plate',
+        'leather' => 'Leathers', 'cloth' => 'Robes', 'mail' => 'Mail',
+        'charm' => 'Seal',
     ];
 
     /**
@@ -123,7 +125,8 @@ final class FrontierCatalog
         $grade = ['Trail', 'Vanguard', 'Relic'][$rank];
         $mark = EquipmentNames::mark($tier);
         $gear = [];
-        foreach (self::GEAR as $type => [$name, $slot]) {
+        foreach (self::GEAR as $type => $name) {
+            $slot = EquipmentType::from($type)->slot()->value;
             $gear[] = [
                 'code' => "frontier-$tier-$rank-$type",
                 'name' => "$place $grade $name of the $mark",
@@ -131,8 +134,8 @@ final class FrontierCatalog
                 'equipment_type' => $type,
                 'minimum_level' => $tier,
                 'rarity' => $rarity,
-                'max_hp' => $slot === 'body' ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === 'charm' ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
-                'power' => $slot === 'weapon' ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === 'charm' ? 2 + intdiv($tier, 8) + $rank : 0),
+                'max_hp' => $slot === 'body' ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === EquipmentSlot::Accessory->value ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
+                'power' => $slot === 'weapon' ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === EquipmentSlot::Accessory->value ? 2 + intdiv($tier, 8) + $rank : 0),
                 'armor' => $slot === 'body' ? 2 + intdiv($tier, 4) + $rank + match ($type) {
                     'heavy' => 3, 'mail' => 2, 'leather' => 1, default => 0
                 } : 0,
@@ -181,7 +184,7 @@ final class FrontierCatalog
             // Curated Seals are not quest drops; easy-quest charms come from the generated equipment pool.
             'equipment_drops' => $tier === Progression::MAX_LEVEL && $rank === 2 ? [] : array_map(static fn (string $type): array => [
                 'code' => "frontier-$tier-$rank-$type", 'weight' => 10,
-            ], array_keys(array_filter(self::GEAR, static fn (array $gear): bool => $gear[1] !== 'charm'))),
+            ], array_keys(array_filter(self::GEAR, static fn (string $type): bool => EquipmentType::from($type)->slot() !== EquipmentSlot::Accessory, ARRAY_FILTER_USE_KEY))),
         ];
     }
 }

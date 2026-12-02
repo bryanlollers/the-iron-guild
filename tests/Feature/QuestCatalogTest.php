@@ -142,7 +142,7 @@ class QuestCatalogTest extends TestCase
             $this->assertSame(100, array_sum($weights));
             $this->assertGreaterThan(0, $quest['loot']['materials'][0]['min']);
             $this->assertEqualsCanonicalizing(array_keys($weights), array_values(array_unique(array_column($quest['loot']['equipment'], 'rarity'))));
-            $slot = ['easy' => 'charm', 'normal' => 'body', 'hard' => 'weapon'][$quest['difficulty']];
+            $slot = ['easy' => 'accessory', 'normal' => 'body', 'hard' => 'weapon'][$quest['difficulty']];
             $this->assertSame([$slot], array_values(array_unique(array_column($quest['loot']['equipment'], 'slot'))));
             $drops = $quest['loot']['equipment'];
             foreach (array_merge($drops, array_column($drops, 'weapon_alternative')) as $item) {
@@ -152,7 +152,7 @@ class QuestCatalogTest extends TestCase
                 $this->assertNotSame('legendary', $item['rarity']);
             }
         }
-        foreach (['weapon', 'body', 'charm'] as $slot) {
+        foreach (['weapon', 'body', 'accessory'] as $slot) {
             $this->assertEqualsCanonicalizing(range(1, 60), array_keys($slotLevels[$slot]));
         }
         $raidItems = [];
@@ -161,7 +161,7 @@ class QuestCatalogTest extends TestCase
             $baseReward = $raid->victoryGold((new Guild)->forceFill(['hall_level' => 30]));
             $this->assertSame(intdiv($raid->victory_gold * 5, 100), $baseReward['adventurer_pay'], $raid->code);
             $drops = $raid->loot_table['equipment'];
-            $this->assertEqualsCanonicalizing(['weapon', 'body', 'charm'], array_values(array_unique(array_column($drops, 'slot'))));
+            $this->assertEqualsCanonicalizing(['weapon', 'body', 'accessory'], array_values(array_unique(array_column($drops, 'slot'))));
             foreach (array_merge($drops, array_column($drops, 'weapon_alternative')) as $item) {
                 $code = $item['code'];
                 $this->assertArrayNotHasKey($code, $questItems);

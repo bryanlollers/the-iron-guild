@@ -30,7 +30,7 @@ class EquipmentTest extends TestCase
             ->assertJsonMissingPath('data.combat_profile.derived.action_speed');
         $this->assertGreaterThan($unarmed->json('data.combat_profile.derived.max_hp'), $unarmed->json('data.durability'));
 
-        foreach (['weapon' => 'warhammer', 'body' => 'heavy', 'charm' => 'signet'] as $slot => $type) {
+        foreach (['weapon' => 'warhammer', 'body' => 'heavy', 'accessory' => 'signet'] as $slot => $type) {
             $item = $this->item($guild, "raid-30-hard-legendary-$type", $slot);
             $this->putJson("$url/equipment/$slot", ['item_id' => $item])->assertOk();
         }
@@ -63,9 +63,9 @@ class EquipmentTest extends TestCase
         $stronger = $this->item($guild, 'gear-10-10-uncommon-warhammer', 'weapon');
         $staff = $this->item($guild, 'frontier-1-0-staff', 'weapon');
         $armor = $this->item($guild, 'gear-1-1-uncommon-heavy', 'body');
-        $accessory = $this->item($guild, 'frontier-1-0-charm', 'charm');
-        $this->putJson("/api/v1/adventurers/{$junior->id}/equipment/charm", ['item_id' => $accessory])->assertOk();
-        $spare = $this->item($guild, 'frontier-1-0-charm', 'charm');
+        $accessory = $this->item($guild, 'frontier-1-0-charm', 'accessory');
+        $this->putJson("/api/v1/adventurers/{$junior->id}/equipment/accessory", ['item_id' => $accessory])->assertOk();
+        $spare = $this->item($guild, 'frontier-1-0-charm', 'accessory');
         $url = '/api/v1/inventory/equipment/auto-equip';
         $plan = $this->getJson($url)->assertOk()
             ->assertJsonPath('data.equipped', 4)
@@ -177,12 +177,12 @@ class EquipmentTest extends TestCase
         $guild = $this->signIn();
         $warrior = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
         $mage = $guild->adventurers()->create(['name' => 'Ari', 'class_code' => 'mage']);
-        $focus = $this->item($guild, 'gear-1-1-common-focus', 'charm');
-        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $focus])->assertUnprocessable();
-        $this->putJson("/api/v1/adventurers/{$mage->id}/equipment/charm", ['item_id' => $focus])
+        $focus = $this->item($guild, 'gear-1-1-common-focus', 'accessory');
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/accessory", ['item_id' => $focus])->assertUnprocessable();
+        $this->putJson("/api/v1/adventurers/{$mage->id}/equipment/accessory", ['item_id' => $focus])
             ->assertOk()->assertJsonPath('data.equipment.0.allowed_classes', ['mage']);
 
-        $sources = $this->getJson('/api/v1/inventory/gear-sources?level=1&slot=charm&class_code=mage&rarity=common')
+        $sources = $this->getJson('/api/v1/inventory/gear-sources?level=1&slot=accessory&class_code=mage&rarity=common')
             ->assertOk()->json('data');
         $this->assertContains('gear-1-1-common-focus', array_column(array_merge(...array_column($sources['sources'], 'items')), 'code'));
         $this->assertContains('forge-1-common-focus', array_column($sources['recipes'], 'code'));
@@ -195,14 +195,14 @@ class EquipmentTest extends TestCase
         $guild = $this->signIn();
         $url = '/api/v1/inventory/gear-sources';
         $this->getJson("$url?level=76")->assertUnprocessable()->assertJsonValidationErrors('level');
-        $data = $this->getJson("$url?level=60&slot=charm&class_code=cleric&rarity=rare")
+        $data = $this->getJson("$url?level=60&slot=accessory&class_code=cleric&rarity=rare")
             ->assertOk()->assertJsonPath('data.hall_level', 1)->assertJsonPath('data.workshop_hall_level', 30)->json('data');
         $this->assertContains('quest', array_column($data['sources'], 'kind'));
         $this->assertContains('raid', array_column($data['sources'], 'kind'));
         $this->assertNotEmpty($data['recipes']);
         foreach ([...array_merge(...array_column($data['sources'], 'items')), ...$data['recipes']] as $item) {
             $this->assertSame(60, $item['item_level']);
-            $this->assertSame('charm', $item['slot']);
+            $this->assertSame('accessory', $item['slot']);
             $this->assertSame('rare', $item['rarity']);
             $this->assertContains('cleric', $item['allowed_classes']);
         }
@@ -229,7 +229,7 @@ class EquipmentTest extends TestCase
         $pieces = ItemDefinition::query()->where('item_level', 75)->get()->keyBy('code');
 
         $this->assertCount(34, $pieces);
-        $this->assertSame(['weapon' => 16, 'body' => 8, 'charm' => 10], $pieces->countBy('slot')->all());
+        $this->assertSame(['weapon' => 16, 'body' => 8, 'accessory' => 10], $pieces->countBy('slot')->all());
         foreach ($pieces as $piece) {
             $this->assertSame('legendary', $piece->effectiveRarity());
             $this->assertSame(60, (int) $piece->minimum_level);
@@ -299,11 +299,11 @@ class EquipmentTest extends TestCase
         $sword = $this->item($guild, 'frontier-1-0-sword', 'weapon');
         $locked = $this->item($guild, 'gear-3-3-uncommon-sword', 'weapon');
         $armor = $this->item($guild, 'gear-1-1-common-leather', 'body');
-        $charm = $this->item($guild, 'frontier-1-0-charm', 'charm');
+        $charm = $this->item($guild, 'frontier-1-0-charm', 'accessory');
 
         $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/weapon", ['item_id' => $sword])->assertUnprocessable();
         $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/body", ['item_id' => $armor])->assertUnprocessable();
-        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/charm", ['item_id' => $armor])->assertUnprocessable();
+        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/accessory", ['item_id' => $armor])->assertUnprocessable();
         $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/body", ['item_id' => $armor])
             ->assertOk()->assertJsonPath('data.stats.armor', 3)
             ->assertJsonPath('data.equipment.0.combat_bonuses.defense', 3)
@@ -337,9 +337,9 @@ class EquipmentTest extends TestCase
         $this->putJson($weapon, ['item_id' => $replacement])->assertOk()->assertJsonPath('data.stats.power', 16)
             ->assertJsonPath('data.combat_power', $replacePower);
         $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => null]);
-        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $charm])
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/accessory", ['item_id' => $charm])
             ->assertOk()->assertJsonPath('data.stats.max_hp', 40);
-        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/charm", ['item_id' => $charm])
+        $this->putJson("/api/v1/adventurers/{$ranger->id}/equipment/accessory", ['item_id' => $charm])
             ->assertConflict()->assertJsonPath('code', 'item_equipped');
 
         $this->deleteJson($weapon)->assertNoContent();
@@ -351,12 +351,12 @@ class EquipmentTest extends TestCase
             ->assertJsonPath('data.0.equipped_adventurer_name', 'Ari')
             ->assertJsonPath('data.1.equipped_adventurer_name', 'Rowan');
 
-        $seal = $this->item($guild, 'frontier-11-0-charm', 'charm');
+        $seal = $this->item($guild, 'frontier-11-0-charm', 'accessory');
         $warrior->forceFill(['xp' => 2200])->save();
-        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $seal])->assertUnprocessable();
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/accessory", ['item_id' => $seal])->assertUnprocessable();
         $guild->forceFill(['hall_level' => 4])->save();
-        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/charm", ['item_id' => $seal])
-            ->assertOk()->assertJsonCount(1, 'data.equipment')->assertJsonPath('data.equipment.0.slot', 'charm');
+        $this->putJson("/api/v1/adventurers/{$warrior->id}/equipment/accessory", ['item_id' => $seal])
+            ->assertOk()->assertJsonCount(1, 'data.equipment')->assertJsonPath('data.equipment.0.slot', 'accessory');
         $this->assertDatabaseHas('inventory_items', ['id' => $charm, 'equipped_adventurer_id' => null]);
     }
 
@@ -367,7 +367,7 @@ class EquipmentTest extends TestCase
         $warrior = $guild->adventurers()->create(['name' => 'Rowan', 'class_code' => 'warrior']);
         // SQLite cannot disable foreign keys inside the test transaction; check them when it ends instead.
         DB::statement('PRAGMA defer_foreign_keys = ON');
-        DB::table('item_definitions')->where('code', 'frontier-11-0-charm')->update(['slot' => 'accessory']);
+        DB::table('item_definitions')->where('code', 'frontier-1-0-charm')->update(['slot' => 'charm']);
         $equip = fn (string $code, string $slot, ?int $wearer): string => (string) DB::table('inventory_items')->insertGetId([
             'guild_id' => $guild->id, 'item_code' => $code, 'slot' => $slot, 'equipped_adventurer_id' => $wearer,
         ]);
@@ -383,6 +383,14 @@ class EquipmentTest extends TestCase
         $this->assertDatabaseHas('inventory_items', ['id' => $charm, 'slot' => 'charm', 'equipped_adventurer_id' => $warrior->id]);
         $this->assertDatabaseHas('inventory_items', ['id' => $wornSeal, 'slot' => 'charm', 'equipped_adventurer_id' => null]);
         $this->assertDatabaseHas('inventory_items', ['id' => $storedSeal, 'slot' => 'charm', 'equipped_adventurer_id' => null]);
+        $correction = require database_path('migrations/2026_12_02_000002_restore_accessory_equipment_slot.php');
+        $correction->up();
+
+        $this->assertSame('accessory', ItemDefinition::findOrFail('frontier-11-0-charm')->slot);
+        $this->assertDatabaseMissing('inventory_items', ['slot' => 'charm']);
+        $this->assertDatabaseHas('inventory_items', ['id' => $charm, 'slot' => 'accessory', 'equipped_adventurer_id' => $warrior->id]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $wornSeal, 'slot' => 'accessory', 'equipped_adventurer_id' => null]);
+        $this->assertDatabaseHas('inventory_items', ['id' => $storedSeal, 'slot' => 'accessory', 'equipped_adventurer_id' => null]);
     }
 
     public function test_expedition_snapshots_equipment_and_rejects_changes_while_away(): void
@@ -395,7 +403,7 @@ class EquipmentTest extends TestCase
         $id = (string) $warrior->id;
         $sword = $this->item($guild, 'frontier-1-0-sword', 'weapon');
         $replacement = $this->item($guild, 'frontier-1-0-sword', 'weapon');
-        $charm = $this->item($guild, 'frontier-1-0-charm', 'charm');
+        $charm = $this->item($guild, 'frontier-1-0-charm', 'accessory');
         $url = "/api/v1/adventurers/$id/equipment/weapon";
         $this->putJson($url, ['item_id' => $sword])->assertOk();
         $party = $this->postJson('/api/v1/parties', ['name' => 'Wardens', 'member_ids' => [$id]])->assertCreated()->json('data.id');
@@ -419,7 +427,7 @@ class EquipmentTest extends TestCase
         $this->assertSame(13, $snapshot['power']);
         $this->assertSame($sword, $snapshot['equipment'][0]['id']);
         $this->putJson($url, ['item_id' => $replacement])->assertConflict()->assertJsonPath('code', 'adventurer_busy');
-        $charmUrl = "/api/v1/adventurers/$id/equipment/charm";
+        $charmUrl = "/api/v1/adventurers/$id/equipment/accessory";
         $this->putJson($charmUrl, ['item_id' => $charm])->assertConflict()->assertJsonPath('code', 'adventurer_busy');
         $this->deleteJson($url)->assertConflict()->assertJsonPath('code', 'adventurer_busy');
         $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => $id]);
@@ -427,7 +435,7 @@ class EquipmentTest extends TestCase
         $this->assertDatabaseHas('inventory_items', ['id' => $charm, 'equipped_adventurer_id' => null]);
 
         $available = $guild->adventurers()->create(['name' => 'Briar', 'class_code' => 'warrior']);
-        $this->putJson("/api/v1/adventurers/{$available->id}/equipment/charm", ['item_id' => $charm])->assertOk();
+        $this->putJson("/api/v1/adventurers/{$available->id}/equipment/accessory", ['item_id' => $charm])->assertOk();
         $this->deleteJson('/api/v1/inventory/equipment')->assertOk()
             ->assertExactJson(['data' => ['unequipped' => 1, 'locked' => 1]]);
         $this->assertDatabaseHas('inventory_items', ['id' => $sword, 'equipped_adventurer_id' => $id]);

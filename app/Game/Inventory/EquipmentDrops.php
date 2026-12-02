@@ -42,7 +42,7 @@ final class EquipmentDrops
         $level = $quest['suggested_level'];
         $difficulty = $quest['difficulty'];
         [$slot, $types] = match ($difficulty) {
-            'easy' => ['charm', EquipmentType::accessories()],
+            'easy' => [EquipmentSlot::Accessory->value, EquipmentType::accessories()],
             'normal' => ['body', self::armor()],
             'hard' => ['weapon', self::weapons()],
         };
@@ -178,14 +178,14 @@ final class EquipmentDrops
 
     private static function definition(EquipmentType $type, int $level, int $required, string $rarity, ?array $raid): array
     {
-        [$title, $slot] = match ($type) {
-            EquipmentType::Heavy => ['Plate', 'body'],
-            EquipmentType::Leather => ['Leathers', 'body'],
-            EquipmentType::Cloth => ['Robes', 'body'],
-            EquipmentType::Mail => ['Mail', 'body'],
-            EquipmentType::Charm => ['Seal', 'charm'],
-            EquipmentType::Signet, EquipmentType::Brooch, EquipmentType::Focus, EquipmentType::Reliquary => [ucfirst($type->value), 'charm'],
-            default => [ucfirst($type->value), 'weapon'],
+        $slot = $type->slot()->value;
+        $title = match ($type) {
+            EquipmentType::Heavy => 'Plate',
+            EquipmentType::Leather => 'Leathers',
+            EquipmentType::Cloth => 'Robes',
+            EquipmentType::Mail => 'Mail',
+            EquipmentType::Charm => 'Seal',
+            default => ucfirst($type->value),
         };
         $prefix = match ($rarity) {
             'common' => 'Trail',
