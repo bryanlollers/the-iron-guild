@@ -1,6 +1,6 @@
-import type { EquipmentSalvagePayout } from './inventoryApi'
+import type { EquipmentSalvagePayout, EquipmentSlot } from './inventoryApi'
 
-export const slots = { weapon: 'Weapon', body: 'Armor', charm: 'Accessory' }
+export const slots = { weapon: 'Weapon', body: 'Armor', accessory: 'Accessory' } satisfies Record<EquipmentSlot, string>
 
 export function formatPowerDelta(delta: number) {
   return (delta > 0 ? '+' : '') + delta.toLocaleString()

@@ -1,7 +1,7 @@
 import { request } from '../../shared/api/api'
 import type { ClassCode, DerivedStat } from '../combat/combatProfile'
 
-export type EquipmentSlot = 'weapon' | 'body' | 'charm'
+export type EquipmentSlot = 'weapon' | 'body' | 'accessory'
 
 export interface EquipmentTooltipItem {
   name: string
