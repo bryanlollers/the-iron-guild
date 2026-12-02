@@ -149,7 +149,8 @@ function Journal({ expedition }: { expedition: Expedition }) {
         <h2 className="panel-heading">{data.rewards.cleared_waves ? 'Siege Results' : 'Rewards'}</h2>
         {data.rewards.cleared_waves ? (
           <p className="mt-2 text-stone-300">
-            {data.rewards.cleared_waves.length} / {data.combatants.waves?.length} areas cleared
+            {data.rewards.cleared_waves.length}
+            {data.combatants.waves ? ` / ${data.combatants.waves.length}` : ''} areas cleared
           </p>
         ) : (
           <p className="mt-2 text-stone-300">
