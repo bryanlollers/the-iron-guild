@@ -15,6 +15,30 @@ class AchievementTest extends TestCase
 {
     use RecordsQuestOutcomes, RefreshDatabase;
 
+    public function test_ten_strong_awards_are_renamed_to_eight_strong(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $guild = $user->guild()->create(['name' => 'Wardens']);
+        $this->actingAs($user);
+        DB::table('guild_achievements')->insert(['guild_id' => $guild->id, 'code' => 'ten-strong', 'earned_at' => now('UTC')]);
+        DB::table('guild_notifications')->insert([
+            'guild_id' => $guild->id, 'event_key' => 'achievement:ten-strong', 'section' => 'achievements',
+            'title' => 'Achievement Unlocked', 'message' => 'Ten Strong', 'destination' => '/guild/hall?tab=achievements',
+            'available_at' => now('UTC'),
+        ]);
+
+        $migration = require database_path('migrations/2026_12_02_000001_rename_ten_strong_achievement.php');
+        $migration->up();
+
+        $this->assertDatabaseMissing('guild_achievements', ['code' => 'ten-strong']);
+        $this->assertDatabaseHas('guild_notifications', ['event_key' => 'achievement:eight-strong', 'message' => 'Eight Strong']);
+        $achievement = collect($this->getJson('/api/v1/guild/achievements')->assertOk()->json('data.achievements'))
+            ->firstWhere('code', 'eight-strong');
+        $this->assertSame('Eight Strong', $achievement['name']);
+        $this->assertNotNull($achievement['earned_at']);
+    }
+
     public function test_existing_raid_victories_credit_their_mode_once_and_unlock_titles(): void
     {
         $this->seed();

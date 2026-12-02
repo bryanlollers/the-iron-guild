@@ -13,6 +13,7 @@ export function ContractBoardTabs({
   tab,
   hallLevel,
   maxHallLevel,
+  raidUnlockLevel,
   raidUnread,
   logUnread,
   onRaidsOpened,
@@ -21,6 +22,7 @@ export function ContractBoardTabs({
   tab: 'quests' | 'raids' | 'siege' | 'expeditions'
   hallLevel: number
   maxHallLevel: number
+  raidUnlockLevel: number
 }) {
   return (
     <nav className="page-tabs" aria-label="Contract Board sections">
@@ -28,7 +30,7 @@ export function ContractBoardTabs({
         Quests
       </Link>
 
-      {hallLevel >= 3 ? (
+      {hallLevel >= raidUnlockLevel ? (
         <Link
           className="relative"
           to="/contract-board?tab=raids"
@@ -38,7 +40,7 @@ export function ContractBoardTabs({
           Dungeon Raids {raidUnread && <NotificationDot />}
         </Link>
       ) : (
-        <Tooltip locked description="Unlocks at Guild Hall level 3.">
+        <Tooltip locked description={`Unlocks at Guild Hall level ${raidUnlockLevel}.`}>
           Dungeon Raids
         </Tooltip>
       )}

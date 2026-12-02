@@ -3,12 +3,16 @@
 namespace App\Game\Inventory;
 
 use App\Game\Guild\GuildHall;
+use App\Game\QuestDifficulty;
 use App\Game\Roster\Progression;
 use App\Game\WorldCatalog;
 
 final class WorkshopCatalog
 {
     public const BATCH_SIZES = [1, 2, 4, 8, 16, 32, 64];
+
+    /** Raw materials consumed for each processed material produced. */
+    public const PROCESS_INPUT_PER_OUTPUT = 2;
 
     private const RECIPES = [
         'common' => [1, 2, 2, 0, 15, 15],
@@ -151,9 +155,9 @@ final class WorkshopCatalog
         $ore = self::METALS[$metal][0];
 
         return match ($difficulty) {
-            'easy' => [$wood, $charm],
-            'normal' => [$ore, $leather, $fiber],
-            'hard' => [$ore, $wood],
+            QuestDifficulty::Easy->value => [$wood, $charm],
+            QuestDifficulty::Normal->value => [$ore, $leather, $fiber],
+            QuestDifficulty::Hard->value => [$ore, $wood],
         };
     }
 

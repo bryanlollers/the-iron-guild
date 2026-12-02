@@ -33,7 +33,7 @@ final class CombatPowerTest extends TestCase
         $profile = CharacterAttributes::profile($class, 10, [], [
             EquipmentStats::calculate(10, 'uncommon', 'weapon', EquipmentType::Mace),
             EquipmentStats::calculate(10, 'uncommon', 'body', EquipmentType::Mail),
-            EquipmentStats::calculate(10, 'uncommon', 'charm', EquipmentType::Charm),
+            EquipmentStats::calculate(10, 'uncommon', 'accessory', EquipmentType::Charm),
         ]);
 
         $this->assertSame(281, CombatPower::score($class, 10, $profile));

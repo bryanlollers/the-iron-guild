@@ -9,6 +9,7 @@ use App\Game\Roster\CharacterAttributes;
 use App\Game\Roster\Progression;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -31,6 +32,12 @@ class Adventurer extends Model
     public function recoveryDeadline(): ?CarbonImmutable
     {
         return $this->recovering_until?->isFuture() ? $this->recovering_until : null;
+    }
+
+    /** Adds `busy`: the adventurer belongs to a party with a pending expedition. */
+    public function scopeWithBusy(Builder $query): Builder
+    {
+        return $query->withExists(['parties as busy' => fn ($parties) => $parties->has('pendingExpeditions')]);
     }
 
     public function guild(): BelongsTo

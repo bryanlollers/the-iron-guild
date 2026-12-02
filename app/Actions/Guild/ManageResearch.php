@@ -2,6 +2,8 @@
 
 namespace App\Actions\Guild;
 
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\ResearchCatalog;
 use App\Models\Guild;
@@ -21,7 +23,7 @@ final class ManageResearch
             $projects[] = [
                 'code' => $code, 'name' => $name, 'description' => $description,
                 'rank' => $rank, 'effect' => $effects[$rank - 1] ?? null,
-                'next' => $rank < 3 ? ResearchCatalog::rank($code, $rank + 1) : null,
+                'next' => $rank < ResearchCatalog::maxRank() ? ResearchCatalog::rank($code, $rank + 1) : null,
             ];
         }
 
@@ -60,8 +62,7 @@ final class ManageResearch
 
     public function completeDue(Guild $guild): Guild
     {
-        if ($guild->research_project === null || ($guild->research_due_at?->isFuture()
-            && isset(ResearchCatalog::PROJECTS[ResearchCatalog::currentCode($guild->research_project)]))) {
+        if ($guild->research_project === null || $guild->research_due_at?->isFuture()) {
             return $guild;
         }
 
@@ -75,26 +76,15 @@ final class ManageResearch
 
     private function settle(Guild $guild): void
     {
-        if ($guild->research_project === null) {
-            return;
-        }
-        $previousCode = $guild->research_project;
-        $code = ResearchCatalog::currentCode($previousCode);
-        if (! isset(ResearchCatalog::PROJECTS[$code])) {
-            $refund = ResearchCatalog::retiredRefund($previousCode, ($guild->research_ranks[$previousCode] ?? 0) + 1);
-            $guild->forceFill(['gold' => $guild->gold + $refund, 'research_project' => null, 'research_due_at' => null])->save();
-            $guild->recordActivity('research_cancelled', "A retired research project was cancelled and $refund gold repaid.");
-
-            return;
-        }
-        if ($guild->research_due_at === null || $guild->research_due_at->isFuture()) {
+        $code = $guild->research_project;
+        if ($code === null || $guild->research_due_at === null || $guild->research_due_at->isFuture()) {
             return;
         }
         $ranks = $guild->effectiveResearchRanks();
         $guild->forceFill(['research_ranks' => $ranks, 'research_project' => null, 'research_due_at' => null])->save();
         $guild->recordActivity('research_completed', ResearchCatalog::PROJECTS[$code][0]." reached Rank {$ranks[$code]}.");
-        GuildNotifications::send($guild, "research:$code:{$ranks[$code]}", 'hall', 'Research Complete',
+        GameNotification::send($guild, "research:$code:{$ranks[$code]}", NotificationSection::Hall, 'Research Complete',
             ResearchCatalog::PROJECTS[$code][0]." reached Rank {$ranks[$code]}.", '/guild/hall?tab=research');
-        $this->achievements->board($guild, 'Research');
+        $this->achievements->record($guild, 'Research');
     }
 }

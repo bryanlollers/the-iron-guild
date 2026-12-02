@@ -31,8 +31,12 @@ export interface Quest {
   enrage_round?: number | null
   enrage_initial_healing?: number | null
   siege_wipe_turn?: number
+  siege_wave_names?: string[]
+  siege_recovery_percent?: number
   marked_strike_damage?: number
   normal_cleared?: boolean
+  /** Raid and Siege boards only: assessed lineup issues keyed by party id; null means the lineup meets structural requirements. */
+  party_issues?: Record<string, string | null>
   difficulty: 'easy' | 'normal' | 'hard'
   loot: {
     materials: {

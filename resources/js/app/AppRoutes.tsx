@@ -13,6 +13,8 @@ import { InventoryScreen } from '../features/inventory/InventoryScreen'
 import { WorkshopScreen } from '../features/workshop/WorkshopScreen'
 import { GuildOverview } from '../features/guild/GuildShell'
 import { GuildPage } from '../shared/layouts/GuildPage'
+import type { LineupStructure } from '../features/parties/partyApi'
+import type { Formation } from '../features/combat/formations'
 import { NotificationDot, useGuildNotifications, type ToastMessage } from '../features/notifications/GuildNotifications'
 import { LostTrail } from './LostTrail'
 
@@ -81,6 +83,7 @@ function ContractBoardRoute({
           tab="expeditions"
           hallLevel={guild.hall.level}
           maxHallLevel={guild.hall.max_level}
+          raidUnlockLevel={guild.hall.raid_unlock_level}
           {...navigation}
         />
         <ExpeditionHistory activeExpeditions={guild.active_expeditions} />
@@ -109,7 +112,8 @@ function DetailScreen(
       }
     | {
         type: 'party'
-        formationDrillsRank: number
+        guildFormations: Formation[]
+        lineupStructure: LineupStructure
         showToast: (message: ToastMessage) => void
       },
 ) {
@@ -117,7 +121,13 @@ function DetailScreen(
   if (!id) return <Navigate to={props.type === 'party' ? '/parties' : '/adventurers'} replace />
 
   return props.type === 'party' ? (
-    <PartyScreen key={id} id={id} formationDrillsRank={props.formationDrillsRank} showToast={props.showToast} />
+    <PartyScreen
+      key={id}
+      id={id}
+      guildFormations={props.guildFormations}
+      lineupStructure={props.lineupStructure}
+      showToast={props.showToast}
+    />
   ) : (
     <AdventurerScreen key={id} id={id} hallLevel={props.hallLevel} activeExpeditionKey={props.activeExpeditionKey} />
   )
@@ -211,7 +221,9 @@ export function AppRoutes({
             <PartiesScreen
               hallLevel={session.guild.hall.level}
               maxHallLevel={session.guild.hall.max_level}
-              formationDrillsRank={session.guild.hall.formation_drills_rank}
+              raidUnlockLevel={session.guild.hall.raid_unlock_level}
+              guildFormations={session.guild.hall.formations}
+              lineupStructure={session.guild.lineup_structure}
             />
           ) : (
             <Navigate to="/login" replace />
@@ -224,7 +236,8 @@ export function AppRoutes({
           session ? (
             <DetailScreen
               type="party"
-              formationDrillsRank={session.guild.hall.formation_drills_rank}
+              guildFormations={session.guild.hall.formations}
+              lineupStructure={session.guild.lineup_structure}
               showToast={notifications.showToast}
             />
           ) : (

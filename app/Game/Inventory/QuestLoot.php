@@ -31,7 +31,7 @@ final class QuestLoot
                 // Higher rolls map to the same or a higher rarity in the ordered weights below.
                 $roll = max($roll, $this->uniform($seed, 'v2:appraisal:rarity', $totalWeight));
             }
-            foreach (['common', 'uncommon', 'rare', 'epic', 'legendary'] as $rarity) {
+            foreach (EquipmentStats::rarities() as $rarity) {
                 $roll -= $weights[$rarity] ?? 0;
                 if ($roll < 0) {
                     $pool = array_values(array_filter($table['equipment'], static fn (array $item): bool => $item['rarity'] === $rarity));

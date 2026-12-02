@@ -1,4 +1,9 @@
+import type { Formation } from '../combat/formations'
+
+import type { LineupStructure } from '../parties/partyApi'
+
 export interface Guild {
+  lineup_structure: LineupStructure
   id: string
   name: string
   achievement_title: string | null
@@ -18,10 +23,12 @@ export interface Guild {
   hall: {
     level: number
     max_level: number
+    raid_unlock_level: number
     roster_capacity: number
     upgrade_in_progress: { target_level: number; due_at: string } | null
     research_in_progress: { name: string; rank: number; due_at: string; duration_seconds: number } | null
     formation_drills_rank: number
+    formations: Formation[]
     next_upgrade: {
       target_level: number
       cost_gold: number

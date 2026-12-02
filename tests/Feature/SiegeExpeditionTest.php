@@ -28,6 +28,8 @@ class SiegeExpeditionTest extends TestCase
         $this->actingAs($user);
         $this->getJson('/api/v1/siege')->assertOk()->assertJsonPath('data.raid_size', 24)
             ->assertJsonPath('data.required_hall_level', 30)->assertJsonPath('data.siege_wipe_turn', 12)
+            ->assertJsonPath('data.siege_wave_names', SiegeCatalog::WAVE_NAMES)
+            ->assertJsonPath('data.siege_recovery_percent', 30)
             ->assertJsonCount(8, 'data.waves');
         $party = $guild->parties()->create(['name' => 'The Crown Company']);
         $party->forceFill(['kind' => 'siege', 'siege_formations' => array_fill(0, 6, 'standard')])->save();
@@ -39,6 +41,10 @@ class SiegeExpeditionTest extends TestCase
         $party->members()->attach($member, ['guild_id' => $guild->id, 'slot' => 1]);
         $this->postJson('/api/v1/expeditions', $payload, ['Idempotency-Key' => (string) Str::uuid()])
             ->assertUnprocessable()->assertJsonValidationErrors('party_id');
+        $this->getJson('/api/v1/siege')->assertOk()->assertJsonPath(
+            "data.party_issues.{$party->id}",
+            'The Siege requires six full parties of level 60 adventurers in saved order.',
+        );
         $this->getJson('/api/v1/dungeon-raids')->assertOk()->assertJsonCount(10, 'data')
             ->assertJsonMissing(['code' => SiegeCatalog::CODE]);
     }

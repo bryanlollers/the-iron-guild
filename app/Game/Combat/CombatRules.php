@@ -2,6 +2,7 @@
 
 namespace App\Game\Combat;
 
+use App\Game\QuestDifficulty;
 use App\Game\Roster\AdventurerClass;
 
 final class CombatRules
@@ -29,12 +30,12 @@ final class CombatRules
         $level = $enemy['level'] ?? $questLevel;
         $agility = max(1, $enemy['speed'] + intdiv($level - 1, 2));
         [$healthScale, $attackScale] = match (true) {
-            $difficulty === 'hard' && $questLevel <= 4 => [198, 131],
-            $difficulty === 'hard' && $questLevel <= 6 => [186, 124],
-            $difficulty === 'hard' && $questLevel === 7 => [180, 120],
-            $difficulty === 'hard' && $questLevel <= 10 => [162, 107],
-            $difficulty === 'hard' => [139, 86],
-            $difficulty === 'normal' => [110, 65],
+            $difficulty === QuestDifficulty::Hard->value && $questLevel <= 4 => [198, 131],
+            $difficulty === QuestDifficulty::Hard->value && $questLevel <= 6 => [186, 124],
+            $difficulty === QuestDifficulty::Hard->value && $questLevel === 7 => [180, 120],
+            $difficulty === QuestDifficulty::Hard->value && $questLevel <= 10 => [162, 107],
+            $difficulty === QuestDifficulty::Hard->value => [139, 86],
+            $difficulty === QuestDifficulty::Normal->value => [110, 65],
             default => [105, 60],
         };
 
@@ -86,14 +87,14 @@ final class CombatRules
     {
         $formation = self::enemyFormation($enemies, $questLevel, $difficulty, $questCode, turnBased: true);
         [$reinforcements, $healthPercent, $attackPercent] = match ($difficulty) {
-            'normal' => match (true) {
+            QuestDifficulty::Normal->value => match (true) {
                 $questLevel <= 3 => [2, 120, 140],
                 $questLevel <= 6 => [2, 130, 155],
                 $questLevel <= 10 => [2, 100, 100],
                 $questLevel <= 40 => [0, 110, 110],
                 default => [1, 100, 100],
             },
-            'hard' => match (true) {
+            QuestDifficulty::Hard->value => match (true) {
                 $questLevel < 10 => [0, 100, 100],
                 $questLevel === 10 => [0, 100, 90],
                 default => [0, 95, 90],

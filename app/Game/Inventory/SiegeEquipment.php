@@ -74,6 +74,12 @@ final class SiegeEquipment
         }, self::definitions());
     }
 
+    /** The most sigils one Siege can award: one per wave that drops no equipment, plus one for clearing every wave. */
+    public static function maxSigils(): int
+    {
+        return count(self::WAVE_POOLS) + 1;
+    }
+
     /**
      * @param  list<int>  $clearedWaves
      * @return array{equipment: list<array{wave: int, code: string, name: string, slot: string}>, sigils: int}

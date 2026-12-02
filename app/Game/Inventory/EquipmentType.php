@@ -30,6 +30,16 @@ enum EquipmentType: string
         return [self::Charm, self::Signet, self::Brooch, self::Focus, self::Reliquary];
     }
 
+    public function slot(): EquipmentSlot
+    {
+        return match ($this) {
+            self::Heavy, self::Leather, self::Cloth, self::Mail => EquipmentSlot::Body,
+            self::Charm, self::Signet, self::Brooch, self::Focus, self::Reliquary => EquipmentSlot::Accessory,
+            self::Sword, self::Warhammer, self::Bow, self::Crossbow,
+            self::Staff, self::Wand, self::Mace, self::Scepter => EquipmentSlot::Weapon,
+        };
+    }
+
     public function isClassAccessory(): bool
     {
         return in_array($this, self::accessories(), true) && $this !== self::Charm;

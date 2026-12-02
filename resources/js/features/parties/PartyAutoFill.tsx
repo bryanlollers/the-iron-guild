@@ -2,7 +2,8 @@ import { partyApi } from './partyApi'
 import { useRef, useState } from 'react'
 import { recoveryDeadline } from '../adventurers/AdventurerRecovery'
 import { useDeadlineClock } from '../../shared/hooks/serverClock'
-import { formationNames, type FormationType, type Party, type PartyKind } from './partyApi'
+import { type Party, type PartyKind } from './partyApi'
+import { formationNames, type FormationType } from '../combat/formations'
 import { adventurerApi, type Adventurer } from '../adventurers/adventurerApi'
 import { GuildModal, ReadState, buttonClass } from '../../shared/components/guildUi'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
@@ -90,6 +91,7 @@ function AutoFillReview({
   const suggestion = suggestParty(freshRoster, slots, formation, questPartyMembers, allowShared, now)
   const members = suggestion.flatMap((entry) => (entry ? [entry.member] : []))
   const gained = suggestion.some((entry, index) => entry && !slots[index])
+  const hasUnfilledSlot = suggestion.some((entry, index) => !entry && !slots[index])
   const totalPower = members.reduce((sum, member) => sum + member.combat_power, 0)
   const unavailable = members.some((member) => member.busy || recoveryDeadline(member) > now)
 
@@ -112,7 +114,7 @@ function AutoFillReview({
           </label>
           <div className="mt-3 flex flex-wrap justify-between gap-x-3 text-sm font-semibold">
             <span>
-              {formationNames[formation]} · {members.length} / 4 members
+              {formationNames[formation]} · {members.length} / {slots.length} members
             </span>
             <span>Total CP {totalPower.toLocaleString()}</span>
           </div>
@@ -134,8 +136,12 @@ function AutoFillReview({
               )
             })}
           </ol>
-          {!allowShared && members.length < 4 && (
-            <p className="mt-2 text-sm">No more available adventurers outside other saved quest parties.</p>
+          {hasUnfilledSlot && (
+            <p className="mt-2 text-sm">
+              {allowShared
+                ? 'No more available adventurers to fill the empty slots.'
+                : 'No more available adventurers outside other saved quest parties. Allow sharing to consider their available members.'}
+            </p>
           )}
           {members.length > 0 && (
             <ul className="mt-2 space-y-1 text-sm">

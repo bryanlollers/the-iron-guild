@@ -2,11 +2,12 @@
 
 namespace App\Actions\Roster;
 
-use App\Actions\Guild\GuildNotifications;
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
 use App\Game\Guild\GuildConflict;
 use App\Game\Roster\AdventurerClass;
-use App\Game\Roster\AttributeTraits;
 use App\Game\Roster\AdventurerNames;
+use App\Game\Roster\AttributeTraits;
 use App\Models\Guild;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,16 @@ class RecruitmentBoard
                 'refresh_at' => $guild->recruitment_refresh_at->toISOString(),
             ];
         }, 3);
+    }
+
+    /** Roll the board over when its refresh time has passed; a board that was never opened is left untouched. */
+    public function completeDue(Guild $guild): void
+    {
+        if ($guild->recruitment_refresh_at === null || $guild->recruitment_refresh_at->isFuture()) {
+            return;
+        }
+
+        $this->offers($guild);
     }
 
     public function setLock(Guild $guild, string $offerId, bool $locked): void
@@ -80,7 +91,7 @@ class RecruitmentBoard
             $guild->recruitment_refresh_at = $refreshAt->addSeconds($intervals * self::REFRESH_SECONDS);
             $guild->recruitment_board_size = self::SIZE + $guild->researchEffect('recruit_count');
             $guild->save();
-            GuildNotifications::send($guild, 'recruitment:'.$guild->recruitment_refresh_at->getTimestamp(), 'recruitment',
+            GameNotification::send($guild, 'recruitment:'.$guild->recruitment_refresh_at->getTimestamp(), NotificationSection::Recruitment,
                 'Recruitment Refreshed', 'New candidates are available on the recruitment board.', '/recruitment');
         }
 

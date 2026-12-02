@@ -20,7 +20,7 @@ import { ContractBoardTabs, type ContractBoardNotifications } from './ContractBo
 import { SiegeCard } from './SiegeCard'
 import { LanePreview } from './LanePreview'
 import { RaidPowerSummary } from './RaidPowerSummary'
-import { memberCount, isRecovering, isAway, hallLocked, meetsRequirements } from './questEligibility'
+import { isRecovering, isAway, hallLocked, lineupIssue } from './questEligibility'
 
 const difficultyRank: Record<Quest['difficulty'], number> = { easy: 0, normal: 1, hard: 2 }
 
@@ -49,7 +49,7 @@ export function QuestBoard({
   const loadRaids = useCallback(
     async (signal: AbortSignal): Promise<[Quest[], Quest[]]> =>
       Promise.all([questApi.raids('normal', signal), hardUnlocked ? questApi.raids('hard', signal) : []]),
-    [hardUnlocked, activeExpeditionKey],
+    [hardUnlocked, activeExpeditionKey, guild.hall.level],
   )
 
   const loadSiege = useCallback(
@@ -90,7 +90,6 @@ export function QuestBoard({
     loadingMore,
     hasMore,
     loadMore,
-    retry: retryParties,
     refresh: refreshParties,
   } = useGuildPagination(loadParties, `${partyKind}:${guild.hall.level}:${activeExpeditionKey}`)
 
@@ -98,7 +97,7 @@ export function QuestBoard({
   const error = contractError || partyError
   const partyName = siege ? 'Siege Group' : raid ? 'Raid Group' : 'Party'
   const requirements = (quest: Quest) =>
-    `Requires ${memberCount(quest)} adventurers, all level ${quest.suggested_level} or higher.`
+    `Requires ${quest.raid_size} adventurers, all level ${quest.suggested_level}${siege ? '' : ' or higher'}.`
   const dialog = useRef<HTMLDialogElement>(null)
   const [dispatchQuestCode, setDispatchQuestCode] = useState<string>()
   const [selected, setSelected] = useState('')
@@ -120,6 +119,7 @@ export function QuestBoard({
   const dispatchQuest = dispatchQuestCode
     ? [...(quests ?? []), ...(hardQuests ?? [])].find((quest) => quest.code === dispatchQuestCode)
     : undefined
+  const lanePlan = dispatchQuest?.lane_plan
   const dispatchedQuests = new Set(guild.active_expeditions.map((expedition) => expedition.quest_code))
   const members = parties?.flatMap((party) => party.members) ?? []
   const now = useDeadlineClock(members.map(recoveryDeadline))
@@ -154,17 +154,23 @@ export function QuestBoard({
     !isAway(selectedParty) &&
     !hallLocked(dispatchQuest, guild.hall.level) &&
     !isRecovering(selectedParty, now) &&
-    meetsRequirements(selectedParty, dispatchQuest, mode)
+    !lineupIssue(selectedParty, dispatchQuest)
+
+  function refreshAvailability() {
+    retryContracts()
+    refreshParties()
+  }
 
   function chooseParty(quest: Quest) {
     const firstEligible = parties?.find(
-      (party) => !isAway(party) && !isRecovering(party, now) && meetsRequirements(party, quest, mode),
+      (party) => !isAway(party) && !isRecovering(party, now) && !lineupIssue(party, quest),
     )
 
     setSelected(firstEligible?.id ?? '')
     setSwapLanes(false)
     setFailure('')
     setDispatchQuestCode(quest.code)
+    refreshAvailability()
     dialog.current?.showModal()
   }
 
@@ -172,6 +178,7 @@ export function QuestBoard({
     if (!hasMore || loading || dispatching || error) return
 
     setFailure('')
+    retryContracts()
     loadMore()
   }
 
@@ -197,8 +204,7 @@ export function QuestBoard({
       })
     } catch (error) {
       setFailure(messageFor(error))
-      retryContracts()
-      refreshParties()
+      refreshAvailability()
       onGuildChanged()
     } finally {
       setDispatching(false)
@@ -206,7 +212,13 @@ export function QuestBoard({
   }
 
   const tabs = (
-    <ContractBoardTabs tab={mode} hallLevel={guild.hall.level} maxHallLevel={guild.hall.max_level} {...notifications} />
+    <ContractBoardTabs
+      tab={mode}
+      hallLevel={guild.hall.level}
+      maxHallLevel={guild.hall.max_level}
+      raidUnlockLevel={guild.hall.raid_unlock_level}
+      {...notifications}
+    />
   )
   if (siege && !hardUnlocked)
     return (
@@ -215,11 +227,11 @@ export function QuestBoard({
         <p className={panelClass}>Siege unlocks at Guild Hall level {guild.hall.max_level}.</p>
       </GuildPage>
     )
-  if (raid && guild.hall.level < 3)
+  if (raid && guild.hall.level < guild.hall.raid_unlock_level)
     return (
       <GuildPage title="Contract Board" art="raids">
         {tabs}
-        <p className={panelClass}>Dungeon Raids unlock at Guild Hall level 3.</p>
+        <p className={panelClass}>Dungeon Raids unlock at Guild Hall level {guild.hall.raid_unlock_level}.</p>
       </GuildPage>
     )
 
@@ -286,6 +298,7 @@ export function QuestBoard({
         quests?.[0] ? (
           <SiegeCard
             quest={quests[0]}
+            lineupStructure={guild.lineup_structure}
             canStart={hasParty}
             onStart={() => chooseParty(quests[0])}
             activeId={guild.active_expeditions.find((expedition) => expedition.quest_code === quests[0].code)?.id}
@@ -488,35 +501,37 @@ export function QuestBoard({
               className={fieldClass + ' mt-1 block'}
               value={selected}
               onChange={(event) => setSelected(event.target.value)}
-              disabled={dispatching}
+              disabled={dispatching || loading || Boolean(error)}
             >
               <option value="">Choose a {partyName.toLowerCase()}</option>
               {parties?.map((party) => {
                 const recovering = isRecovering(party, now)
                 const away = isAway(party)
+                const issue = dispatchQuest ? lineupIssue(party, dispatchQuest) : undefined
                 return (
-                  <option
-                    key={party.id}
-                    value={party.id}
-                    disabled={
-                      away ||
-                      recovering ||
-                      (raid && dispatchQuest !== undefined && !meetsRequirements(party, dispatchQuest, mode))
-                    }
-                  >
+                  <option key={party.id} value={party.id} disabled={away || recovering || Boolean(issue)}>
                     {party.name}
-                    {raid &&
-                      ' (' + party.members.length + '/' + (dispatchQuest ? memberCount(dispatchQuest) : 10) + ')'}
+                    {dispatchQuest?.raid_size ? ' (' + party.members.length + '/' + dispatchQuest.raid_size + ')' : ''}
                     {away ? ' · Members Away' : recovering ? ' · Recovering' : ''}
+                    {issue ? ' · ' + issue : ''}
                   </option>
                 )
               })}
             </select>
           </label>
-          {dispatchQuest?.lane_plan && (
+          {raid && dispatchQuest && !loading && dispatchQuest.party_issues === undefined && (
+            <p className="text-sm text-red-300" role="alert">
+              Lineup eligibility is unavailable. Close and reopen this dialog to check again.
+            </p>
+          )}
+          {dispatchQuest && selectedParty && lineupIssue(selectedParty, dispatchQuest) && (
+            <p className="text-sm text-red-300" role="alert">
+              {lineupIssue(selectedParty, dispatchQuest)}
+            </p>
+          )}
+          {lanePlan && (
             <div className="parchment-inset space-y-2 px-3 py-2 text-sm">
-              {dispatchQuest.lane_plan.lanes.map((lane, index) => {
-                const plan = dispatchQuest.lane_plan!
+              {lanePlan.lanes.map((lane, index) => {
                 return (
                   <div key={lane}>
                     <strong>
@@ -524,17 +539,17 @@ export function QuestBoard({
                     </strong>
                     <p>
                       Area 1 &middot;{' '}
-                      {plan.pressure[0][index]
+                      {lanePlan.pressure[0][index]
                         ? 'One enemy ignores Taunt and attacks a random adventurer in this lane.'
-                        : plan.additional_pressures
-                          ? raidPressureDescriptions[plan.additional_pressures[0]]
+                        : lanePlan.additional_pressures
+                          ? raidPressureDescriptions[lanePlan.additional_pressures[0]]
                           : 'Enemies target this party.'}
                     </p>
-                    {plan.objective.lane === index ? (
-                      <p>Area 2 &middot; Clear this lane by the end of turn {plan.objective.deadline}.</p>
+                    {lanePlan.objective.lane === index ? (
+                      <p>Area 2 &middot; Clear this lane by the end of turn {lanePlan.objective.deadline}.</p>
                     ) : (
-                      plan.additional_pressures && (
-                        <p>Area 2 &middot; {raidPressureDescriptions[plan.additional_pressures[1]]}</p>
+                      lanePlan.additional_pressures && (
+                        <p>Area 2 &middot; {raidPressureDescriptions[lanePlan.additional_pressures[1]]}</p>
                       )
                     )}
                   </div>
@@ -574,8 +589,7 @@ export function QuestBoard({
             </p>
           )}
 
-          {contractError && <ReadState error={contractError} retry={retryContracts} />}
-          {partyError && <ReadState error={partyError} retry={retryParties} />}
+          {error && <ReadState error={error} retry={refreshAvailability} />}
           {failure && (
             <p role="alert" className="text-red-300">
               {failure}

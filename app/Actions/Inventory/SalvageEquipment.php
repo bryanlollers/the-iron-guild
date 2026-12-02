@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class SalvageEquipment
 {
+    public function __construct(private MaterialStash $materials) {}
+
     /** @return array{materials: list<array{code: string, name: string, quantity: int}>} */
     public function preview(Guild $guild, string $id): array
     {
@@ -33,10 +35,7 @@ class SalvageEquipment
             }
             $material = EquipmentSalvage::reward($item);
             $item->delete();
-
-            $key = ['guild_id' => $guild->id, 'material_code' => $material['code']];
-            $stock = DB::table('guild_materials')->where($key)->value('quantity') ?? 0;
-            DB::table('guild_materials')->updateOrInsert($key, ['quantity' => $stock + $material['quantity']]);
+            $this->materials->add($guild, [$material['code'] => $material['quantity']]);
 
             return ['materials' => [$material]];
         }, 3);

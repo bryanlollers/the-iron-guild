@@ -2,6 +2,7 @@
 
 namespace App\Actions\Inventory;
 
+use App\Game\Inventory\EquipmentSlot;
 use App\Models\Adventurer;
 use App\Models\Guild;
 use App\Models\InventoryItem;
@@ -38,15 +39,15 @@ final class AutoEquip
         $stash = $guild->inventoryItems()->whereNull('equipped_adventurer_id')
             ->with('definition')->orderBy('id')->get()
             ->groupBy([
-                static fn (InventoryItem $item): string => $item->equipmentSlot(),
-                static fn (InventoryItem $item): string => $item->item_code.':'.$item->minimumLevel(),
+                static fn (InventoryItem $item): string => $item->slot,
+                static fn (InventoryItem $item): string => $item->item_code,
             ]);
 
         $plan = ['equipped' => 0, 'adventurers' => []];
         foreach ($members as ['member' => $member, 'unequipped_cp' => $unequippedPower]) {
             $power = $startingPower = $member->combatPower();
             $items = [];
-            foreach (['weapon', 'body', 'charm'] as $slot) {
+            foreach (EquipmentSlot::values() as $slot) {
                 $slotStash = $stash->get($slot);
                 if ($slotStash === null) {
                     continue;
@@ -67,15 +68,15 @@ final class AutoEquip
 
                 $item = $bestGroup->shift();
                 if ($bestGroup->isEmpty()) {
-                    $slotStash->forget($item->item_code.':'.$item->minimumLevel());
+                    $slotStash->forget($item->item_code);
                 }
-                $replaced = $member->equipment->filter(static fn (InventoryItem $equipped): bool => $equipped->equipmentSlot() === $slot);
+                $replaced = $member->equipment->filter(static fn (InventoryItem $equipped): bool => $equipped->slot === $slot);
                 foreach ($replaced as $previous) {
                     if ($apply) {
                         $previous->equipped_adventurer_id = null;
                         $previous->save();
                     }
-                    $key = $previous->item_code.':'.$previous->minimumLevel();
+                    $key = $previous->item_code;
                     $slotStash->put($key, $slotStash->get($key, collect())->push($previous));
                 }
                 if ($apply) {

@@ -3,6 +3,7 @@
 namespace App\Game\Combat;
 
 use App\Game\Roster\AdventurerClass;
+use App\Game\Roster\PartyKind;
 use App\Game\SiegeCatalog;
 use InvalidArgumentException;
 
@@ -29,7 +30,7 @@ final class CombatSimulator
      */
     public function simulate(array $allies, array $enemies, string $seed, ?CombatReplay $replay = null, bool $prioritizedTargeting = true): CombatResult
     {
-        if (strlen($seed) !== 32 || $allies === [] || count($allies) > 4 || $enemies === []) {
+        if (strlen($seed) !== 32 || $allies === [] || count($allies) > PartyKind::Quest->capacity() || $enemies === []) {
             throw new InvalidArgumentException('Combat needs a 32-byte seed, one to four allies, and an enemy formation.');
         }
 
@@ -69,10 +70,10 @@ final class CombatSimulator
             foreach ($this->living($fighters) as $fighter) {
                 $maxHp = $fighter->combatant->maxHp;
                 $maxMp = $fighter->combatant->profile['max_mp'] ?? 0;
-                $fighter->hp = min($maxHp, $fighter->hp + intdiv($maxHp * 3, 10));
-                $fighter->mp = min($maxMp, $fighter->mp + intdiv($maxMp * 3, 10));
+                $fighter->hp = min($maxHp, $fighter->hp + intdiv($maxHp * SiegeCatalog::WAVE_RECOVERY_PERCENT, 100));
+                $fighter->mp = min($maxMp, $fighter->mp + intdiv($maxMp * SiegeCatalog::WAVE_RECOVERY_PERCENT, 100));
             }
-            $recovery = ['kind' => 'stage', 'wave' => $wave, 'text' => 'Area cleared. Survivors recover 30% of their maximum HP and MP.'];
+            $recovery = ['kind' => 'stage', 'wave' => $wave, 'text' => 'Area cleared. Survivors recover '.SiegeCatalog::WAVE_RECOVERY_PERCENT.'% of their maximum HP and MP.'];
             $events[] = $recovery;
             $replay?->recordEffects($result->events[array_key_last($result->events)]['round'] ?? 0, [$recovery]);
         }
@@ -182,12 +183,12 @@ final class CombatSimulator
 
     public function simulateLanes(array $allies, array $waves, string $seed, array $layout, bool $swapped = false, ?CombatReplay $replay = null, ?int $markedStrikeDamage = null, bool $prioritizedTargeting = true): CombatResult
     {
-        if (count($allies) !== 8 || array_map('count', $waves) !== [4, 4, 1] || strlen($seed) !== 32) {
+        if (count($allies) !== PartyKind::Raid->capacity() || array_map('count', $waves) !== [4, 4, 1] || strlen($seed) !== 32) {
             throw new InvalidArgumentException('A lane raid requires two parties of four and three configured waves.');
         }
 
         $fighters = $this->formation($allies, true);
-        $parties = array_chunk($fighters, 4);
+        $parties = array_chunk($fighters, PartyKind::SLOTS_PER_PARTY);
         $objective = $layout['objective'];
         $namespace = $layout['seed_namespace'];
         $events = [];
@@ -262,8 +263,8 @@ final class CombatSimulator
             ?: ($a->slot <=> $b->slot));
 
         $attackIndexes = [0, 0];
-        $laneOf = static fn (Fighter $fighter): int => intdiv($fighter->slot - 1, $fighter->ally ? 4 : 2);
-        $parties = $laneSeeds === null ? [$allies] : array_chunk($allies, 4);
+        $laneOf = static fn (Fighter $fighter): int => intdiv($fighter->slot - 1, $fighter->ally ? PartyKind::SLOTS_PER_PARTY : 2);
+        $parties = $laneSeeds === null ? [$allies] : array_chunk($allies, PartyKind::SLOTS_PER_PARTY);
         $crews = $laneSeeds === null ? [$enemies] : array_chunk($enemies, 2);
         $laneOpenings = $laneSeeds !== null
             ? [new OpeningSkills(0), new OpeningSkills(1)]
@@ -399,7 +400,7 @@ final class CombatSimulator
                 $actionSeed, $attackIndex, $round, $wave, $splitBoss, $targetingOrder, $replay !== null, $adventurerTargeting, $lane);
             $affectedLane = $lane;
             if (! $actor->ally && $laneSeeds !== null && isset($attackEvents[0]['targeting_strategy'])) {
-                $affectedLane = intdiv($attackEvents[0]['target_slot'] - 1, 4);
+                $affectedLane = intdiv($attackEvents[0]['target_slot'] - 1, PartyKind::SLOTS_PER_PARTY);
             }
             array_push($events, ...$attackEvents);
 
