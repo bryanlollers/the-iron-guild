@@ -2,7 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Actions\Guild\GuildNotifications;
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
 use App\Actions\Roster\RecruitmentBoard;
 use App\Game\Guild\GuildHall;
 use App\Game\Roster\AdventurerClass;
@@ -67,7 +68,7 @@ class GuildManagementTest extends TestCase
             'hall_upgrade_due_at' => $constructionDue,
         ])->save();
         $guild->recordActivity('research_started', 'Research began on Supply Routes (Rank 2).');
-        GuildNotifications::send($guild, 'research:hall_time:1', 'hall', 'Research Complete',
+        GameNotification::send($guild, 'research:hall_time:1', NotificationSection::Hall, 'Research Complete',
             'Supply Routes reached Rank 1.', '/guild/hall?tab=research');
 
         $migration = require database_path('migrations/2026_11_28_092142_replace_supply_routes_with_raid_appraisal.php');

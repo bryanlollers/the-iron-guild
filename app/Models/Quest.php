@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Game\DungeonCatalog;
+use App\Game\DungeonMode;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Roster\PartyKind;
@@ -53,8 +54,8 @@ class Quest extends Model
 
     public function normalRaidCode(): ?string
     {
-        return $this->raid_hall_level !== null && str_ends_with($this->code, '-hard')
-            ? substr($this->code, 0, -5)
+        return $this->raid_hall_level !== null && DungeonMode::isHardCode($this->code)
+            ? DungeonMode::normalCode($this->code)
             : null;
     }
 

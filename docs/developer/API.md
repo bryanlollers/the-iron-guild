@@ -33,7 +33,7 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | PUT /parties/{id} | name, member_ids in slot order, and optional formation fields. Siege Groups use name and siege_parties. The saved kind is retained. 200 Party. |
 | DELETE /parties/{id} | 204. |
 | GET /quests | 200 array of Quest. Easy, Normal, and Hard accept one to four adventurers. Suggested levels are advisory. |
-| GET /dungeon-raids | Dungeon definitions. Use mode=hard for Hard raids. Each includes `party_issues`: all assessed raid groups, as {party_id: reason or null}; null means lineup requirements are satisfied, a missing ID means unassessed. |
+| GET /dungeon-raids | Dungeon definitions. Optional `mode`: `normal` (default) or `hard`; any other value returns 422 `validation_failed`. Each includes `party_issues`: all assessed raid groups, as {party_id: reason or null}; null means lineup requirements are satisfied, a missing ID means unassessed. |
 | GET /inventory/gear-sources | Equipment acquisition sources. An `exchange` source includes `exchange_cost`, the integer number of Iron Crown Sigils required per item. |
 | GET /inventory/equipment/auto-equip | Preview an auto-equip plan. |
 | POST /inventory/equipment/auto-equip | Apply auto-equip to eligible adventurers. |

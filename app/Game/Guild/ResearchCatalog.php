@@ -37,6 +37,12 @@ final class ResearchCatalog
         'raid_time' => ['Siege Logistics', '% shorter dungeon raids', [5, 10, 15]],
     ];
 
+    /** The highest rank any research project can reach. */
+    public static function maxRank(): int
+    {
+        return array_key_last(self::RANK_TERMS);
+    }
+
     public static function rank(string $code, int $rank): array
     {
         [, , $effects] = self::PROJECTS[$code];

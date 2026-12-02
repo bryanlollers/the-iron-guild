@@ -2,7 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Actions\Guild\GuildNotifications;
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -44,8 +45,13 @@ class GuildNotificationTest extends TestCase
     {
         $user = User::factory()->create();
         $guild = $user->guild()->create(['name' => 'Wardens']);
-        GuildNotifications::send($guild, 'job:1', 'crafting', 'Materials Processed', 'Added to stash.', '/crafting?tab=process');
-        GuildNotifications::send($guild, 'job:2', 'crafting', 'Item Forged', 'Added to stash.', '/crafting');
+        // Retired section values can no longer be sent, so seed them as the legacy rows the migration converts.
+        DB::table('guild_notifications')->insert([
+            ['guild_id' => $guild->id, 'event_key' => 'job:1', 'section' => 'crafting', 'title' => 'Materials Processed',
+                'message' => 'Added to stash.', 'destination' => '/crafting?tab=process', 'available_at' => now('UTC')->toDateTimeString()],
+            ['guild_id' => $guild->id, 'event_key' => 'job:2', 'section' => 'crafting', 'title' => 'Item Forged',
+                'message' => 'Added to stash.', 'destination' => '/crafting', 'available_at' => now('UTC')->toDateTimeString()],
+        ]);
 
         $migration = require database_path('migrations/2026_12_02_000000_remove_legacy_compatibility_data.php');
         $migration->up();
@@ -63,9 +69,9 @@ class GuildNotificationTest extends TestCase
         $url = '/api/v1/guild/notifications';
         $user = User::factory()->create();
         $guild = $user->guild()->create(['name' => 'Wardens']);
-        GuildNotifications::send($guild, 'recovery:1', 'roster', 'Recovery Complete', 'Ready for duty.', '/roster', now('UTC')->toImmutable()->addMinute());
-        GuildNotifications::send($guild, 'job:1', 'workshop', 'Materials Processed', 'Added to stash.', '/workshop?tab=process');
-        GuildNotifications::send($guild, 'achievement:1', 'achievements', 'Achievement Unlocked', 'First Contract', '/achievements');
+        GameNotification::send($guild, 'recovery:1', NotificationSection::Roster, 'Recovery Complete', 'Ready for duty.', '/roster', now('UTC')->toImmutable()->addMinute());
+        GameNotification::send($guild, 'job:1', NotificationSection::Workshop, 'Materials Processed', 'Added to stash.', '/workshop?tab=process');
+        GameNotification::send($guild, 'achievement:1', NotificationSection::Achievements, 'Achievement Unlocked', 'First Contract', '/achievements');
         $this->actingAs($user);
         $inbox = $this->getJson($url)->assertOk()->assertJsonPath('data.unread.workshop', 1)->assertJsonFragment(['destination' => '/workshop?tab=process'])
             ->assertJsonCount(2, 'data.items')->json('data');

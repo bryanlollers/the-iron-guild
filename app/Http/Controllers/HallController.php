@@ -16,7 +16,7 @@ class HallController extends Controller
 
     public function upgrade(UpgradeHallRequest $request, UpgradeHall $upgrade): JsonResponse
     {
-        $hall = $upgrade->handle($request->user()->guild, (int) $request->validated('target_level'));
+        $hall = $upgrade->handle($request->user()->guild, $request->targetLevel());
 
         return response()->json(['data' => $hall]);
     }

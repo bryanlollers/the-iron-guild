@@ -7,6 +7,7 @@ use App\Game\Combat\CombatRules;
 use App\Game\Combat\CombatSimulator;
 use App\Game\Combat\FormationType;
 use App\Game\DungeonCatalog;
+use App\Game\DungeonMode;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
@@ -160,7 +161,7 @@ class DispatchExpedition
                             ),
                     ])->all(),
                     'quest_title' => $quest->title,
-                    'difficulty' => $siege ? 'siege' : ($raid ? ($normalRaid === null ? 'normal' : 'hard') : $quest->difficulty),
+                    'difficulty' => $siege ? 'siege' : ($raid ? ($normalRaid === null ? DungeonMode::Normal : DungeonMode::Hard)->value : $quest->difficulty),
                     'briefing' => $quest->briefing,
                     'victory_text' => $quest->victory_text,
                     'defeat_text' => $quest->defeat_text,

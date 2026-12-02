@@ -3,6 +3,7 @@
 namespace App\Actions\Inventory;
 
 use App\Actions\Workshop\ExchangeSiegeSigils;
+use App\Game\DungeonMode;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\SiegeEquipment;
@@ -52,7 +53,7 @@ final class FindGearSources
             $sources[] = [
                 'code' => $quest->code, 'title' => $quest->title,
                 'kind' => $quest->raid_hall_level === null ? 'quest' : 'raid',
-                'mode' => $quest->raid_hall_level === null ? $quest->difficulty : ($normalCode === null ? 'normal' : 'hard'),
+                'mode' => $quest->raid_hall_level === null ? $quest->difficulty : ($normalCode === null ? DungeonMode::Normal : DungeonMode::Hard)->value,
                 'suggested_level' => $quest->suggested_level,
                 'hall_level' => $quest->requiredHallLevel(),
                 'needs_normal_clear' => $normalCode !== null && ! $cleared->has($normalCode),

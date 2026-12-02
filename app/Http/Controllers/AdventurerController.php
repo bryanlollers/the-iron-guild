@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Guild\UpgradeHall;
 use App\Actions\Roster\DismissAdventurer;
+use App\Actions\Roster\ReadRoster;
 use App\Actions\Roster\RecruitAdventurer;
 use App\Actions\Roster\RecruitmentBoard;
 use App\Http\Requests\DismissAdventurerRequest;
@@ -54,20 +54,16 @@ class AdventurerController extends Controller
         return response()->noContent();
     }
 
-    public function index(RosterPageRequest $request, UpgradeHall $upgrades): JsonResponse
+    public function index(RosterPageRequest $request, ReadRoster $roster): JsonResponse
     {
-        $guild = $upgrades->completeDue($request->user()->guild()->firstOrFail());
-        $page = $guild->adventurers()->with('equipment.definition')->withExists(['parties as busy' => fn ($query) => $query->has('pendingExpeditions')])->orderBy('id')
-            ->cursorPaginate($request->pageSize(), cursor: $request->pageCursor());
+        $page = $roster->page($request->user()->guild()->firstOrFail(), $request->pageSize(), $request->pageCursor());
 
         return RosterPage::response($page, AdventurerResource::collection($page->items()));
     }
 
-    public function show(Request $request, string $id, UpgradeHall $upgrades): AdventurerResource
+    public function show(Request $request, string $id, ReadRoster $roster): AdventurerResource
     {
-        $guild = $upgrades->completeDue($request->user()->guild()->firstOrFail());
-
-        return new AdventurerResource($guild->adventurers()->with('equipment.definition')->withExists(['parties as busy' => fn ($query) => $query->has('pendingExpeditions')])->findOrFail($id));
+        return new AdventurerResource($roster->find($request->user()->guild()->firstOrFail(), $id));
     }
 
     public function store(RecruitAdventurerRequest $request, RecruitAdventurer $recruit): JsonResponse

@@ -3,6 +3,7 @@
 namespace App\Game\Inventory;
 
 use App\Game\Guild\GuildHall;
+use App\Game\QuestDifficulty;
 use App\Game\Roster\Progression;
 use App\Game\WorldCatalog;
 
@@ -154,9 +155,9 @@ final class WorkshopCatalog
         $ore = self::METALS[$metal][0];
 
         return match ($difficulty) {
-            'easy' => [$wood, $charm],
-            'normal' => [$ore, $leather, $fiber],
-            'hard' => [$ore, $wood],
+            QuestDifficulty::Easy->value => [$wood, $charm],
+            QuestDifficulty::Normal->value => [$ore, $leather, $fiber],
+            QuestDifficulty::Hard->value => [$ore, $wood],
         };
     }
 

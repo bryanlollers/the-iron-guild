@@ -2,18 +2,21 @@
 
 namespace App\Actions\Expeditions;
 
-use App\Actions\Guild\GuildNotifications;
 use App\Actions\Guild\TrackAchievements;
 use App\Actions\Guild\UpgradeHall;
 use App\Actions\Inventory\MaterialStash;
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
 use App\Game\Combat\Combatant;
 use App\Game\Combat\CombatReplay;
 use App\Game\Combat\CombatResult;
 use App\Game\Combat\CombatSimulator;
 use App\Game\Combat\JournalRenderer;
+use App\Game\DungeonMode;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\QuestLoot;
 use App\Game\Inventory\SiegeEquipment;
+use App\Game\QuestDifficulty;
 use App\Game\Roster\AdventurerClass;
 use App\Game\Roster\PartyKind;
 use App\Game\Roster\Progression;
@@ -131,7 +134,7 @@ class SettleExpedition
             $kind = $raid ? 'raid_completed' : 'expedition_completed';
             $outcome = $result->outcome === CombatResult::VICTORY ? 'Victory' : 'Defeat';
             $guild->recordActivity($kind, "$group {$snapshot['party_name']} returned from {$snapshot['quest_title']}. $outcome.");
-            GuildNotifications::send($guild, "expedition:{$expedition->id}", $raid ? 'raids' : 'expeditions', $raid ? 'Raid Complete' : 'Expedition Complete',
+            GameNotification::send($guild, "expedition:{$expedition->id}", $raid ? NotificationSection::Raids : NotificationSection::Expeditions, $raid ? 'Raid Complete' : 'Expedition Complete',
                 "{$snapshot['quest_title']} · $outcome", "/expeditions/{$expedition->id}");
             $this->scheduleRecoveryNotifications(
                 $guild,
@@ -141,9 +144,9 @@ class SettleExpedition
                 $completedAt,
             );
             if ($result->outcome === CombatResult::VICTORY) {
-                $hardRaid = $raid && str_ends_with($expedition->quest_code, '-hard');
+                $hardRaid = $raid && DungeonMode::isHardCode($expedition->quest_code);
                 $hardQuest = ! $raid && count($snapshot['members']) === PartyKind::Quest->capacity()
-                    && $snapshot['difficulty'] === 'hard';
+                    && $snapshot['difficulty'] === QuestDifficulty::Hard->value;
                 if ($fallenSlots === [] && ($hardRaid || $hardQuest)) {
                     $this->achievements->recordSurvival($guild, $hardRaid ? 'eight-strong' : 'back-together', $completedAt);
                 }
@@ -178,10 +181,10 @@ class SettleExpedition
                 ? 'An adventurer has returned to duty.'
                 : "$count adventurers have returned to duty.";
 
-            GuildNotifications::send(
+            GameNotification::send(
                 $guild,
                 "recovery:{$expedition->id}:{$minutes}",
-                'roster',
+                NotificationSection::Roster,
                 'Recovery Complete',
                 $message,
                 '/roster',

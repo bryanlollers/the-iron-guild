@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Expeditions\ListDungeonRaids;
 use App\Actions\Expeditions\ListQuests;
 use App\Actions\Expeditions\ShowSiege;
+use App\Http\Requests\ListDungeonRaidsRequest;
 use App\Http\Resources\QuestResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,9 +17,9 @@ class QuestController extends Controller
         return new QuestResource($siege->handle($request->user()->guild()->firstOrFail()));
     }
 
-    public function raids(Request $request, ListDungeonRaids $raids): AnonymousResourceCollection
+    public function raids(ListDungeonRaidsRequest $request, ListDungeonRaids $raids): AnonymousResourceCollection
     {
-        return QuestResource::collection($raids->handle($request->user()->guild()->firstOrFail(), $request->query('mode') === 'hard'));
+        return QuestResource::collection($raids->handle($request->user()->guild()->firstOrFail(), $request->mode()));
     }
 
     public function index(ListQuests $quests): AnonymousResourceCollection

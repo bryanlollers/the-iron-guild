@@ -53,7 +53,7 @@ final class SiegeCatalog
             'briefing' => 'Muster six parties to conquer the Iron Crown, the former stronghold of the old kingdom. Overcome its defenders and defeat the Iron Sovereign.',
             'raid_hall_level' => GuildHall::MAX_LEVEL,
             'suggested_level' => Progression::MAX_LEVEL,
-            'difficulty' => 'hard',
+            'difficulty' => QuestDifficulty::Hard->value,
             'duration_seconds' => 12 * 3600,
             'victory_gold' => 0,
             'victory_xp_per_member' => 0,

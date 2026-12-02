@@ -62,7 +62,7 @@ final class FrontierCatalog
                     ? $level
                     : $start + 5 * intdiv($level - $start, 5);
 
-                foreach (['easy', 'normal', 'hard'] as $rank => $difficulty) {
+                foreach (QuestDifficulty::values() as $rank => $difficulty) {
                     if ($level === $tier) {
                         array_push(
                             $items,
@@ -161,14 +161,14 @@ final class FrontierCatalog
     private static function quest(string $code, array $text, int $level, int $tier, int $start, string $difficulty, int $rank): array
     {
         $formation = match ($difficulty) {
-            'easy' => ["$code-scout", "$code-scout"],
-            'normal' => ["$code-guard", "$code-scout", "$code-scout"],
-            'hard' => ["$code-guard", "$code-scout", "$code-guard", "$code-scout"],
+            QuestDifficulty::Easy->value => ["$code-scout", "$code-scout"],
+            QuestDifficulty::Normal->value => ["$code-guard", "$code-scout", "$code-scout"],
+            QuestDifficulty::Hard->value => ["$code-guard", "$code-scout", "$code-guard", "$code-scout"],
         };
         $distance = $level - 11;
         $baseDuration = max(60, 1200 + 180 * $distance);
         $rewardMultiplier = [10, 17, 26][$rank];
-        $stock = $start === 11 ? ($difficulty === 'easy' ? 'fenwood' : 'fenward-ore') : "frontier-$start-stock";
+        $stock = $start === 11 ? ($difficulty === QuestDifficulty::Easy->value ? 'fenwood' : 'fenward-ore') : "frontier-$start-stock";
         $materials = [['code' => $stock, 'min' => 2 + $rank, 'max' => 4 + 2 * $rank]];
         if ($rank > 0) {
             $materials[] = ['code' => "frontier-$start-relic", 'min' => 1, 'max' => $rank];

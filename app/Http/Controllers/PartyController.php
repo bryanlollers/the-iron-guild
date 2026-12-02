@@ -3,30 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Parties\ManageParty;
-use App\Game\Roster\PartyKind;
-use App\Http\Requests\RosterPageRequest;
+use App\Actions\Parties\ReadParties;
+use App\Http\Requests\PartyPageRequest;
 use App\Http\Requests\SavePartyRequest;
 use App\Http\Resources\PartyResource;
 use App\Http\Resources\RosterPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Validation\Rule;
 
 class PartyController extends Controller
 {
-    public function index(RosterPageRequest $request): JsonResponse
+    public function index(PartyPageRequest $request, ReadParties $parties): JsonResponse
     {
-        $kind = $request->validate(['kind' => ['sometimes', Rule::enum(PartyKind::class)]])['kind'] ?? PartyKind::Quest->value;
-        $page = $request->user()->guild->parties()->where('kind', $kind)->with(['members.equipment.definition', 'members.guild'])->withExists('pendingExpeditions as locked')->orderBy('id')
-            ->cursorPaginate($request->pageSize(), cursor: $request->pageCursor());
+        $page = $parties->page($request->user()->guild, $request->kind(), $request->pageSize(), $request->pageCursor());
 
         return RosterPage::response($page, PartyResource::collection($page->items()));
     }
 
-    public function show(Request $request, string $id): PartyResource
+    public function show(Request $request, ReadParties $parties, string $id): PartyResource
     {
-        return new PartyResource($request->user()->guild->parties()->with(['members.equipment.definition', 'members.guild'])->withExists('pendingExpeditions as locked')->findOrFail($id));
+        return new PartyResource($parties->find($request->user()->guild, $id));
     }
 
     public function store(SavePartyRequest $request, ManageParty $parties): JsonResponse
@@ -39,7 +36,7 @@ class PartyController extends Controller
             $request->validated('kind'),
             $request->validated('formation_type'),
             secondFormation: $request->validated('second_formation_type'),
-            firstPartySize: $request->validated('first_party_size') === null ? null : (int) $request->validated('first_party_size'),
+            firstPartySize: $request->firstPartySize(),
             siegeParties: $request->validated('siege_parties'),
         );
 
@@ -55,7 +52,7 @@ class PartyController extends Controller
             $request->validated('member_ids', []),
             formationType: $request->validated('formation_type'),
             secondFormation: $request->validated('second_formation_type'),
-            firstPartySize: $request->validated('first_party_size') === null ? null : (int) $request->validated('first_party_size'),
+            firstPartySize: $request->firstPartySize(),
             siegeParties: $request->validated('siege_parties'),
         ));
     }

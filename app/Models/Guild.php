@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Game\Combat\FormationType;
+use App\Game\DungeonMode;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\QuestDifficulty;
 use App\Game\Roster\PartyKind;
 use App\Game\SiegeCatalog;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -59,7 +61,7 @@ class Guild extends Model
             $next['workshop_rarities'] = WorkshopCatalog::newlyUnlockedRarities($target);
             $next['raid_unlock'] = in_array($target, GuildHall::raidUnlockLevels(), true)
                 ? Quest::query()->where('raid_hall_level', $target)->where('code', '<>', SiegeCatalog::CODE)
-                    ->where('code', 'not like', '%-hard')->first(['title', 'suggested_level'])?->toArray()
+                    ->where('code', 'not like', '%'.DungeonMode::HARD_CODE_SUFFIX)->first(['title', 'suggested_level'])?->toArray()
                 : null;
         }
 
@@ -100,12 +102,12 @@ class Guild extends Model
         $lastLevel = GuildHall::questCap($hall->level);
         $quests = Quest::query()->whereNull('raid_hall_level')
             ->whereBetween('suggested_level', [$firstLevel, $lastLevel])
-            ->whereIn('difficulty', ['normal', 'hard'])
+            ->whereIn('difficulty', [QuestDifficulty::Normal->value, QuestDifficulty::Hard->value])
             ->orderByDesc('suggested_level')->orderBy('code')->get(['code', 'title', 'suggested_level', 'difficulty']);
-        $hardQuests = $quests->where('difficulty', 'hard');
+        $hardQuests = $quests->where('difficulty', QuestDifficulty::Hard->value);
         $options = [
             'hard_quest_win' => $hardQuests->where('suggested_level', $lastLevel)->take(1)->values()->toArray(),
-            'normal_quest_win' => $quests->where('difficulty', 'normal')->values()->toArray(),
+            'normal_quest_win' => $quests->where('difficulty', QuestDifficulty::Normal->value)->values()->toArray(),
         ];
 
         if ($hall->level + 1 >= 10 && $firstLevel < $lastLevel) {
@@ -115,7 +117,7 @@ class Guild extends Model
         $raidHallLevel = $hall->prerequisiteRaidHallLevel();
         if ($raidHallLevel !== null) {
             $options['normal_raid_win'] = Quest::query()->where('raid_hall_level', $raidHallLevel)
-                ->where('code', 'not like', '%-hard')->orderBy('code')->limit(1)->get(['code', 'title', 'suggested_level'])->toArray();
+                ->where('code', 'not like', '%'.DungeonMode::HARD_CODE_SUFFIX)->orderBy('code')->limit(1)->get(['code', 'title', 'suggested_level'])->toArray();
         }
 
         $won = $this->victoriousQuestCodes(array_column(array_merge(...array_values($options)), 'code'));

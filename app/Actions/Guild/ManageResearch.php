@@ -2,6 +2,8 @@
 
 namespace App\Actions\Guild;
 
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\ResearchCatalog;
 use App\Models\Guild;
@@ -21,7 +23,7 @@ final class ManageResearch
             $projects[] = [
                 'code' => $code, 'name' => $name, 'description' => $description,
                 'rank' => $rank, 'effect' => $effects[$rank - 1] ?? null,
-                'next' => $rank < 3 ? ResearchCatalog::rank($code, $rank + 1) : null,
+                'next' => $rank < ResearchCatalog::maxRank() ? ResearchCatalog::rank($code, $rank + 1) : null,
             ];
         }
 
@@ -81,7 +83,7 @@ final class ManageResearch
         $ranks = $guild->effectiveResearchRanks();
         $guild->forceFill(['research_ranks' => $ranks, 'research_project' => null, 'research_due_at' => null])->save();
         $guild->recordActivity('research_completed', ResearchCatalog::PROJECTS[$code][0]." reached Rank {$ranks[$code]}.");
-        GuildNotifications::send($guild, "research:$code:{$ranks[$code]}", 'hall', 'Research Complete',
+        GameNotification::send($guild, "research:$code:{$ranks[$code]}", NotificationSection::Hall, 'Research Complete',
             ResearchCatalog::PROJECTS[$code][0]." reached Rank {$ranks[$code]}.", '/guild/hall?tab=research');
         $this->achievements->record($guild, 'Research');
     }

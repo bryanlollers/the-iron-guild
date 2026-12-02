@@ -2,6 +2,9 @@
 
 namespace App\Actions\Guild;
 
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
+use App\Game\DungeonMode;
 use App\Game\Guild\GuildHall;
 use App\Game\Roster\Progression;
 use App\Game\SiegeCatalog;
@@ -50,7 +53,7 @@ final class TrackAchievements
     {
         foreach ($this->evaluate($guild, $category)['new'] as $entry) {
             if (DB::table('guild_achievements')->insertOrIgnore($entry['award']) > 0) {
-                GuildNotifications::send($guild, 'achievement:'.$entry['award']['code'], 'achievements',
+                GameNotification::send($guild, 'achievement:'.$entry['award']['code'], NotificationSection::Achievements,
                     'Achievement Unlocked', $entry['name'], '/guild/hall?tab=achievements');
             }
         }
@@ -107,7 +110,7 @@ final class TrackAchievements
                 [$normalName, $hardName] = self::RAID_NAMES[$boss['code']];
                 $code = 'raid-'.$boss['code'];
                 $normalDate = $wins[$code] ?? null;
-                $hardDate = $wins[$code.'-hard'] ?? null;
+                $hardDate = $wins[DungeonMode::hardCode($code)] ?? null;
                 if ($normalDate !== null) {
                     $normal[] = $normalDate;
                 }
@@ -115,7 +118,7 @@ final class TrackAchievements
                     $hard[] = $hardDate;
                 }
                 $add($code, $normalName, 'Raids', 'Win this dungeon on Normal.', 1, (int) ($normalDate !== null), $normalDate, $boss['dungeon'], 'Normal');
-                $add($code.'-hard', $hardName, 'Raids', 'Win this dungeon on Hard.', 1, (int) ($hardDate !== null), $hardDate, $boss['dungeon'], 'Hard');
+                $add(DungeonMode::hardCode($code), $hardName, 'Raids', 'Win this dungeon on Hard.', 1, (int) ($hardDate !== null), $hardDate, $boss['dungeon'], 'Hard');
             }
             $count = count(self::RAID_NAMES);
             $add('normal-dungeons', 'Dungeon Delver', 'Raids', 'Clear every dungeon raid on Normal.', $count, count($normal), $normal === [] ? null : max($normal));
@@ -157,7 +160,7 @@ final class TrackAchievements
     public function recordSurvival(Guild $guild, string $code, CarbonImmutable $date): void
     {
         if (DB::table('guild_achievements')->insertOrIgnore(['guild_id' => $guild->id, 'code' => $code, 'earned_at' => $date->toDateTimeString()]) > 0) {
-            GuildNotifications::send($guild, "achievement:$code", 'achievements', 'Achievement Unlocked',
+            GameNotification::send($guild, "achievement:$code", NotificationSection::Achievements, 'Achievement Unlocked',
                 self::SURVIVAL[$code], '/guild/hall?tab=achievements');
         }
     }

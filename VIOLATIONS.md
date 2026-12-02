@@ -22,3 +22,13 @@ Entries must be preserved throughout development, including after their resoluti
 ## Violation Records
 
 <!-- Append new violation records below. Preserve all historical entries. -->
+
+### V-001 — Unchecked scripted write emptied a source file
+
+- **Date:** 2026-12-02
+- **Severity:** Low
+- **Rule:** BEST_PRACTICES.md §1 and agent practice: look at the target before overwriting; verify scripted edits.
+- **What happened:** During REVIEW-001, a `php -r` one-liner wrote the result of a failed `preg_replace` (null) back to `routes/web.php`, emptying the file.
+- **Impact:** Only the agent's own uncommitted edits to that file were lost; no user changes (the tree was clean at session start).
+- **Correction:** File restored from `HEAD` and the intended edits reapplied with a checked replacement script (fails without writing if the target text is not found once). Diff reviewed.
+- **Status:** Resolved (routes verified by the full PHPUnit suite under VERIFY-001)

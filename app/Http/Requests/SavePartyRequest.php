@@ -26,4 +26,11 @@ class SavePartyRequest extends FormRequest
             'siege_parties.*.member_ids.*' => ['bail', 'required', 'string', 'regex:/^[1-9][0-9]*$/D', 'integer', 'distinct:strict'],
         ];
     }
+
+    public function firstPartySize(): ?int
+    {
+        $size = $this->validated('first_party_size');
+
+        return $size === null ? null : (int) $size;
+    }
 }

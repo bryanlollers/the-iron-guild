@@ -4,14 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Actions\Expeditions\DispatchExpedition;
 use App\Actions\Expeditions\ListExpeditions;
-use App\Game\Guild\GuildConflict;
+use App\Actions\Expeditions\ReadExpeditionRecord;
 use App\Http\Requests\DispatchExpeditionRequest;
 use App\Http\Requests\ExpeditionPageRequest;
 use App\Http\Resources\ExpeditionJournalResource;
 use App\Http\Resources\ExpeditionResource;
 use App\Http\Resources\RosterPage;
-use App\Models\Expedition;
-use App\Models\ItemDefinition;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -47,23 +45,16 @@ class ExpeditionController extends Controller
         return new ExpeditionResource($request->user()->guild->expeditions()->findOrFail($id));
     }
 
-    public function journal(Request $request, string $id): ExpeditionJournalResource
+    public function journal(Request $request, ReadExpeditionRecord $records, string $id): ExpeditionJournalResource
     {
-        $expedition = $request->user()->guild->expeditions()->with('journal')->findOrFail($id);
-        if ($expedition->status === Expedition::PENDING) {
-            throw new GuildConflict('journal_pending', 'The journal will be available after settlement.');
-        }
+        ['expedition' => $expedition, 'definitions' => $definitions] = $records->journal($request->user()->guild, $id);
 
-        return new ExpeditionJournalResource($expedition, ItemDefinition::whereKey($expedition->rewardItemCodes())->get()->keyBy('code'));
+        return new ExpeditionJournalResource($expedition, $definitions);
     }
 
-    public function replay(Request $request, string $id): JsonResponse
+    public function replay(Request $request, ReadExpeditionRecord $records, string $id): JsonResponse
     {
-        $expedition = $request->user()->guild()->firstOrFail()->expeditions()->with('journal')->findOrFail($id);
-        $replay = $expedition->journal?->replay;
-        abort_if($expedition->status !== Expedition::COMPLETED || $replay === null, 404);
-
-        return response()->json($replay, headers: [
+        return response()->json($records->replay($request->user()->guild()->firstOrFail(), $id), headers: [
             'Content-Disposition' => "attachment; filename=\"iron-guild-replay-$id.json\"",
             'Cache-Control' => 'private, no-store',
         ]);

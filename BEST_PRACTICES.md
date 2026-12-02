@@ -47,7 +47,7 @@ No repositories that just wrap Eloquent, and no generic "manager" classes.
 | State | Owner |
 |---|---|
 | Material balances (`guild_materials`) | `Actions/Inventory/MaterialStash` (`add`, `remove`, `quantity`, `quantities`, `listing`) |
-| Guild notifications | `Actions/Guild/GuildNotifications` |
+| Game notifications (`guild_notifications`) | `Actions/Notifications/GameNotification` |
 | Achievements | `Actions/Guild/TrackAchievements` |
 | Hall, workshop and research timers | `completeDue()` in `UpgradeHall`, `ManageWorkshop`, `ManageResearch` |
 

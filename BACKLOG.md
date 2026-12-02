@@ -15,4 +15,11 @@ This is the working register of outstanding tasks for The Iron Guild. It is not 
 
 ## Active register
 
-No outstanding tasks.
+REVIEW-001 to REVIEW-015 and VERIFY-001 are complete (Test-verified 2026-12-02: PHPUnit 158 passed, Pint, typecheck, format check and build passed) and removed per the rules above.
+
+### Observations (not tasks)
+
+- AdventurerController::offers/refreshOffers decide environment rules (`local`) in the controller; DocumentationController's `isLocal()` repeats the conditional route registration.
+- Lazy `completeDue` is applied on some read endpoints (guild, roster, gear sources) but not others.
+- GuildNewsController sets `Cache-Control` that `ApiHeaders` may already add (Inferred); PlayerDocuments::guildNews returns empty HTML when the file is missing (behavior preserved).
+- Controllers load the guild both as `->guild` and `->guild()->firstOrFail()`.

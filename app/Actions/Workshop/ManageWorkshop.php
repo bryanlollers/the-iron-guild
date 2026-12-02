@@ -2,10 +2,11 @@
 
 namespace App\Actions\Workshop;
 
-use App\Actions\Guild\GuildNotifications;
 use App\Actions\Guild\TrackAchievements;
 use App\Actions\Guild\UpgradeHall;
 use App\Actions\Inventory\MaterialStash;
+use App\Actions\Notifications\GameNotification;
+use App\Actions\Notifications\NotificationSection;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
 use App\Game\Guild\ResearchCatalog;
@@ -276,7 +277,7 @@ final class ManageWorkshop
         $last = $jobs->last();
         $forged = $last->kind === 'forge';
         $multiple = $jobs->count() > 1;
-        GuildNotifications::send($guild, "workshop:{$last->id}", 'workshop',
+        GameNotification::send($guild, "workshop:{$last->id}", NotificationSection::Workshop,
             $multiple ? 'Workshop Jobs Complete' : ($forged ? 'Equipment Crafted' : 'Materials Processed'),
             $multiple ? $jobs->count().' jobs finished. Their outputs were added to the stash.' : $last->output['name'].' was added to the stash.',
             $forged ? '/inventory' : '/workshop?tab=process');

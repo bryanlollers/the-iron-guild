@@ -10,4 +10,9 @@ class UpgradeHallRequest extends FormRequest
     {
         return ['target_level' => ['required', 'integer', 'min:1']];
     }
+
+    public function targetLevel(): int
+    {
+        return (int) $this->validated('target_level');
+    }
 }

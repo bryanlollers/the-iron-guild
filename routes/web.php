@@ -1,13 +1,14 @@
 <?php
 
+use App\Actions\Documentation\PlayerDocuments;
 use App\Game\Inventory\EquipmentSlot;
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\AdventurerController;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ExpeditionController;
+use App\Http\Controllers\GameNotificationController;
 use App\Http\Controllers\GuildController;
 use App\Http\Controllers\GuildNewsController;
-use App\Http\Controllers\GuildNotificationController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PartyController;
@@ -33,7 +34,7 @@ if (app()->isLocal()) {
     Route::view('/docs/{document}', 'app')
         ->whereIn('document', array_map(
             static fn (string $file): string => preg_quote($file, '#'),
-            array_keys(DocumentationController::DOCUMENT_PATHS),
+            array_keys(PlayerDocuments::DOCUMENTS),
         ))
         ->name('docs.show');
 }
@@ -77,8 +78,8 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('/guild/achievements', [AchievementController::class, 'index']);
         Route::put('/guild/achievements/title', [AchievementController::class, 'selectTitle']);
         Route::get('/guild/activity', [GuildController::class, 'activity']);
-        Route::get('/guild/notifications', [GuildNotificationController::class, 'index']);
-        Route::put('/guild/notifications/read', [GuildNotificationController::class, 'markRead']);
+        Route::get('/guild/notifications', [GameNotificationController::class, 'index']);
+        Route::put('/guild/notifications/read', [GameNotificationController::class, 'markRead']);
         Route::get('/quests', [QuestController::class, 'index']);
         Route::get('/dungeon-raids', [QuestController::class, 'raids']);
         Route::get('/siege', [QuestController::class, 'siege']);

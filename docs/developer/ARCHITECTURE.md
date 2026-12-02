@@ -21,13 +21,15 @@ One Laravel modular monolith with a same-origin React SPA.
 
 | Module | Backend | Owns |
 |---|---|---|
-| Accounts | `Actions/Accounts`, `SessionController` | Registration (creates the user and guild), login and logout, password reset |
-| Guild | `Actions/Guild`, `Game/Guild`, `Models/Guild` | Gold, Hall levels and upgrades (`GuildHall`, `UpgradeHall`), research (`ResearchCatalog`, `ManageResearch`), achievements and titles, notifications, activity feed, guild news |
+| Accounts | `Actions/Accounts`, `SessionController` | Registration (creates the user and guild), login and logout, password reset (`ResetAccountPassword`) |
+| Guild | `Actions/Guild`, `Game/Guild`, `Models/Guild` | Gold, Hall levels and upgrades (`GuildHall`, `UpgradeHall`, including the upgrade-ready notice), research (`ResearchCatalog`, `ManageResearch`), achievements and titles, activity feed (`ListGuildActivity`) |
+| Notifications | `Actions/Notifications`, `GameNotificationController` | Cross-domain notification service used by every module (Hall, Research, Workshop, Recruitment, Achievements, Expeditions); notifications are addressed to a guild but not owned by the Guild module. Sending, sections (`NotificationSection`), unread counts, mark-as-read (`GameNotification`, the only writer of `guild_notifications`); `ShowInbox` finishes due timers before reading the inbox |
+| Documentation | `Actions/Documentation`, `DocumentationController`, `GuildNewsController` | Player documents served at `/docs` (`PlayerDocuments::DOCUMENTS`: player guides and the changelog only; governing and developer docs are internal and never served), guild news, and safe markdown rendering for both |
 | Roster | `Actions/Roster`, `Game/Roster` | Classes, attributes and growth, traits, XP and levels (`Progression`), recovery time, recruitment board (offers, refresh, locks, special recruits), dismissal |
 | Parties | `Actions/Parties`, `Game/Roster/PartyKind` | Saved lineups by kind (`quest`, `raid`, `siege`): quest parties, raid groups (2 × 4 with a second formation), siege groups (6 × 4 with per-party formations) |
 | Inventory | `Actions/Inventory`, `Game/Inventory` | Item definitions, equipment slots (`EquipmentSlot`: weapon, body, accessory), stats and types, drops and quest loot, equip, unequip, auto-equip, salvage, inventory listing, gear-source lookup, **material balances (`MaterialStash`, the only writer of `guild_materials`)** |
 | Workshop | `Actions/Workshop`, `Game/Inventory/WorkshopCatalog` | Material processing and forging queue, material-source lookup, Iron Crown Sigil exchange |
-| World & content | `Game/WorldCatalog`, `FrontierCatalog`, `DungeonCatalog`, `SiegeCatalog`, `database/data/*.json`, `QuestCatalogSeeder` | Regions, 180 quests, 10 dungeons (Normal/Hard, lane layouts, bosses), Siege of the Iron Crown |
+| World & content | `Game/WorldCatalog`, `FrontierCatalog`, `DungeonCatalog`, `SiegeCatalog`, `database/data/*.json`, `QuestCatalogSeeder` | Regions, 180 quests, 10 dungeons (Normal/Hard via `DungeonMode`, which owns the Hard raid code convention; lane layouts, bosses), Siege of the Iron Crown |
 | Expeditions | `Actions/Expeditions`, `Jobs/ResolveExpedition`, `RecoverExpeditions` | Dispatch, settlement, rewards, recovery sweep, journals and replays |
 | Combat | `Game/Combat` | Pure deterministic simulation (`CombatSimulator`, `SiegeBattle`), rules, class and opening skills, targeting, formations, Combat Power, journal rendering, replay export |
 
@@ -37,8 +39,8 @@ Each module's `app/Game` classes and data files are the authoritative source for
 
 `routes/web.php` → Form Request → Controller → Action → `app/Game` + Eloquent → API Resource.
 
-- Controllers are thin. Mutations go through workflow Actions; non-trivial reads go through read Actions (`ListInventory`, `ListDungeonRaids`, `FindGearSources`, `FindMaterialSources`, `FindEquipmentOptions`).
-- Closed sets come from `app/Game` enums, including route constraints (e.g. `whereIn('slot', EquipmentSlot::values())`).
+- Controllers are thin. Mutations go through workflow Actions; non-trivial reads go through read Actions (`ListInventory`, `ListDungeonRaids`, `FindGearSources`, `FindMaterialSources`, `FindEquipmentOptions`, `ReadRoster`, `ReadParties`, `ListGuildActivity`, `ReadExpeditionRecord`, `ShowInbox`). Input validation and normalization live in Form Requests.
+- Closed sets come from `app/Game` enums, including route constraints (e.g. `whereIn('slot', EquipmentSlot::values())`). Non-game sets come from their owning module's enum (e.g. `NotificationSection`).
 
 - Every authenticated endpoint is in the `auth:web` group. Ownership is enforced by loading resources through the user's guild (foreign IDs → 404). There are currently no Policies.
 - Game-state conflicts throw `GuildConflict` → `409 {message, code}`. Validation → `422 {message, code: validation_failed, errors}`. Other errors map to `{message, code}` (`bootstrap/app.php`).

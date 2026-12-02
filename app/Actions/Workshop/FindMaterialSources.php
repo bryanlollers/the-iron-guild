@@ -3,6 +3,7 @@
 namespace App\Actions\Workshop;
 
 use App\Actions\Guild\UpgradeHall;
+use App\Game\DungeonMode;
 use App\Game\Inventory\WorkshopCatalog;
 use App\Models\Guild;
 use App\Models\Quest;
@@ -35,7 +36,7 @@ final class FindMaterialSources
             $raid = $quest->raid_hall_level !== null;
             $sources[] = [
                 'code' => $quest->code, 'title' => $quest->title, 'level' => $quest->suggested_level,
-                'raid' => $raid, 'mode' => $raid ? ($normal === null ? 'normal' : 'hard') : $quest->difficulty,
+                'raid' => $raid, 'mode' => $raid ? ($normal === null ? DungeonMode::Normal : DungeonMode::Hard)->value : $quest->difficulty,
                 'hall_level' => $quest->requiredHallLevel(), 'needs_normal_clear' => $normal !== null && ! $cleared->has($normal),
                 'materials' => array_values($drops),
             ];

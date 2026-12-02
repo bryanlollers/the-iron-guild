@@ -60,7 +60,7 @@ Published changelog entries and tags are fixed. Release entries follow CONTRIBUT
 1. Read the handoff notes (rules, API contract) or the diff that triggered the update.
 2. Locate every document that describes the affected behavior.
 3. Verify each statement against current source.
-4. Make targeted edits; preserve structure, headings used as links, and anchors referenced by other docs or the app (`/docs` routes, `DocumentationController::DOCUMENT_PATHS`).
+4. Make targeted edits; preserve structure, headings used as links, and anchors referenced by other docs or the app (`/docs` routes, `PlayerDocuments::DOCUMENTS`).
 5. Check internal links and relative paths.
 6. Hand the diff to reviewer.
 

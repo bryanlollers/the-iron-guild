@@ -30,7 +30,7 @@ class Party extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(Adventurer::class, 'party_members')
-            ->withExists(['parties as busy' => fn ($query) => $query->has('pendingExpeditions')])
+            ->withBusy()
             ->withPivot('slot')
             ->orderByPivot('slot');
     }
