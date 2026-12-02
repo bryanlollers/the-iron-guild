@@ -129,7 +129,7 @@ Inspect the corrected diff and trace affected consumers again. Mark findings res
 
 ## Verification Mode
 
-Enter only when the user has explicitly authorized testing for the current scope. Record that authorization in the report.
+Enter Verification Mode only after all actionable backlog tasks requiring implementation and static review are complete and the user has explicitly authorized executable verification. Until then, perform static reviews only. Do not require passing tests or builds as a condition for progressing to subsequent backlog tasks.
 
 | Check | Command |
 |---|---|
