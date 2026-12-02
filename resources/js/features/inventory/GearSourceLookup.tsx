@@ -68,9 +68,9 @@ export function GearSourceLookup() {
           <span className="text-sm font-semibold">Rarity</span>
           <select className={fieldClass} value={rarity} onChange={(event) => setRarity(event.target.value)}>
             <option value="all">All Rarities</option>
-            {rarities.map((label) => (
-              <option key={label} value={label.toLowerCase()}>
-                {label}
+            {rarities.map((value) => (
+              <option key={value} value={value}>
+                {rarityLabel(value)}
               </option>
             ))}
           </select>

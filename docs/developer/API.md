@@ -33,7 +33,7 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | PUT /parties/{id} | name, member_ids in slot order, and optional formation fields. Siege Groups use name and siege_parties. The saved kind is retained. 200 Party. |
 | DELETE /parties/{id} | 204. |
 | GET /quests | 200 array of Quest. Easy, Normal, and Hard accept one to four adventurers. Suggested levels are advisory. |
-| GET /dungeon-raids | Dungeon definitions. Use mode=hard for Hard raids. |
+| GET /dungeon-raids | Dungeon definitions. Use mode=hard for Hard raids. Each includes `party_issues`: the guild's raid groups that cannot dispatch to it, as {party_id: reason}. |
 | GET /inventory/gear-sources | Equipment acquisition sources. |
 | GET /inventory/equipment/auto-equip | Preview an auto-equip plan. |
 | POST /inventory/equipment/auto-equip | Apply auto-equip to eligible adventurers. |
@@ -46,7 +46,7 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | DELETE /adventurers/{id}/equipment/{slot} | Unequips the slot. 204, including an empty slot on an idle adventurer. |
 | GET /guild/hall | 200 Hall. |
 | POST /guild/hall/upgrades | target_level. Must equal current level + 1 to start a timed upgrade and spend gold. Repeating a request for the current build target or the current completed level above 1 returns the Hall without charging again. Other invalid targets return 422, or hall_at_max_level when asking to advance a maxed Hall. 200 Hall. |
-| GET /workshop | Recipes, processing options, and active, waiting, and recent jobs. |
+| GET /workshop | Optional `level` (integer, at least 1; levels above the forge cap use the cap) and `ready`. Recipes, processing options, and active, waiting, and recent jobs. |
 | GET /workshop/material-sources | Material sources. |
 | POST /workshop/jobs | Start or enqueue a Workshop job. |
 | POST /workshop/jobs/{job}/move-up | Move a waiting job up within its queue. |
@@ -60,7 +60,7 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | GET /guild/notifications | Read guild notifications. |
 | PUT /guild/notifications/read | Mark notifications as read. |
 | GET /guild/activity | Paginated guild activity. |
-| GET /siege | 200 Siege contract for the Contract Board. |
+| GET /siege | 200 Siege contract for the Contract Board, with `party_issues` for the guild's Siege Groups as {party_id: reason}. |
 | POST /expeditions | party_id, quest_code, optional swap_lanes for dungeon raids, and Idempotency-Key header. 201 Expedition on creation, 200 current Expedition on replay. For the Siege, use a saved Siege Group and the Siege contract code. |
 | GET /expeditions | Optional status pending or completed. 200 paginated Expedition. |
 | GET /expeditions/{id} | 200 Expedition. |
@@ -92,8 +92,8 @@ The journal includes `replay_available`. Replay files are recorded at settlement
 | --- | --- |
 | Session | user {id, display_name, email}, guild (Guild) |
 | Guild | id, name, achievement_title, gold, roster_count, active_expedition_id and active_expedition_quest_code for the next expedition due, active_expeditions (id, quest_code, quest_title, party_name, is_raid, started_at, due_at), hall (Hall) |
-| Hall | level, max_level, roster_capacity, upgrade_in_progress nullable {target_level, due_at}, next_upgrade nullable {target_level, cost_gold, duration_seconds, roster_capacity, recruitment {level, base_cost_gold}, quest_unlocks {from, to}, requirements [{code, current, required, met, encounters?}]} . Each encounter requirement is satisfied by one settled victory among its encounters, represented as {code, title, suggested_level}. |
-| Adventurer | id, name, class_code, special_recruit, xp, level, level_cap, next_level_xp, traits, combat_profile, combat_power and its breakdown, legacy stats, busy, recovering_until, equipment |
+| Hall | level, max_level, roster_capacity, formation_drills_rank, formations [{type, required_rank, unlocked, slot_bonuses: four entries for slots 1–4, each {stat: damage_reduction or attack, percent} or null}], upgrade_in_progress nullable {target_level, due_at}, next_upgrade nullable {target_level, cost_gold, duration_seconds, roster_capacity, recruitment {level, base_cost_gold}, quest_unlocks {from, to}, requirements [{code, current, required, met, encounters?}]} . Each encounter requirement is satisfied by one settled victory among its encounters, represented as {code, title, suggested_level}. |
+| Adventurer | id, name, class_code, special_recruit, xp, level, level_cap, next_level_xp, traits, combat_profile, combat_power and its breakdown, durability (HP adjusted for mitigation, before skills), legacy stats, busy, recovering_until, equipment |
 | Trait | code, name, rarity, stat, bonus. Current traits add to STR, VIT, INT, DEX, or AGI. |
 | Party | id, name, formation_type, second_formation_type, total_combat_power, locked, and members ordered by slot with identity, level, CP, and availability. Siege Groups also include siege_formations in party order and use member slots 1–24 in blocks of four. |
 | Quest | code, title, briefing, duration_seconds, suggested_level, required_hall_level, victory_gold, victory_xp_per_member, difficulty, loot (version, material ranges, rarity_weights, eligible equipment), reward_item_code, reward_item_name |

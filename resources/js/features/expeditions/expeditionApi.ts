@@ -1,6 +1,7 @@
 import { request } from '../../shared/api/api'
 import type { EquipmentTooltipItem, MaterialStack } from '../inventory/inventoryApi'
-import type { FormationType, FormationMember } from '../parties/partyApi'
+import type { FormationMember } from '../parties/partyApi'
+import type { FormationType } from '../combat/formations'
 
 export const siegeQuestCode = 'raid-iron-crown-siege'
 

@@ -10,7 +10,8 @@ export function rarityLabel(rarity: string): string {
   return rarity.charAt(0).toUpperCase() + rarity.slice(1)
 }
 
-export const rarities = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary']
+/** Rarity codes from lowest to highest, matching the API's rarity values. */
+export const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary']
 
 export function salvagePayoutLabel(payout: EquipmentSalvagePayout): string {
   return payout.materials.map(({ name, quantity }) => `${quantity.toLocaleString()} × ${name}`).join(', ')

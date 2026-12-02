@@ -13,6 +13,8 @@ export interface Adventurer {
   level_cap: number
   combat_profile: CombatProfile
   combat_power: number
+  /** HP adjusted for mitigation, from the server; used to compare frontline durability. */
+  durability: number
   recovering_until: string | null
   traits: Trait[]
   busy: boolean

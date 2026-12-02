@@ -1,4 +1,4 @@
-# The Iron Guild Player’s Manual v0.3.3
+# The Iron Guild Player’s Manual v0.3.9
 
 The Iron Guild is a single-player game about running an adventurers’ guild in Veyrland. Recruit adventurers, equip them, and send them on timed quests, dungeon raids, and Siege expeditions. You choose the lineup and prepare it before departure. Combat runs automatically, and the journal shows how your decisions played out.
 
@@ -142,7 +142,7 @@ In newly dispatched expeditions, default adventurer attacks choose from living e
 
 - **Victory** awards the listed gold and XP and any equipment or materials earned. The Siege has its own completion rewards.
 - **Defeat** in quests and dungeon raids gives half the listed XP.
-- **Recovery** applies to fallen adventurers even after victory. The default is 60 minutes. **Field Medicine** shortens it to 57, 54, or 51 minutes at ranks I, II, or III.
+- **Recovery** applies to fallen adventurers even after victory. It scales with the adventurer’s level, from 5 minutes at level 1 to 60 minutes at level 60. **Field Medicine** shortens it by 5%, 10%, or 15% at ranks I, II, or III.
 
 ## Inventory
 
@@ -156,7 +156,7 @@ Choose **Salvage** on stashed equipment to receive raw crafting material. The co
 
 ### Gear Sources
 
-Use this tab to look up equipment by item level (1–70), slot, class, and rarity. Results point to the quests, dungeon raids, or Workshop recipes associated with the gear. Check the source’s requirements before planning an expedition or craft. For a specific recipe, the Workshop shows the materials you need and links to available sources.
+Use this tab to look up equipment by item level (1–75), slot, class, and rarity. Results point to the quests, dungeon raids, Siege, Sigil exchanges, or Workshop recipes associated with the gear. Check the source’s requirements before planning an expedition or craft. For a specific recipe, the Workshop shows the materials you need and links to available sources.
 
 ## Workshop
 
@@ -168,7 +168,7 @@ The Workshop starts with one active job and two waiting slots. **Workshop Schedu
 
 ### Process Materials
 
-Select an owned raw material to see the refined output and required inputs. The list sorts from highest to lowest item level. Choose a batch of 1, 2, 4, or 8 outputs. Each unit of refined material consumes two units of raw material. The preview shows the total input and time for the batch. Completed refined materials become available for crafting.
+Select an owned raw material to see the refined output and required inputs. The list sorts from highest to lowest item level. Choose a batch of 1, 2, 4, 8, 16, 32, or 64 outputs. Each unit of refined material consumes two units of raw material. The preview shows the total input and time for the batch. Completed refined materials become available for crafting.
 
 See [Equipment and Workshop](EQUIPMENT.md) and [Materials](MATERIALS.md) for recipe and material references.
 
@@ -205,4 +205,4 @@ Choose research that helps your current plans. **Formation Drills** opens lineup
 
 ### Achievements
 
-Review milestones in Hall, Roster, Workshop, Research, Quests, Raids, and Endgame. Each card shows its requirement and progress or completion. Some achievements award titles. Use the title selector on this tab to equip a title you’ve earned.
+Review milestones in Hall, Roster, Workshop, Research, Quests, Raids, and Siege. Each card shows its requirement and progress or completion. Some achievements award titles. Use the title selector on this tab to equip a title you’ve earned.

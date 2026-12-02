@@ -115,7 +115,7 @@ export function HallScreen({
     return (
       <GuildPage title="Guild Research" art="hall">
         <HallTabs tab="research" level={hall.level} {...navigation} />
-        <ResearchPanel onGuildChanged={onGuildChanged} />
+        <ResearchPanel formations={guild.hall.formations} onGuildChanged={onGuildChanged} />
       </GuildPage>
     )
   }

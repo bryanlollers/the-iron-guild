@@ -33,6 +33,8 @@ export interface Quest {
   siege_wipe_turn?: number
   marked_strike_damage?: number
   normal_cleared?: boolean
+  /** Raid and Siege boards only: why each listed lineup cannot dispatch, keyed by party id. */
+  party_issues?: Record<string, string>
   difficulty: 'easy' | 'normal' | 'hard'
   loot: {
     materials: {

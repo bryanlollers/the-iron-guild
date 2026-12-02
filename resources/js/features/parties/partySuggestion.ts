@@ -1,5 +1,5 @@
 import type { Adventurer } from '../adventurers/adventurerApi'
-import type { FormationType } from './partyApi'
+import type { FormationType } from '../combat/formations'
 
 type Role = 'frontline' | 'healing' | 'damage' | 'secondFrontline'
 type Suggestion = { member: Adventurer; reason: string } | null
@@ -8,11 +8,7 @@ const assaultReason = 'Damage for Assault’s strongest Attack bonus'
 
 function score(member: Adventurer, role: Role) {
   const stats = member.combat_profile.derived
-  const hp = stats.max_hp ?? 0
-  if (role === 'frontline' || role === 'secondFrontline') {
-    const mitigation = 1 + ((stats.defense ?? 0) + (stats.magic_defense ?? 0)) / (2 * (24 + member.level))
-    return (hp * mitigation) / (1 - Math.min(90, stats.damage_reduction ?? 0) / 100)
-  }
+  if (role === 'frontline' || role === 'secondFrontline') return member.durability
   if (role === 'healing') {
     return (stats.healing ?? 0) * (1 + (stats.healing_done ?? 0) / 100)
   }

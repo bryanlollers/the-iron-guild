@@ -7,14 +7,8 @@ import type { ToastMessage } from '../notifications/GuildNotifications'
 import { PartyAutoFill } from './PartyAutoFill'
 import { Tooltip } from '../../shared/components/Tooltip'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import {
-  formationNames,
-  formationRanks,
-  type FormationType,
-  type Party,
-  type PartyInput,
-  type PartyKind,
-} from './partyApi'
+import { type Party, type PartyInput, type PartyKind } from './partyApi'
+import { formationBonusLabel, formationNames, type Formation, type FormationType } from '../combat/formations'
 import { adventurerApi, type Adventurer } from '../adventurers/adventurerApi'
 import { FormationList } from './FormationList'
 import { GuildModal, ReadState, buttonClass, fieldClass, linkClass, panelClass } from '../../shared/components/guildUi'
@@ -22,27 +16,21 @@ import { GuildPage } from '../../shared/layouts/GuildPage'
 import { messageFor } from '../../shared/api/api'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 
-const formationBonuses: Record<FormationType, string[]> = {
-  standard: [],
-  shield_wall: ['+10% Damage Reduction', '+5% Damage Reduction', '+5% Attack', '+5% Attack'],
-  spearhead: ['+10% Damage Reduction', '+5% Attack', '+5% Attack', '+5% Attack'],
-  assault: ['+5% Attack', '+5% Attack', '+5% Attack', '+10% Attack'],
+const availableFormation = (formation: FormationType, guildFormations: Formation[]): FormationType =>
+  guildFormations.find((entry) => entry.type === formation)?.unlocked ? formation : 'standard'
+
+function slotBonusLabel(guildFormations: Formation[], formation: FormationType, slotIndex: number) {
+  const bonus = guildFormations.find((entry) => entry.type === formation)?.slot_bonuses[slotIndex]
+  return bonus ? formationBonusLabel(bonus) : 'No formation bonus'
 }
 
-const availableFormation = (formation: FormationType, rank: number) =>
-  formationRanks[formation] <= rank ? formation : 'standard'
-
-function formationOptions(researchRank: number) {
-  return (Object.keys(formationNames) as FormationType[]).map((formation) => {
-    const rank = formationRanks[formation]
-    const locked = rank > researchRank
-    return (
-      <option key={formation} value={formation} disabled={locked}>
-        {formationNames[formation]}
-        {locked && ' (Rank ' + ['I', 'II', 'III'][rank - 1] + ')'}
-      </option>
-    )
-  })
+function formationOptions(guildFormations: Formation[]) {
+  return guildFormations.map(({ type, required_rank: rank, unlocked }) => (
+    <option key={type} value={type} disabled={!unlocked}>
+      {formationNames[type]}
+      {!unlocked && ' (Rank ' + ['I', 'II', 'III'][rank - 1] + ')'}
+    </option>
+  ))
 }
 
 const lineupLabels = { quest: 'Party', raid: 'Raid Group', siege: 'Siege Group' }
@@ -60,13 +48,13 @@ function PartyForm({
   roster,
   party,
   kind,
-  formationDrillsRank,
+  guildFormations,
   onSave,
   onDelete,
 }: {
   roster: Adventurer[]
   kind: PartyKind
-  formationDrillsRank: number
+  guildFormations: Formation[]
   party?: Party
   onSave: (input: PartyInput) => Promise<void>
   onDelete?: () => void
@@ -86,32 +74,30 @@ function PartyForm({
     const saved = party ? savedFormations(party) : []
     return Array.from({ length: partyCount }, (_, index) => saved[index] ?? 'standard')
   })
-  const formations = selectedFormations.map((value) => availableFormation(value, formationDrillsRank))
+  const formations = selectedFormations.map((value) => availableFormation(value, guildFormations))
   const formation = formations[0]
   const lineupLabel = lineupLabels[kind]
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     if (!split) return
-    let cancelled = false
+    const controller = new AbortController()
     async function loadSavedParties() {
       try {
         const entries: Party[] = []
         let cursor: string | undefined
         do {
-          const page = await partyApi.parties(cursor, 'quest')
+          const page = await partyApi.parties(cursor, 'quest', controller.signal)
           entries.push(...page.data)
           cursor = page.meta.next_cursor ?? undefined
-        } while (cursor && !cancelled)
-        if (!cancelled) setSavedParties(entries)
+        } while (cursor && !controller.signal.aborted)
+        if (!controller.signal.aborted) setSavedParties(entries)
       } catch (failure) {
-        if (!cancelled) setError(messageFor(failure))
+        if (!controller.signal.aborted) setError(messageFor(failure))
       }
     }
     void loadSavedParties()
-    return () => {
-      cancelled = true
-    }
+    return () => controller.abort()
   }, [split])
   const memberIds = slots.filter(Boolean)
   const lineup = roster.filter((member) => memberIds.includes(member.id))
@@ -204,7 +190,7 @@ function PartyForm({
                 onChange={(event) => setFormation(0, event.target.value as FormationType)}
                 className={fieldClass + ' mt-1 block font-normal'}
               >
-                {formationOptions(formationDrillsRank)}
+                {formationOptions(guildFormations)}
               </select>
             </label>
           )}
@@ -247,7 +233,7 @@ function PartyForm({
                           value={slotFormation}
                           onChange={(event) => setFormation(partyIndex, event.target.value as FormationType)}
                         >
-                          {formationOptions(formationDrillsRank)}
+                          {formationOptions(guildFormations)}
                         </select>
                       </label>
                       <label className="mt-3 block text-sm">
@@ -326,7 +312,7 @@ function PartyForm({
                               ))}
                           </select>
                           <p className="mt-2 text-sm text-stone-300">
-                            {formationBonuses[slotFormation][localIndex] ?? 'No formation bonus'}
+                            {slotBonusLabel(guildFormations, slotFormation, localIndex)}
                           </p>
                           {member && (
                             <div className="mt-2">
@@ -366,11 +352,11 @@ function PartyForm({
 export function PartiesScreen({
   hallLevel,
   maxHallLevel,
-  formationDrillsRank,
+  guildFormations,
 }: {
   hallLevel: number
   maxHallLevel: number
-  formationDrillsRank: number
+  guildFormations: Formation[]
 }) {
   const [params] = useSearchParams()
   const raidsUnlocked = hallLevel >= 3
@@ -405,12 +391,12 @@ export function PartiesScreen({
           </Tooltip>
         )}
       </nav>
-      <PartyList key={kind} kind={kind} formationDrillsRank={formationDrillsRank} />
+      <PartyList key={kind} kind={kind} guildFormations={guildFormations} />
     </GuildPage>
   )
 }
 
-function PartyCard({ party, formationDrillsRank }: { party: Party; formationDrillsRank: number }) {
+function PartyCard({ party, guildFormations }: { party: Party; guildFormations: Formation[] }) {
   const capacity = partyCounts[party.kind] * 4
   const formations = savedFormations(party)
   const now = useDeadlineClock(party.members.map(recoveryDeadline))
@@ -452,7 +438,7 @@ function PartyCard({ party, formationDrillsRank }: { party: Party; formationDril
           return (
             <div key={start} className="mt-2">
               <p className="text-sm text-stone-300">
-                {partyName(partyIndex)} · {formationNames[availableFormation(formation, formationDrillsRank)]}
+                {partyName(partyIndex)} · {formationNames[availableFormation(formation, guildFormations)]}
               </p>
               <FormationList
                 members={party.members
@@ -465,7 +451,7 @@ function PartyCard({ party, formationDrillsRank }: { party: Party; formationDril
       ) : (
         <>
           <p className="mt-2 text-sm text-stone-300">
-            {formationNames[availableFormation(party.formation_type, formationDrillsRank)]} Formation
+            {formationNames[availableFormation(party.formation_type, guildFormations)]} Formation
           </p>
           <FormationList members={party.members} />
         </>
@@ -474,7 +460,7 @@ function PartyCard({ party, formationDrillsRank }: { party: Party; formationDril
   )
 }
 
-function PartyList({ kind, formationDrillsRank }: { kind: PartyKind; formationDrillsRank: number }) {
+function PartyList({ kind, guildFormations }: { kind: PartyKind; guildFormations: Formation[] }) {
   const load = useCallback(
     (signal: AbortSignal) => Promise.all([partyApi.parties(undefined, kind, signal), adventurerApi.roster(signal)]),
     [kind],
@@ -513,7 +499,7 @@ function PartyList({ kind, formationDrillsRank }: { kind: PartyKind; formationDr
             <PartyForm
               roster={data[1]}
               kind={kind}
-              formationDrillsRank={formationDrillsRank}
+              guildFormations={guildFormations}
               onSave={async (input) => {
                 const party = await partyApi.createParty({ ...input, kind })
                 navigate('/parties/' + party.id)
@@ -523,7 +509,7 @@ function PartyList({ kind, formationDrillsRank }: { kind: PartyKind; formationDr
           {data[0].data.length ? (
             <ul className="grid items-start gap-3 md:grid-cols-2">
               {[...data[0].data, ...added].map((party) => (
-                <PartyCard key={party.id} party={party} formationDrillsRank={formationDrillsRank} />
+                <PartyCard key={party.id} party={party} guildFormations={guildFormations} />
               ))}
             </ul>
           ) : (
@@ -547,11 +533,11 @@ function PartyList({ kind, formationDrillsRank }: { kind: PartyKind; formationDr
 
 export function PartyScreen({
   id,
-  formationDrillsRank,
+  guildFormations,
   showToast,
 }: {
   id: string
-  formationDrillsRank: number
+  guildFormations: Formation[]
   showToast: (message: ToastMessage) => void
 }) {
   const load = useCallback(
@@ -606,7 +592,7 @@ export function PartyScreen({
               roster={data[1]}
               kind={party.kind}
               party={party}
-              formationDrillsRank={formationDrillsRank}
+              guildFormations={guildFormations}
               onSave={async (input) => {
                 const result = await partyApi.updateParty(id, input)
                 setSaved(result)

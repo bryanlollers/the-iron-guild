@@ -11,14 +11,12 @@ import { ClassFilter } from '../combat/ClassFilter'
 import { formatCountdown } from '../../shared/utils/formatLabels'
 import { GuildPage } from '../../shared/layouts/GuildPage'
 import { messageFor } from '../../shared/api/api'
-import { rarityLabel } from '../inventory/equipmentLabels'
+import { rarities, rarityLabel, slots } from '../inventory/equipmentLabels'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { SigilExchange } from './SigilExchange'
 import { Tooltip } from '../../shared/components/Tooltip'
 
 const jobNames = { process: 'Processing', forge: 'Crafting' }
-const slots = { weapon: 'Weapon', body: 'Armor', charm: 'Accessory' }
-const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary']
 type Recipe = WorkshopBoard['recipes'][number]
 type Material = WorkshopBoard['processing'][number]
 
@@ -43,7 +41,8 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   const exchanging = exchangeUnlocked && params.get('tab') === 'exchange'
   const readyOnly = params.get('recipes') === 'ready'
   const requested = Number(params.get('level'))
-  const level = Number.isInteger(requested) && requested >= 1 && requested <= 60 ? requested : undefined
+  // The server clamps levels above the guild's forge cap.
+  const level = Number.isInteger(requested) && requested >= 1 ? requested : undefined
   const recipeCode = params.get('recipe')
   const [busy, setBusy] = useState(false)
   const [errorText, setErrorText] = useState('')
@@ -74,7 +73,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   async function start(input: WorkshopRequest) {
     setBusy(true)
     setErrorText('')
-    const storageKey = 'crafting:' + guild.id + ':' + JSON.stringify(input)
+    const storageKey = 'workshop:' + guild.id + ':' + JSON.stringify(input)
     const key = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
     sessionStorage.setItem(storageKey, key)
     try {
@@ -639,7 +638,7 @@ function Forge({
             <option value="all">All Rarities</option>
             {rarities.map((value) => (
               <option key={value} value={value}>
-                {value[0].toUpperCase() + value.slice(1)}
+                {rarityLabel(value)}
               </option>
             ))}
           </select>

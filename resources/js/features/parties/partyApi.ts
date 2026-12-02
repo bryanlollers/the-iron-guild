@@ -1,5 +1,6 @@
 import { request } from '../../shared/api/api'
 import type { ClassCode } from '../combat/combatProfile'
+import type { FormationType } from '../combat/formations'
 
 export interface FormationMember {
   slot: number
@@ -10,22 +11,6 @@ export interface FormationMember {
 }
 
 export type PartyKind = 'quest' | 'raid' | 'siege'
-
-export type FormationType = 'standard' | 'shield_wall' | 'spearhead' | 'assault'
-
-export const formationNames: Record<FormationType, string> = {
-  standard: 'Standard',
-  shield_wall: 'Shield Wall',
-  spearhead: 'Spearhead',
-  assault: 'Assault',
-}
-
-export const formationRanks: Record<FormationType, number> = {
-  standard: 0,
-  shield_wall: 1,
-  spearhead: 2,
-  assault: 3,
-}
 
 export interface Party {
   kind: PartyKind

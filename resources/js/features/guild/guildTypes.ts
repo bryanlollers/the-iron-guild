@@ -1,3 +1,5 @@
+import type { Formation } from '../combat/formations'
+
 export interface Guild {
   id: string
   name: string
@@ -22,6 +24,7 @@ export interface Guild {
     upgrade_in_progress: { target_level: number; due_at: string } | null
     research_in_progress: { name: string; rank: number; due_at: string; duration_seconds: number } | null
     formation_drills_rank: number
+    formations: Formation[]
     next_upgrade: {
       target_level: number
       cost_gold: number

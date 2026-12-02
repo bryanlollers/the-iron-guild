@@ -20,7 +20,7 @@ import { ContractBoardTabs, type ContractBoardNotifications } from './ContractBo
 import { SiegeCard } from './SiegeCard'
 import { LanePreview } from './LanePreview'
 import { RaidPowerSummary } from './RaidPowerSummary'
-import { memberCount, isRecovering, isAway, hallLocked, meetsRequirements } from './questEligibility'
+import { isRecovering, isAway, hallLocked, lineupIssue } from './questEligibility'
 
 const difficultyRank: Record<Quest['difficulty'], number> = { easy: 0, normal: 1, hard: 2 }
 
@@ -98,7 +98,7 @@ export function QuestBoard({
   const error = contractError || partyError
   const partyName = siege ? 'Siege Group' : raid ? 'Raid Group' : 'Party'
   const requirements = (quest: Quest) =>
-    `Requires ${memberCount(quest)} adventurers, all level ${quest.suggested_level} or higher.`
+    `Requires ${quest.raid_size} adventurers, all level ${quest.suggested_level} or higher.`
   const dialog = useRef<HTMLDialogElement>(null)
   const [dispatchQuestCode, setDispatchQuestCode] = useState<string>()
   const [selected, setSelected] = useState('')
@@ -120,6 +120,7 @@ export function QuestBoard({
   const dispatchQuest = dispatchQuestCode
     ? [...(quests ?? []), ...(hardQuests ?? [])].find((quest) => quest.code === dispatchQuestCode)
     : undefined
+  const lanePlan = dispatchQuest?.lane_plan
   const dispatchedQuests = new Set(guild.active_expeditions.map((expedition) => expedition.quest_code))
   const members = parties?.flatMap((party) => party.members) ?? []
   const now = useDeadlineClock(members.map(recoveryDeadline))
@@ -154,11 +155,11 @@ export function QuestBoard({
     !isAway(selectedParty) &&
     !hallLocked(dispatchQuest, guild.hall.level) &&
     !isRecovering(selectedParty, now) &&
-    meetsRequirements(selectedParty, dispatchQuest, mode)
+    !lineupIssue(selectedParty, dispatchQuest)
 
   function chooseParty(quest: Quest) {
     const firstEligible = parties?.find(
-      (party) => !isAway(party) && !isRecovering(party, now) && meetsRequirements(party, quest, mode),
+      (party) => !isAway(party) && !isRecovering(party, now) && !lineupIssue(party, quest),
     )
 
     setSelected(firstEligible?.id ?? '')
@@ -501,22 +502,20 @@ export function QuestBoard({
                     disabled={
                       away ||
                       recovering ||
-                      (raid && dispatchQuest !== undefined && !meetsRequirements(party, dispatchQuest, mode))
+                      (dispatchQuest !== undefined && Boolean(lineupIssue(party, dispatchQuest)))
                     }
                   >
                     {party.name}
-                    {raid &&
-                      ' (' + party.members.length + '/' + (dispatchQuest ? memberCount(dispatchQuest) : 10) + ')'}
+                    {dispatchQuest?.raid_size ? ' (' + party.members.length + '/' + dispatchQuest.raid_size + ')' : ''}
                     {away ? ' · Members Away' : recovering ? ' · Recovering' : ''}
                   </option>
                 )
               })}
             </select>
           </label>
-          {dispatchQuest?.lane_plan && (
+          {lanePlan && (
             <div className="parchment-inset space-y-2 px-3 py-2 text-sm">
-              {dispatchQuest.lane_plan.lanes.map((lane, index) => {
-                const plan = dispatchQuest.lane_plan!
+              {lanePlan.lanes.map((lane, index) => {
                 return (
                   <div key={lane}>
                     <strong>
@@ -524,17 +523,17 @@ export function QuestBoard({
                     </strong>
                     <p>
                       Area 1 &middot;{' '}
-                      {plan.pressure[0][index]
+                      {lanePlan.pressure[0][index]
                         ? 'One enemy ignores Taunt and attacks a random adventurer in this lane.'
-                        : plan.additional_pressures
-                          ? raidPressureDescriptions[plan.additional_pressures[0]]
+                        : lanePlan.additional_pressures
+                          ? raidPressureDescriptions[lanePlan.additional_pressures[0]]
                           : 'Enemies target this party.'}
                     </p>
-                    {plan.objective.lane === index ? (
-                      <p>Area 2 &middot; Clear this lane by the end of turn {plan.objective.deadline}.</p>
+                    {lanePlan.objective.lane === index ? (
+                      <p>Area 2 &middot; Clear this lane by the end of turn {lanePlan.objective.deadline}.</p>
                     ) : (
-                      plan.additional_pressures && (
-                        <p>Area 2 &middot; {raidPressureDescriptions[plan.additional_pressures[1]]}</p>
+                      lanePlan.additional_pressures && (
+                        <p>Area 2 &middot; {raidPressureDescriptions[lanePlan.additional_pressures[1]]}</p>
                       )
                     )}
                   </div>

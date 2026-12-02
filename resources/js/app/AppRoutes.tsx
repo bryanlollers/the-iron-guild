@@ -13,6 +13,7 @@ import { InventoryScreen } from '../features/inventory/InventoryScreen'
 import { WorkshopScreen } from '../features/workshop/WorkshopScreen'
 import { GuildOverview } from '../features/guild/GuildShell'
 import { GuildPage } from '../shared/layouts/GuildPage'
+import type { Formation } from '../features/combat/formations'
 import { NotificationDot, useGuildNotifications, type ToastMessage } from '../features/notifications/GuildNotifications'
 import { LostTrail } from './LostTrail'
 
@@ -109,7 +110,7 @@ function DetailScreen(
       }
     | {
         type: 'party'
-        formationDrillsRank: number
+        guildFormations: Formation[]
         showToast: (message: ToastMessage) => void
       },
 ) {
@@ -117,7 +118,7 @@ function DetailScreen(
   if (!id) return <Navigate to={props.type === 'party' ? '/parties' : '/adventurers'} replace />
 
   return props.type === 'party' ? (
-    <PartyScreen key={id} id={id} formationDrillsRank={props.formationDrillsRank} showToast={props.showToast} />
+    <PartyScreen key={id} id={id} guildFormations={props.guildFormations} showToast={props.showToast} />
   ) : (
     <AdventurerScreen key={id} id={id} hallLevel={props.hallLevel} activeExpeditionKey={props.activeExpeditionKey} />
   )
@@ -211,7 +212,7 @@ export function AppRoutes({
             <PartiesScreen
               hallLevel={session.guild.hall.level}
               maxHallLevel={session.guild.hall.max_level}
-              formationDrillsRank={session.guild.hall.formation_drills_rank}
+              guildFormations={session.guild.hall.formations}
             />
           ) : (
             <Navigate to="/login" replace />
@@ -224,7 +225,7 @@ export function AppRoutes({
           session ? (
             <DetailScreen
               type="party"
-              formationDrillsRank={session.guild.hall.formation_drills_rank}
+              guildFormations={session.guild.hall.formations}
               showToast={notifications.showToast}
             />
           ) : (
