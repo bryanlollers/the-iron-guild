@@ -521,7 +521,7 @@ export function QuestBoard({
           </label>
           {raid && dispatchQuest && !loading && dispatchQuest.party_issues === undefined && (
             <p className="text-sm text-red-300" role="alert">
-              Lineup eligibility is unavailable. Refresh the contract before dispatching.
+              Lineup eligibility is unavailable. Close and reopen this dialog to check again.
             </p>
           )}
           {dispatchQuest && selectedParty && lineupIssue(selectedParty, dispatchQuest) && (
@@ -596,14 +596,6 @@ export function QuestBoard({
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={loading || dispatching}
-              onClick={refreshAvailability}
-            >
-              Refresh Availability
-            </button>
             <button
               type="button"
               className={buttonClass}

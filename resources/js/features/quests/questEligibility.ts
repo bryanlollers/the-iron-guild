@@ -18,5 +18,7 @@ export function hallLocked(quest: Quest, hallLevel: number): boolean {
 export function lineupIssue(party: Party, quest: Quest): string | undefined {
   if (quest.raid_size === undefined) return undefined
   const issue = quest.party_issues?.[party.id]
-  return issue === undefined ? 'Lineup eligibility has not been assessed. Refresh availability.' : (issue ?? undefined)
+  return issue === undefined
+    ? 'Lineup eligibility has not been assessed. Close and reopen this dialog to check again.'
+    : (issue ?? undefined)
 }

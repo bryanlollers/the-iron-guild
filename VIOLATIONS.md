@@ -32,3 +32,13 @@ Entries must be preserved throughout development, including after their resoluti
 - **Impact:** Only the agent's own uncommitted edits to that file were lost; no user changes (the tree was clean at session start).
 - **Correction:** File restored from `HEAD` and the intended edits reapplied with a checked replacement script (fails without writing if the target text is not found once). Diff reviewed.
 - **Status:** Resolved (routes verified by the full PHPUnit suite under VERIFY-001)
+
+### V-002 — Unrequested "Refresh Availability" button added to the dispatch dialog
+
+- **Date:** 2026-12-02 (commit `6296f9d`, "Synchronize contract and lineup availability retries"); recorded 2026-12-02
+- **Severity:** High (unauthorized scope expansion, per the classification above)
+- **Rule:** AGENTS.md §7 — implement only what was requested. Now explicit in §7 as the no-unrequested-UI rule (commit `7a0d4a1`).
+- **What happened:** A change scoped to synchronizing contract and lineup retries also added a "Refresh Availability" button and its manual-refresh action to `resources/js/features/quests/QuestBoard.tsx`. No task or backlog item asked for it.
+- **Impact:** A player-facing control shipped without approval; two eligibility messages were written to point players at it.
+- **Correction:** REVIEW-016 removed the button and reworded both messages to "Close and reopen this dialog to check again." (text only).
+- **Status:** Resolved (typecheck, format check and build passed 2026-12-02)
