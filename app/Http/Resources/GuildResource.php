@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Actions\Guild\TrackAchievements;
+use App\Game\Roster\PartyKind;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,6 +33,14 @@ class GuildResource extends JsonResource
                 'started_at' => CarbonImmutable::parse($expedition->started_at, 'UTC')->toISOString(),
                 'due_at' => $expedition->due_at->toISOString(),
             ])->all(),
+            'lineup_structure' => [
+                'slots_per_party' => PartyKind::SLOTS_PER_PARTY,
+                'party_counts' => [
+                    'quest' => PartyKind::Quest->partyCount(),
+                    'raid' => PartyKind::Raid->partyCount(),
+                    'siege' => PartyKind::Siege->partyCount(),
+                ],
+            ],
             'hall' => $this->resource->hallSummary(),
         ];
     }

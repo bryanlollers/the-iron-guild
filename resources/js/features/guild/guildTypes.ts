@@ -1,6 +1,9 @@
 import type { Formation } from '../combat/formations'
 
+import type { LineupStructure } from '../parties/partyApi'
+
 export interface Guild {
+  lineup_structure: LineupStructure
   id: string
   name: string
   achievement_title: string | null

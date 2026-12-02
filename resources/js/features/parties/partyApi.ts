@@ -12,6 +12,11 @@ export interface FormationMember {
 
 export type PartyKind = 'quest' | 'raid' | 'siege'
 
+export interface LineupStructure {
+  slots_per_party: number
+  party_counts: Record<PartyKind, number>
+}
+
 export interface Party {
   kind: PartyKind
   formation_type: FormationType

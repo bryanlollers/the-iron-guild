@@ -13,6 +13,7 @@ import { InventoryScreen } from '../features/inventory/InventoryScreen'
 import { WorkshopScreen } from '../features/workshop/WorkshopScreen'
 import { GuildOverview } from '../features/guild/GuildShell'
 import { GuildPage } from '../shared/layouts/GuildPage'
+import type { LineupStructure } from '../features/parties/partyApi'
 import type { Formation } from '../features/combat/formations'
 import { NotificationDot, useGuildNotifications, type ToastMessage } from '../features/notifications/GuildNotifications'
 import { LostTrail } from './LostTrail'
@@ -112,6 +113,7 @@ function DetailScreen(
     | {
         type: 'party'
         guildFormations: Formation[]
+        lineupStructure: LineupStructure
         showToast: (message: ToastMessage) => void
       },
 ) {
@@ -119,7 +121,7 @@ function DetailScreen(
   if (!id) return <Navigate to={props.type === 'party' ? '/parties' : '/adventurers'} replace />
 
   return props.type === 'party' ? (
-    <PartyScreen key={id} id={id} guildFormations={props.guildFormations} showToast={props.showToast} />
+    <PartyScreen key={id} id={id} guildFormations={props.guildFormations} lineupStructure={props.lineupStructure} showToast={props.showToast} />
   ) : (
     <AdventurerScreen key={id} id={id} hallLevel={props.hallLevel} activeExpeditionKey={props.activeExpeditionKey} />
   )
@@ -215,6 +217,7 @@ export function AppRoutes({
               maxHallLevel={session.guild.hall.max_level}
               raidUnlockLevel={session.guild.hall.raid_unlock_level}
               guildFormations={session.guild.hall.formations}
+              lineupStructure={session.guild.lineup_structure}
             />
           ) : (
             <Navigate to="/login" replace />
@@ -228,6 +231,7 @@ export function AppRoutes({
             <DetailScreen
               type="party"
               guildFormations={session.guild.hall.formations}
+              lineupStructure={session.guild.lineup_structure}
               showToast={notifications.showToast}
             />
           ) : (
