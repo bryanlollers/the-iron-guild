@@ -1,3 +1,5 @@
+import { ApiError, request } from '../../shared/api/api'
+
 export interface DocumentationResponse {
   titles: Record<string, string>
   document: string
@@ -36,18 +38,19 @@ async function get(document: string): Promise<DocumentationResponse> {
 
   if (existing) return existing
 
-  const request = fetch(`/api/v1/docs/${encodeURIComponent(document)}`, {
-    headers: {
-      Accept: 'application/json',
-    },
-  })
-    .then(async (response) => {
-      if (!response.ok) {
-        throw new Error(response.status === 404 ? 'Document not found.' : 'Unable to load documentation.')
-      }
-
-      const data: DocumentationResponse = await response.json()
-
+  const pendingRequest = request<DocumentationResponse>(
+    `/docs/${encodeURIComponent(document)}`,
+    'GET',
+    undefined,
+    false,
+    { envelope: false },
+  )
+    .catch((failure: unknown) => {
+      throw new Error(
+        failure instanceof ApiError && failure.status === 404 ? 'Document not found.' : 'Unable to load documentation.',
+      )
+    })
+    .then((data) => {
       cache.set(document, {
         data,
         expiresAt: Date.now() + CACHE_TTL,
@@ -59,9 +62,9 @@ async function get(document: string): Promise<DocumentationResponse> {
       pending.delete(document)
     })
 
-  pending.set(document, request)
+  pending.set(document, pendingRequest)
 
-  return request
+  return pendingRequest
 }
 
 function prefetch(document: string): void {

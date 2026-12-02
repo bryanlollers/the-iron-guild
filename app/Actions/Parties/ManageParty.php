@@ -2,9 +2,11 @@
 
 namespace App\Actions\Parties;
 
+use App\Actions\Guild\UpgradeHall;
 use App\Game\Combat\FormationType;
 use App\Game\Guild\GuildConflict;
 use App\Game\Guild\GuildHall;
+use App\Game\Roster\PartyKind;
 use App\Models\Adventurer;
 use App\Models\Guild;
 use App\Models\Party;
@@ -13,37 +15,40 @@ use Illuminate\Validation\ValidationException;
 
 class ManageParty
 {
+    public function __construct(private UpgradeHall $upgrades) {}
+
     public function save(Guild $guild, ?string $partyId, string $name, array $memberIds, ?string $kind = null, ?string $formationType = null, ?string $secondFormation = null, ?int $firstPartySize = null, ?array $siegeParties = null): Party
     {
         return DB::transaction(function () use ($guild, $partyId, $name, $memberIds, $kind, $formationType, $secondFormation, $firstPartySize, $siegeParties): Party {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->getKey());
+            $guild = $this->upgrades->completeDue($guild);
             $party = $partyId === null
                 ? $guild->parties()->make()
                 : $guild->parties()->findOrFail($partyId);
 
             $this->ensureIdle($party);
 
-            $party->kind = $party->exists ? $party->kind : ($kind ?? 'quest');
-            if ($party->kind === 'raid' && $guild->hall()->level < GuildHall::RAID_UNLOCK_LEVEL) {
-                throw new GuildConflict('raids_locked', 'Raid groups unlock at Guild Hall level 3.');
+            $party->kind = $party->exists ? $party->kind : PartyKind::from($kind ?? PartyKind::Quest->value);
+            if ($party->kind === PartyKind::Raid && $guild->hall()->level < GuildHall::RAID_UNLOCK_LEVEL) {
+                throw new GuildConflict('raids_locked', 'Raid groups unlock at Guild Hall level '.GuildHall::RAID_UNLOCK_LEVEL.'.');
             }
-            if ($party->kind === 'siege' && $guild->hall()->level < GuildHall::MAX_LEVEL) {
+            if ($party->kind === PartyKind::Siege && $guild->hall()->level < GuildHall::MAX_LEVEL) {
                 throw new GuildConflict('siege_locked', 'Siege Groups unlock at the maximum Guild Hall level.');
             }
-            if (($party->kind === 'siege') !== ($siegeParties !== null)) {
+            if (($party->kind === PartyKind::Siege) !== ($siegeParties !== null)) {
                 throw ValidationException::withMessages(['siege_parties' => 'Only Siege Groups use the six-party lineup.']);
             }
             if ($siegeParties !== null) {
                 foreach ($siegeParties as $partyIndex => $siegeParty) {
                     foreach ($siegeParty['member_ids'] as $slot => $memberId) {
-                        $memberIds[$partyIndex * 4 + $slot] = $memberId;
+                        $memberIds[$partyIndex * PartyKind::SLOTS_PER_PARTY + $slot] = $memberId;
                     }
                 }
                 if ($memberIds === []) {
                     throw ValidationException::withMessages(['siege_parties' => 'Choose at least one adventurer.']);
                 }
             }
-            if ($party->kind === 'quest' && count($memberIds) > 4) {
+            if ($party->kind === PartyKind::Quest && count($memberIds) > PartyKind::Quest->capacity()) {
                 throw ValidationException::withMessages(['member_ids' => 'Quest parties can have at most four adventurers.']);
             }
 
@@ -51,11 +56,11 @@ class ManageParty
                 throw ValidationException::withMessages(['member_ids' => 'Choose adventurers from your guild roster.']);
             }
 
-            if ($secondFormation !== null && ($party->kind !== 'raid' || $firstPartySize === null
-                || $firstPartySize > count($memberIds) || count($memberIds) - $firstPartySize > 4)) {
+            if ($secondFormation !== null && ($party->kind !== PartyKind::Raid || $firstPartySize === null
+                || $firstPartySize > count($memberIds) || count($memberIds) - $firstPartySize > PartyKind::SLOTS_PER_PARTY)) {
                 throw ValidationException::withMessages(['member_ids' => 'A split raid group can have up to four adventurers in each party.']);
             }
-            if (($party->kind === 'raid' && $secondFormation === null) || ($secondFormation === null && $firstPartySize !== null)) {
+            if (($party->kind === PartyKind::Raid && $secondFormation === null) || ($secondFormation === null && $firstPartySize !== null)) {
                 throw ValidationException::withMessages(['second_formation_type' => 'Choose two four-slot parties and a formation for each.']);
             }
             $siegeFormations = $siegeParties === null ? null : array_column($siegeParties, 'formation_type');
@@ -97,7 +102,7 @@ class ManageParty
             $remaining = $party->members->except($adventurer->getKey())->modelKeys();
             if ($remaining === []) {
                 $this->removeParty($guild, $party);
-            } elseif ($party->second_formation_type !== null || $party->kind === 'siege') {
+            } elseif ($party->second_formation_type !== null || $party->kind === PartyKind::Siege) {
                 $party->members()->detach($adventurer->getKey());
             } else {
                 $this->replaceLineup($guild, $party, $remaining);
@@ -111,7 +116,7 @@ class ManageParty
         $party->members()->detach();
         $lineup = [];
         foreach ($memberIds as $index => $memberId) {
-            $lineup[$memberId] = ['guild_id' => $guild->getKey(), 'slot' => $firstPartySize !== null && $index >= $firstPartySize ? 5 + $index - $firstPartySize : $index + 1];
+            $lineup[$memberId] = ['guild_id' => $guild->getKey(), 'slot' => $firstPartySize !== null && $index >= $firstPartySize ? PartyKind::SLOTS_PER_PARTY + 1 + $index - $firstPartySize : $index + 1];
         }
         $party->members()->attach($lineup);
     }

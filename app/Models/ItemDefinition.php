@@ -29,14 +29,40 @@ class ItemDefinition extends Model
         return (int) ($this->item_level ?? $this->minimum_level);
     }
 
+    public function minimumLevel(): int
+    {
+        return (int) $this->minimum_level;
+    }
+
     public function effectiveRarity(): string
     {
-        if ($this->itemLevel() === SiegeEquipment::ITEM_LEVEL && (int) $this->minimum_level === Progression::MAX_LEVEL
+        if ($this->itemLevel() === SiegeEquipment::ITEM_LEVEL && $this->minimumLevel() === Progression::MAX_LEVEL
             && SiegeEquipment::bonuses($this->code) !== null) {
             return $this->rarity;
         }
 
-        return EquipmentStats::rarity($this->rarity, $this->itemLevel(), (int) $this->minimum_level, raid: $this->raid_code !== null);
+        return EquipmentStats::rarity($this->rarity, $this->itemLevel(), $this->minimumLevel(), raid: $this->raid_code !== null);
+    }
+
+    /**
+     * The SQL form of effectiveRarity() over item_definitions columns, for filtering and sorting in the database.
+     * Keep it in step with effectiveRarity() and EquipmentStats::rarity().
+     *
+     * @return array{0: string, 1: list<string>} the expression and its bindings
+     */
+    public static function effectiveRaritySql(): array
+    {
+        $maxLevel = Progression::MAX_LEVEL;
+        $raidLevels = EquipmentStats::STANDARD_RAID_MAX_ITEM_LEVEL.', '.EquipmentStats::MAX_RAID_ITEM_LEVEL;
+        $siegeLevel = SiegeEquipment::ITEM_LEVEL;
+        $siegeCodes = array_column([...SiegeEquipment::definitions(), ...SiegeEquipment::exchangeDefinitions()], 'code');
+        $placeholders = implode(', ', array_fill(0, count($siegeCodes), '?'));
+        $eligible = "minimum_level = $maxLevel AND (
+            COALESCE(item_level, minimum_level) = $maxLevel
+            OR (raid_code IS NOT NULL AND item_level IN ($raidLevels))
+            OR (item_level = $siegeLevel AND code IN ($placeholders)))";
+
+        return ["CASE WHEN rarity = 'legendary' AND NOT ($eligible) THEN 'epic' ELSE rarity END", $siegeCodes];
     }
 
     public function combatBonuses(): array
@@ -64,15 +90,13 @@ class ItemDefinition extends Model
         );
     }
 
-    public function equipmentDetails(bool $legacyEligibility = false): array
+    public function equipmentDetails(): array
     {
-        $rarity = $this->effectiveRarity();
-
         return [
             'name' => $this->name,
-            'rarity' => $rarity,
+            'rarity' => $this->effectiveRarity(),
             'item_level' => $this->itemLevel(),
-            'minimum_level' => $legacyEligibility && $rarity !== 'legendary' ? 1 : (int) $this->minimum_level,
+            'minimum_level' => $this->minimumLevel(),
             'raid_code' => $this->raid_code,
             'allowed_classes' => array_map(static fn (AdventurerClass $class): string => $class->value, $this->equipment_type?->classes() ?? []),
             'combat_bonuses' => $this->combatBonuses(),

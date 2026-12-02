@@ -53,8 +53,8 @@ export function useGuildPagination<T extends { id: string | number }>(loadPage: 
       if (operation === 'append' && pending.current) return
 
       const previous = resultRef.current
-
-      if (operation === 'append' && !previous.cursor) return
+      const appendCursor = operation === 'append' ? previous.cursor : null
+      if (operation === 'append' && !appendCursor) return
 
       const id = ++requestId.current
 
@@ -77,8 +77,8 @@ export function useGuildPagination<T extends { id: string | number }>(loadPage: 
       try {
         let next: PaginationResult<T>
 
-        if (operation === 'append') {
-          const page = await source.loadPage(previous.cursor!, controller.signal)
+        if (appendCursor) {
+          const page = await source.loadPage(appendCursor, controller.signal)
 
           if (!isCurrent()) return
 
@@ -178,7 +178,7 @@ export function useGuildPagination<T extends { id: string | number }>(loadPage: 
 
   return {
     data: result.data,
-    error: status.error,
+    error: status.source === source ? status.error : '',
     loading,
     loadingMore,
     hasMore: result.cursor !== null,

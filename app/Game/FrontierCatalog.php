@@ -3,6 +3,8 @@
 namespace App\Game;
 
 use App\Game\Inventory\EquipmentNames;
+use App\Game\Inventory\EquipmentSlot;
+use App\Game\Inventory\EquipmentType;
 use App\Game\Roster\Progression;
 
 final class FrontierCatalog
@@ -21,14 +23,14 @@ final class FrontierCatalog
     ];
 
     private const GEAR = [
-        'sword' => ['Sword', 'weapon'], 'bow' => ['Bow', 'weapon'], 'crossbow' => ['Crossbow', 'weapon'],
-        'staff' => ['Staff', 'weapon'], 'mace' => ['Mace', 'weapon'], 'heavy' => ['Plate', 'body'],
-        'leather' => ['Leathers', 'body'], 'cloth' => ['Robes', 'body'], 'mail' => ['Mail', 'body'],
-        'charm' => ['Seal', 'accessory'],
+        'sword' => 'Sword', 'bow' => 'Bow', 'crossbow' => 'Crossbow',
+        'staff' => 'Staff', 'mace' => 'Mace', 'heavy' => 'Plate',
+        'leather' => 'Leathers', 'cloth' => 'Robes', 'mail' => 'Mail',
+        'charm' => 'Seal',
     ];
 
     /**
-     * @param array<string, array{title: string, briefing: string}> $questText
+     * @param  array<string, array{title: string, briefing: string}>  $questText
      */
     public static function build(array $questText): array
     {
@@ -60,7 +62,7 @@ final class FrontierCatalog
                     ? $level
                     : $start + 5 * intdiv($level - $start, 5);
 
-                foreach (['easy', 'normal', 'hard'] as $rank => $difficulty) {
+                foreach (QuestDifficulty::values() as $rank => $difficulty) {
                     if ($level === $tier) {
                         array_push(
                             $items,
@@ -123,7 +125,8 @@ final class FrontierCatalog
         $grade = ['Trail', 'Vanguard', 'Relic'][$rank];
         $mark = EquipmentNames::mark($tier);
         $gear = [];
-        foreach (self::GEAR as $type => [$name, $slot]) {
+        foreach (self::GEAR as $type => $name) {
+            $slot = EquipmentType::from($type)->slot()->value;
             $gear[] = [
                 'code' => "frontier-$tier-$rank-$type",
                 'name' => "$place $grade $name of the $mark",
@@ -131,9 +134,9 @@ final class FrontierCatalog
                 'equipment_type' => $type,
                 'minimum_level' => $tier,
                 'rarity' => $rarity,
-                'max_hp' => $slot === 'body' ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === 'accessory' ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
-                'power' => $slot === 'weapon' ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === 'accessory' ? 2 + intdiv($tier, 8) + $rank : 0),
-                'armor' => $slot === 'body' ? 2 + intdiv($tier, 4) + $rank + match ($type) {
+                'max_hp' => $slot === EquipmentSlot::Body->value ? 8 + intdiv($tier, 2) + 4 * $rank : ($slot === EquipmentSlot::Accessory->value ? 4 + intdiv($tier, 3) + 2 * $rank : 0),
+                'power' => $slot === EquipmentSlot::Weapon->value ? 4 + intdiv($tier, 2) + 3 * $rank : ($slot === EquipmentSlot::Accessory->value ? 2 + intdiv($tier, 8) + $rank : 0),
+                'armor' => $slot === EquipmentSlot::Body->value ? 2 + intdiv($tier, 4) + $rank + match ($type) {
                     'heavy' => 3, 'mail' => 2, 'leather' => 1, default => 0
                 } : 0,
             ];
@@ -158,14 +161,14 @@ final class FrontierCatalog
     private static function quest(string $code, array $text, int $level, int $tier, int $start, string $difficulty, int $rank): array
     {
         $formation = match ($difficulty) {
-            'easy' => ["$code-scout", "$code-scout"],
-            'normal' => ["$code-guard", "$code-scout", "$code-scout"],
-            'hard' => ["$code-guard", "$code-scout", "$code-guard", "$code-scout"],
+            QuestDifficulty::Easy->value => ["$code-scout", "$code-scout"],
+            QuestDifficulty::Normal->value => ["$code-guard", "$code-scout", "$code-scout"],
+            QuestDifficulty::Hard->value => ["$code-guard", "$code-scout", "$code-guard", "$code-scout"],
         };
         $distance = $level - 11;
         $baseDuration = max(60, 1200 + 180 * $distance);
         $rewardMultiplier = [10, 17, 26][$rank];
-        $stock = $start === 11 ? ($difficulty === 'easy' ? 'fenwood' : 'fenward-ore') : "frontier-$start-stock";
+        $stock = $start === 11 ? ($difficulty === QuestDifficulty::Easy->value ? 'fenwood' : 'fenward-ore') : "frontier-$start-stock";
         $materials = [['code' => $stock, 'min' => 2 + $rank, 'max' => 4 + 2 * $rank]];
         if ($rank > 0) {
             $materials[] = ['code' => "frontier-$start-relic", 'min' => 1, 'max' => $rank];
@@ -178,9 +181,10 @@ final class FrontierCatalog
             'victory_gold' => intdiv($baseDuration * (1300 + 22 * $distance) * $rewardMultiplier, 36000),
             'victory_xp_per_member' => intdiv($baseDuration * (1300 + 10 * $distance) * $rewardMultiplier, 36000),
             'enemies' => $formation, 'material_drops' => $materials,
+            // Curated Seals are not quest drops; easy-quest charms come from the generated equipment pool.
             'equipment_drops' => $tier === Progression::MAX_LEVEL && $rank === 2 ? [] : array_map(static fn (string $type): array => [
                 'code' => "frontier-$tier-$rank-$type", 'weight' => 10,
-            ], array_keys(self::GEAR)),
+            ], array_keys(array_filter(self::GEAR, static fn (string $type): bool => EquipmentType::from($type)->slot() !== EquipmentSlot::Accessory, ARRAY_FILTER_USE_KEY))),
         ];
     }
 }

@@ -5,7 +5,7 @@ import type { ClassCode } from '../combat/combatProfile'
 import type { ToastMessage } from '../notifications/GuildNotifications'
 import { buttonClass, fieldClass, GuildModal, panelClass, ReadState } from '../../shared/components/guildUi'
 import { ClassFilter } from '../combat/ClassFilter'
-import { rarities, slots, salvagePayoutLabel } from './equipmentLabels'
+import { rarities, rarityLabel, slots, salvagePayoutLabel } from './equipmentLabels'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { AutoEquipControls } from './AutoEquipControls'
 import { InventoryEquipment } from './InventoryEquipment'
@@ -96,9 +96,9 @@ export function InventoryContents({ showToast }: { showToast: (message: ToastMes
           <span className="text-sm font-semibold">Rarity</span>
           <select className={fieldClass} value={rarity} onChange={(event) => setRarity(event.target.value)}>
             <option value="all">All Rarities</option>
-            {rarities.map((label) => (
-              <option key={label} value={label.toLowerCase()}>
-                {label}
+            {rarities.map((value) => (
+              <option key={value} value={value}>
+                {rarityLabel(value)}
               </option>
             ))}
           </select>

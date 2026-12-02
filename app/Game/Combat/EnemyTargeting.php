@@ -3,6 +3,7 @@
 namespace App\Game\Combat;
 
 use App\Game\Roster\AdventurerClass;
+use App\Game\Roster\PartyKind;
 
 final class EnemyTargeting
 {
@@ -44,7 +45,7 @@ final class EnemyTargeting
         }
 
         $target = match ($strategy) {
-            'FRONTLINE' => array_find($targets, static fn (Fighter $target): bool => ($target->slot - 1) % 4 < 2),
+            'FRONTLINE' => array_find($targets, static fn (Fighter $target): bool => ($target->slot - 1) % PartyKind::SLOTS_PER_PARTY < 2),
             'LOWEST_HP' => self::lowestHealth($targets),
             'HEALER' => array_find($targets, static fn (Fighter $target): bool => $target->combatant->class === AdventurerClass::Cleric),
             'CASTER' => array_find($targets, static fn (Fighter $target): bool => ($target->combatant->profile['damage_type']
@@ -69,7 +70,7 @@ final class EnemyTargeting
         }
         $slot = $profile['fixed_slot'] ?? (($profile['pressure_second_slot'] ?? false) ? 2 : 1);
 
-        return array_find($local, static fn (Fighter $target): bool => ($target->slot - 1) % 4 + 1 === $slot)
+        return array_find($local, static fn (Fighter $target): bool => ($target->slot - 1) % PartyKind::SLOTS_PER_PARTY + 1 === $slot)
             ?? $local[0] ?? $targets[0];
     }
 

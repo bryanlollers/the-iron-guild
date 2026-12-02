@@ -19,18 +19,6 @@ class InventoryItem extends Model
         return $this->belongsTo(Adventurer::class, 'equipped_adventurer_id');
     }
 
-    public function minimumLevel(): int
-    {
-        return $this->legacy_eligibility && $this->definition->effectiveRarity() !== 'legendary'
-            ? 1
-            : (int) $this->definition->minimum_level;
-    }
-
-    public function equipmentSlot(): string
-    {
-        return $this->slot === 'accessory' ? 'charm' : $this->slot;
-    }
-
     public function bonuses(): array
     {
         return $this->definition->only(['max_hp', 'power', 'armor']);

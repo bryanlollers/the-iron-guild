@@ -1,18 +1,14 @@
 import { serverNow, useServerClock } from '../../shared/hooks/serverClock'
 import { formatGold } from '../../shared/utils/goldFormat'
 import { useEffect, useState } from 'react'
-import { formationNames, formationRanks, type FormationType } from '../parties/partyApi'
+import { formationNames, type Formation } from '../combat/formations'
 import { ReadState, buttonClass, panelClass } from '../../shared/components/guildUi'
 import { formatCountdown, rankLabel } from '../../shared/utils/formatLabels'
 import { messageFor } from '../../shared/api/api'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { type ResearchBoard, type ResearchProject, researchApi } from './researchApi'
 
-const formationUnlocks = (Object.keys(formationRanks) as FormationType[]).filter(
-  (formation) => formationRanks[formation] > 0,
-)
-
-export function ResearchPanel({ onGuildChanged }: { onGuildChanged: () => void }) {
+export function ResearchPanel({ formations, onGuildChanged }: { formations: Formation[]; onGuildChanged: () => void }) {
   const { data, error, retry } = useGuildRead(researchApi.board)
   const [updated, setUpdated] = useState<ResearchBoard>()
   const [busy, setBusy] = useState(false)
@@ -54,8 +50,8 @@ export function ResearchPanel({ onGuildChanged }: { onGuildChanged: () => void }
   if (!board) return <ReadState error={error} retry={retry} />
   const effectLabel = (project: ResearchProject, rank: number, value: number) => {
     if (project.code === 'speed') {
-      const formation = formationUnlocks.find((entry) => formationRanks[entry] === rank)
-      return formation ? 'Unlocks ' + formationNames[formation] : project.description
+      const formation = formations.find((entry) => entry.required_rank > 0 && entry.required_rank === rank)
+      return formation ? 'Unlocks ' + formationNames[formation.type] : project.description
     }
     if (project.code === 'workshop_queue') return `+${value} Workshop waiting slot${value === 1 ? '' : 's'}`
     return value + (project.description.startsWith('%') ? '' : ' ') + project.description

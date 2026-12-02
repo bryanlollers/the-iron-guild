@@ -3,6 +3,7 @@
 namespace App\Actions\Roster;
 
 use App\Actions\Guild\TrackAchievements;
+use App\Actions\Guild\UpgradeHall;
 use App\Game\Guild\GuildConflict;
 use App\Game\Roster\Progression;
 use App\Models\Adventurer;
@@ -12,12 +13,13 @@ use Illuminate\Validation\ValidationException;
 
 class RecruitAdventurer
 {
-    public function __construct(private RecruitmentBoard $board, private TrackAchievements $achievements) {}
+    public function __construct(private RecruitmentBoard $board, private TrackAchievements $achievements, private UpgradeHall $upgrades) {}
 
     public function handle(Guild $guild, string $offerId, string $name): Adventurer
     {
         return DB::transaction(function () use ($guild, $offerId, $name): Adventurer {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->getKey());
+            $guild = $this->upgrades->completeDue($guild);
             $this->board->replenish($guild);
             $offer = $guild->recruitmentOffers()->findOrFail($offerId);
 
@@ -51,7 +53,7 @@ class RecruitAdventurer
             $this->board->replenish($guild);
 
             $guild->recordActivity('adventurer_recruited', "{$adventurer->name} joined the guild as a ".ucfirst($adventurer->class_code->value).'.');
-            $this->achievements->board($guild, 'Roster');
+            $this->achievements->record($guild, 'Roster');
 
             return $adventurer;
         }, 3);

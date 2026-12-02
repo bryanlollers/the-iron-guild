@@ -5,11 +5,22 @@ This reference covers all 180 repeatable quests, with three difficulties at each
 ## Dispatch and rewards
 
 - Easy, Normal, and Hard allow one to four adventurers. The suggested level is advisory for every quest difficulty.
-- One expedition can run per quest. A guild can run up to its Guild Hall level in concurrent quest expeditions, with no shared adventurers. Adventurers still recovering cannot dispatch.
+- One expedition can run per quest. Any number of quest expeditions can run at once as long as they share no adventurers. Adventurers still recovering cannot dispatch.
 - Victory grants gold, XP per member eligible to earn XP, material rolls within the listed inclusive ranges, and one item. At Guild Hall level 4 and above, 5% of victory gold, rounded down, goes to the participating adventurers. The table shows gross gold and base XP before research or adventurer payout.
-- Defeat grants half base XP before applicable modifiers and no gold, materials, or equipment. Adventurers at their current level cap earn no XP.
-- Easy quests award accessories, Normal quests award armor, and Hard quests award weapons. Easy quests from levels 20–60 have a 2% chance on victory to award an Epic accessory at the quest's item level. Each table lists the rarity odds for the single equipment roll and the overall available item-level range. Items cannot exceed the quest level. Quest loot tops out at Epic. Legendary equipment is available through raids and the Workshop.
-- Quest timers scale proportionally to a three-hour maximum, with a one-minute base minimum. Base duration uses hours, minutes, and seconds. Research may change duration, rewards, and bonus material odds. The Contract Board and Gear Sources tab show the named item pools.
+- Defeat grants half the XP recorded at dispatch after research, rounded down. Defeat awards no gold, materials, or equipment. Adventurers at their current level cap earn no XP.
+- Easy quests award accessories, Normal quests award armor, and Hard quests award weapons. Easy quests from levels 20–60 have a 2% chance on victory to award an Epic accessory at the quest's item level. Each table lists the rarity odds for the single equipment roll and the overall available item-level range. Items cannot exceed the quest level. Quest loot tops out at Epic. Legendary equipment is available through dungeon raids, the Siege, and the Workshop.
+- Base durations follow eight level brackets, from one minute (Easy, levels 1–3) to three hours (Hard, levels 51–60). Base duration uses hours, minutes, and seconds. Research may change duration, rewards, and bonus material odds. The Contract Board and Gear Sources tab show the named item pools.
+
+| Quest levels | Easy | Normal | Hard |
+| --- | ---: | ---: | ---: |
+| 1–3 | 1 min | 2 min | 5 min |
+| 4–6 | 3 min | 5 min | 10 min |
+| 7–10 | 5 min | 10 min | 15 min |
+| 11–20 | 15 min | 30 min | 45 min |
+| 21–30 | 30 min | 45 min | 1 hr |
+| 31–40 | 45 min | 1 hr | 1 hr 30 min |
+| 41–50 | 1 hr | 1 hr 30 min | 2 hr |
+| 51–60 | 1 hr 15 min | 2 hr | 3 hr |
 
 ## Quests and loot tables
 
@@ -33,136 +44,136 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Bridge Toll | bridge-toll | 1 | Hard | 1 | 0:02:15 | 42 | 42 |
-| Roadside Watch | roadside-watch | 1 | Normal | 1 | 0:01:21 | 28 | 30 |
-| Cellar Sweep | cellar-sweep | 1 | Easy | 1 | 0:01:00 | 18 | 20 |
-| Slatebreak Nest | slatebreak-nest | 2 | Hard | 1 | 0:03:09 | 62 | 60 |
-| Quarry Trouble | quarry-trouble | 2 | Normal | 1 | 0:02:15 | 42 | 45 |
-| Bramble Run | bramble-run | 2 | Easy | 1 | 0:01:00 | 24 | 30 |
+| Bridge Toll | frontier-1-hard | 1 | Hard | 1 | 0:05:00 | 212 | 240 |
+| Roadside Watch | frontier-1-normal | 1 | Normal | 1 | 0:02:00 | 60 | 68 |
+| Cellar Sweep | frontier-1-easy | 1 | Easy | 1 | 0:01:00 | 18 | 20 |
+| Slatebreak Nest | frontier-2-hard | 2 | Hard | 1 | 0:05:00 | 217 | 240 |
+| Quarry Trouble | frontier-2-normal | 2 | Normal | 1 | 0:02:00 | 62 | 68 |
+| Bramble Run | frontier-2-easy | 2 | Easy | 1 | 0:01:00 | 18 | 20 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
-| bridge-toll | bridge-warden, toll-scout, toll-scout | Rough Hide 3-5; Bog Iron 2-3; Ashwood Timber 1-3 | 1 | Uncommon 100% |
-| roadside-watch | highway-scout, highway-scout | Rough Hide 2-4; Bog Iron 1-2; Flax Fiber 1-2 | 1 | Common 30%, Uncommon 70% |
-| cellar-sweep | giant-rat, giant-rat | Rough Hide 1-3; Bog Iron 0-1; Ashwood Timber 1-2; River Amber 1-2 | 1 | Common 75%, Uncommon 25% |
-| slatebreak-nest | slate-broodkeeper, quarry-beetle, quarry-beetle | Rough Hide 3-5; Bog Iron 2-3; Ashwood Timber 1-3 | 2 | Uncommon 100% |
-| quarry-trouble | quarry-beetle, quarry-beetle | Rough Hide 2-4; Bog Iron 1-2; Flax Fiber 1-2 | 1 | Common 30%, Uncommon 70% |
-| bramble-run | briar-hound, briar-hound | Rough Hide 1-3; Bog Iron 0-1; Ashwood Timber 1-2; River Amber 1-2 | 1 | Common 75%, Uncommon 25% |
+| frontier-1-hard | frontier-1-hard-guard, frontier-1-hard-scout, frontier-1-hard-guard, frontier-1-hard-scout | Rough Hide 4-8; River Amber 1-2; Bog Iron 1-3; Ashwood Timber 1-3 | 1 | Uncommon 100% |
+| frontier-1-normal | frontier-1-normal-guard, frontier-1-normal-scout, frontier-1-normal-scout | Rough Hide 3-6; River Amber 1; Bog Iron 1-2; Flax Fiber 1-2 | 1 | Common 30%, Uncommon 70% |
+| frontier-1-easy | frontier-1-easy-scout, frontier-1-easy-scout | Rough Hide 2-4; Ashwood Timber 1-2; River Amber 1-2 | 1 | Common 75%, Uncommon 25% |
+| frontier-2-hard | frontier-2-hard-guard, frontier-2-hard-scout, frontier-2-hard-guard, frontier-2-hard-scout | Rough Hide 4-8; River Amber 1-2; Bog Iron 1-3; Ashwood Timber 1-3 | 2 | Uncommon 100% |
+| frontier-2-normal | frontier-2-normal-guard, frontier-2-normal-scout, frontier-2-normal-scout | Rough Hide 3-6; River Amber 1; Bog Iron 1-2; Flax Fiber 1-2 | 1 | Common 30%, Uncommon 70% |
+| frontier-2-easy | frontier-2-easy-scout, frontier-2-easy-scout | Rough Hide 2-4; Ashwood Timber 1-2; River Amber 1-2 | 1 | Common 75%, Uncommon 25% |
 
 ### Cinder March
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| The Broken Reliquary | the-broken-reliquary | 3 | Hard | 1 | 0:05:23 | 82 | 80 |
-| Hollow Crypt | hollow-crypt | 3 | Normal | 1 | 0:04:29 | 60 | 65 |
-| Marshlight Trail | marshlight-trail | 3 | Easy | 1 | 0:01:21 | 34 | 43 |
-| Ashen Keep | ashen-keep | 4 | Hard | 2 | 0:06:44 | 90 | 90 |
-| The Bellows Below | the-bellows-below | 4 | Normal | 2 | 0:04:29 | 74 | 75 |
-| Charcoal Road | charcoal-road | 4 | Easy | 2 | 0:02:15 | 46 | 55 |
+| The Broken Reliquary | frontier-3-hard | 3 | Hard | 1 | 0:05:00 | 222 | 240 |
+| Hollow Crypt | frontier-3-normal | 3 | Normal | 1 | 0:02:00 | 62 | 68 |
+| Marshlight Trail | frontier-3-easy | 3 | Easy | 1 | 0:01:00 | 18 | 20 |
+| Ashen Keep | frontier-4-hard | 4 | Hard | 2 | 0:10:00 | 452 | 489 |
+| The Bellows Below | frontier-4-normal | 4 | Normal | 2 | 0:05:00 | 160 | 170 |
+| Charcoal Road | frontier-4-easy | 4 | Easy | 2 | 0:03:00 | 57 | 60 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
-| the-broken-reliquary | reliquary-guard, crypt-shade, crypt-shade | Gravewax 3-5; Ember Shard 2-3; Ember-Iron Ore 1-3; Cinderwood 1-3 | 3 | Uncommon 100% |
-| hollow-crypt | crypt-sentinel, restless-shade | Gravewax 2-4; Ember Shard 1-2; Ember-Iron Ore 1-2; Cinder Hide 1-2; Hemp Fiber 1-2 | 1–3 | Common 30%, Uncommon 70% |
-| marshlight-trail | mire-wisp, mire-wisp | Gravewax 1-3; Ember Shard 0-1; Cinderwood 1-2 | 1–3 | Common 75%, Uncommon 25% |
-| ashen-keep | ash-captain, cinder-guard, cinder-guard | Gravewax 3-5; Ember Shard 2-3; Ember-Iron Ore 1-3; Cinderwood 1-3 | 3–4 | Uncommon 35%, Rare 65% |
-| the-bellows-below | forge-warden, cinder-guard | Gravewax 2-4; Ember Shard 1-2; Ember-Iron Ore 1-2; Cinder Hide 1-2; Hemp Fiber 1-2 | 2–4 | Common 30%, Uncommon 50%, Rare 20% |
-| charcoal-road | cinder-prowler, cinder-prowler | Gravewax 1-3; Ember Shard 0-1; Cinderwood 1-2 | 1–3 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-3-hard | frontier-3-hard-guard, frontier-3-hard-scout, frontier-3-hard-guard, frontier-3-hard-scout | Gravewax 4-8; Ember Shard 1-2; Ember-Iron Ore 1-3; Cinderwood 1-3 | 3 | Uncommon 100% |
+| frontier-3-normal | frontier-3-normal-guard, frontier-3-normal-scout, frontier-3-normal-scout | Gravewax 3-6; Ember Shard 1; Ember-Iron Ore 1-2; Cinder Hide 1-2; Hemp Fiber 1-2 | 1–3 | Common 30%, Uncommon 70% |
+| frontier-3-easy | frontier-3-easy-scout, frontier-3-easy-scout | Gravewax 2-4; Cinderwood 1-2 | 1 | Common 75%, Uncommon 25% |
+| frontier-4-hard | frontier-4-hard-guard, frontier-4-hard-scout, frontier-4-hard-guard, frontier-4-hard-scout | Gravewax 4-8; Ember Shard 1-2; Ember-Iron Ore 1-3; Cinderwood 1-3 | 3–4 | Uncommon 35%, Rare 65% |
+| frontier-4-normal | frontier-4-normal-guard, frontier-4-normal-scout, frontier-4-normal-scout | Gravewax 3-6; Ember Shard 1; Ember-Iron Ore 1-2; Cinder Hide 1-2; Hemp Fiber 1-2 | 2–4 | Common 30%, Uncommon 50%, Rare 20% |
+| frontier-4-easy | frontier-4-easy-scout, frontier-4-easy-scout | Gravewax 2-4; Cinderwood 1-2 | 1–3 | Common 75%, Uncommon 22%, Rare 3% |
 
 ### Frostfen Reach
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Deepsteel Descent | deepsteel-descent | 5 | Hard | 2 | 0:08:05 | 122 | 115 |
-| The White Mill | the-white-mill | 5 | Normal | 2 | 0:05:50 | 95 | 95 |
-| Frostfen Crossing | frostfen-crossing | 5 | Easy | 2 | 0:03:09 | 62 | 70 |
-| Hold of the White Banner | hold-of-the-white-banner | 6 | Hard | 2 | 0:09:53 | 148 | 135 |
-| The Frozen Weir | the-frozen-weir | 6 | Normal | 2 | 0:07:11 | 114 | 110 |
-| Rimewood Patrol | rimewood-patrol | 6 | Easy | 2 | 0:04:03 | 78 | 88 |
+| Deepsteel Descent | frontier-5-hard | 5 | Hard | 2 | 0:10:00 | 470 | 498 |
+| The White Mill | frontier-5-normal | 5 | Normal | 2 | 0:05:00 | 230 | 244 |
+| Frostfen Crossing | frontier-5-easy | 5 | Easy | 2 | 0:03:00 | 114 | 123 |
+| Hold of the White Banner | frontier-6-hard | 6 | Hard | 2 | 0:10:00 | 477 | 502 |
+| The Frozen Weir | frontier-6-normal | 6 | Normal | 2 | 0:05:00 | 233 | 246 |
+| Rimewood Patrol | frontier-6-easy | 6 | Easy | 2 | 0:03:00 | 132 | 139 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
-| deepsteel-descent | mine-overseer, deepsteel-sentry, deepsteel-sentry | Frostreed Fiber 3-5; Deepsteel Ore 2-3; Frostreed Timber 1-3 | 5 | Uncommon 35%, Rare 65% |
-| the-white-mill | mill-sentinel, frostfen-tracker | Frostreed Fiber 2-4; Deepsteel Ore 1-2; Frostfen Hide 1-2 | 3–5 | Common 30%, Uncommon 50%, Rare 20% |
-| frostfen-crossing | fen-stalker, fen-stalker | Frostreed Fiber 1-3; Deepsteel Ore 0-1; Frostreed Timber 1-2; Rimeglass 1-2 | 2–5 | Common 75%, Uncommon 22%, Rare 3% |
-| hold-of-the-white-banner | white-banner-marshal, rime-guard, rime-guard | Frostreed Fiber 3-5; Deepsteel Ore 2-3; Frostreed Timber 1-3 | 5–6 | Uncommon 35%, Rare 65% |
-| the-frozen-weir | weir-keeper, frostbound-archer | Frostreed Fiber 2-4; Deepsteel Ore 1-2; Frostfen Hide 1-2 | 4–6 | Common 30%, Uncommon 50%, Rare 20% |
-| rimewood-patrol | rime-hound, rime-hound | Frostreed Fiber 1-3; Deepsteel Ore 0-1; Frostreed Timber 1-2; Rimeglass 1-2 | 3–5 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-5-hard | frontier-5-hard-guard, frontier-5-hard-scout, frontier-5-hard-guard, frontier-5-hard-scout | Frostreed Fiber 4-8; Rimeglass 1-2; Deepsteel Ore 1-3; Frostreed Timber 1-3 | 5 | Uncommon 35%, Rare 65% |
+| frontier-5-normal | frontier-5-normal-guard, frontier-5-normal-scout, frontier-5-normal-scout | Frostreed Fiber 3-6; Rimeglass 1; Deepsteel Ore 1-2; Frostfen Hide 1-2 | 3–5 | Common 30%, Uncommon 50%, Rare 20% |
+| frontier-5-easy | frontier-5-easy-scout, frontier-5-easy-scout | Frostreed Fiber 2-4; Frostreed Timber 1-2; Rimeglass 1-2 | 2–4 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-6-hard | frontier-6-hard-guard, frontier-6-hard-scout, frontier-6-hard-guard, frontier-6-hard-scout | Frostreed Fiber 4-8; Rimeglass 1-2; Deepsteel Ore 1-3; Frostreed Timber 1-3 | 5–6 | Uncommon 35%, Rare 65% |
+| frontier-6-normal | frontier-6-normal-guard, frontier-6-normal-scout, frontier-6-normal-scout | Frostreed Fiber 3-6; Rimeglass 1; Deepsteel Ore 1-2; Frostfen Hide 1-2 | 4–6 | Common 30%, Uncommon 50%, Rare 20% |
+| frontier-6-easy | frontier-6-easy-scout, frontier-6-easy-scout | Frostreed Fiber 2-4; Frostreed Timber 1-2; Rimeglass 1-2 | 3–5 | Common 75%, Uncommon 22%, Rare 3% |
 
 ### Stormglass Moor
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| The Shattered Spire | the-shattered-spire | 7 | Hard | 3 | 0:12:08 | 179 | 155 |
-| A Light on the Moor | a-light-on-the-moor | 7 | Normal | 3 | 0:08:59 | 138 | 130 |
-| Stormline Survey | stormline-survey | 7 | Easy | 3 | 0:04:56 | 96 | 105 |
-| Stormgate Siege | stormgate-siege | 8 | Hard | 3 | 0:14:22 | 216 | 185 |
-| The Silent Observatory | the-silent-observatory | 8 | Normal | 3 | 0:10:47 | 166 | 155 |
-| Moonweave Causeway | moonweave-causeway | 8 | Easy | 3 | 0:06:17 | 114 | 125 |
+| The Shattered Spire | frontier-7-hard | 7 | Hard | 3 | 0:15:00 | 731 | 759 |
+| A Light on the Moor | frontier-7-normal | 7 | Normal | 3 | 0:10:00 | 477 | 496 |
+| Stormline Survey | frontier-7-easy | 7 | Easy | 3 | 0:05:00 | 224 | 233 |
+| Stormgate Siege | frontier-8-hard | 8 | Hard | 3 | 0:15:00 | 744 | 766 |
+| The Silent Observatory | frontier-8-normal | 8 | Normal | 3 | 0:10:00 | 486 | 500 |
+| Moonweave Causeway | frontier-8-easy | 8 | Easy | 3 | 0:05:00 | 229 | 235 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
-| the-shattered-spire | spire-keeper, storm-sentinel, storm-sentinel | Stormglass 3-5; Moonweave Thread 2-3; Stormsilver Ore 1-3; Stormwood 1-3 | 7 | Uncommon 35%, Rare 65% |
-| a-light-on-the-moor | moor-warden, lantern-wisp | Stormglass 2-4; Moonweave Thread 1-2; Stormsilver Ore 1-2; Stormhide 1-2 | 5–7 | Common 30%, Uncommon 50%, Rare 20% |
-| stormline-survey | storm-rook, storm-rook | Stormglass 1-3; Moonweave Thread 0-1; Stormwood 1-2 | 4–6 | Common 75%, Uncommon 22%, Rare 3% |
-| stormgate-siege | stormgate-castellan, gate-sentry, gate-sentry, gate-sentry | Stormglass 3-5; Moonweave Thread 2-3; Stormsilver Ore 1-3; Stormwood 1-3 | 8 | Uncommon 35%, Rare 65% |
-| the-silent-observatory | observatory-curator, astral-wisp | Stormglass 2-4; Moonweave Thread 1-2; Stormsilver Ore 1-2; Stormhide 1-2 | 6–8 | Common 30%, Uncommon 50%, Rare 20% |
-| moonweave-causeway | veil-strider, veil-strider | Stormglass 1-3; Moonweave Thread 0-1; Stormwood 1-2 | 5–7 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-7-hard | frontier-7-hard-guard, frontier-7-hard-scout, frontier-7-hard-guard, frontier-7-hard-scout | Moonweave Thread 4-8; Stormglass 1-2; Stormsilver Ore 1-3; Stormwood 1-3 | 7 | Uncommon 35%, Rare 65% |
+| frontier-7-normal | frontier-7-normal-guard, frontier-7-normal-scout, frontier-7-normal-scout | Moonweave Thread 3-6; Stormglass 1; Stormsilver Ore 1-2; Stormhide 1-2 | 5–7 | Common 30%, Uncommon 50%, Rare 20% |
+| frontier-7-easy | frontier-7-easy-scout, frontier-7-easy-scout | Moonweave Thread 2-4; Stormwood 1-2; Stormglass 1-2 | 4–6 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-8-hard | frontier-8-hard-guard, frontier-8-hard-scout, frontier-8-hard-guard, frontier-8-hard-scout | Moonweave Thread 4-8; Stormglass 1-2; Stormsilver Ore 1-3; Stormwood 1-3 | 7–8 | Uncommon 35%, Rare 65% |
+| frontier-8-normal | frontier-8-normal-guard, frontier-8-normal-scout, frontier-8-normal-scout | Moonweave Thread 3-6; Stormglass 1; Stormsilver Ore 1-2; Stormhide 1-2 | 6–8 | Common 30%, Uncommon 50%, Rare 20% |
+| frontier-8-easy | frontier-8-easy-scout, frontier-8-easy-scout | Moonweave Thread 2-4; Stormwood 1-2; Stormglass 1-2 | 5–7 | Common 75%, Uncommon 22%, Rare 3% |
 
 ### Crownfall Heights
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Oathkeeper's Gate | oathkeepers-gate | 9 | Hard | 3 | 0:17:04 | 254 | 215 |
-| Vault of the Fallen Star | vault-of-the-fallen-star | 9 | Normal | 3 | 0:13:01 | 196 | 180 |
-| Starfall Basin | starfall-basin | 9 | Easy | 3 | 0:07:38 | 136 | 145 |
-| The Last Watchfire | the-last-watchfire | 10 | Hard | 3 | 0:20:13 | 296 | 245 |
-| Crownforge Assembly | crownforge-assembly | 10 | Normal | 3 | 0:15:16 | 228 | 205 |
-| Watch at World's End | watch-at-worlds-end | 10 | Easy | 3 | 0:08:59 | 158 | 170 |
+| Oathkeeper's Gate | frontier-9-hard | 9 | Hard | 3 | 0:15:00 | 757 | 772 |
+| Vault of the Fallen Star | frontier-9-normal | 9 | Normal | 3 | 0:10:00 | 495 | 504 |
+| Starfall Basin | frontier-9-easy | 9 | Easy | 3 | 0:05:00 | 233 | 237 |
+| The Last Watchfire | frontier-10-hard | 10 | Hard | 3 | 0:15:00 | 771 | 778 |
+| Crownforge Assembly | frontier-10-normal | 10 | Normal | 3 | 0:10:00 | 503 | 508 |
+| Watch at World's End | frontier-10-easy | 10 | Easy | 3 | 0:05:00 | 237 | 239 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
-| oathkeepers-gate | oathkeeper, vault-guard, vault-guard, vault-guard | Starfall Fragment 4-6; Crown Core 1-2; Crownfall Ore 1-3; Highland Yew 1-3 | 9 | Uncommon 35%, Rare 65% |
-| vault-of-the-fallen-star | vault-custodian, shard-sentinel | Starfall Fragment 3-5; Crown Core 1; Crownfall Ore 1-2; Highland Hide 1-2; Crownfall Cloth 1-2 | 7–9 | Common 30%, Uncommon 50%, Rare 20% |
-| starfall-basin | shard-prowler, shard-prowler | Starfall Fragment 2-4; Crown Core 0-1; Highland Yew 1-2 | 6–8 | Common 75%, Uncommon 22%, Rare 3% |
-| the-last-watchfire | crown-sentinel, watchfire-custodian, watchfire-custodian, watchfire-custodian | Starfall Fragment 4-6; Crown Core 1-2; Crownfall Ore 1-3; Highland Yew 1-3 | 10 | Uncommon 35%, Rare 65% |
-| crownforge-assembly | crownforge-smith, crucible-sentry, crucible-sentry | Starfall Fragment 3-5; Crown Core 1; Crownfall Ore 1-2; Highland Hide 1-2; Crownfall Cloth 1-2 | 8–10 | Common 30%, Uncommon 50%, Rare 20% |
-| watch-at-worlds-end | horizon-warden, horizon-warden | Starfall Fragment 2-4; Crown Core 0-1; Highland Yew 1-2 | 7–9 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-9-hard | frontier-9-hard-guard, frontier-9-hard-scout, frontier-9-hard-guard, frontier-9-hard-scout | Starfall Fragment 4-8; Crown Core 1-2; Crownfall Ore 1-3; Highland Yew 1-3 | 9 | Uncommon 35%, Rare 65% |
+| frontier-9-normal | frontier-9-normal-guard, frontier-9-normal-scout, frontier-9-normal-scout | Starfall Fragment 3-6; Crown Core 1; Crownfall Ore 1-2; Highland Hide 1-2; Crownfall Cloth 1-2 | 7–9 | Common 30%, Uncommon 50%, Rare 20% |
+| frontier-9-easy | frontier-9-easy-scout, frontier-9-easy-scout | Starfall Fragment 2-4; Highland Yew 1-2; Crown Core 1-2 | 6–8 | Common 75%, Uncommon 22%, Rare 3% |
+| frontier-10-hard | frontier-10-hard-guard, frontier-10-hard-scout, frontier-10-hard-guard, frontier-10-hard-scout | Starfall Fragment 4-8; Crown Core 1-2; Crownfall Ore 1-3; Highland Yew 1-3 | 9–10 | Uncommon 35%, Rare 65% |
+| frontier-10-normal | frontier-10-normal-guard, frontier-10-normal-scout, frontier-10-normal-scout | Starfall Fragment 3-6; Crown Core 1; Crownfall Ore 1-2; Highland Hide 1-2; Crownfall Cloth 1-2 | 8–10 | Common 30%, Uncommon 50%, Rare 20% |
+| frontier-10-easy | frontier-10-easy-scout, frontier-10-easy-scout | Starfall Fragment 2-4; Highland Yew 1-2; Crown Core 1-2 | 7–9 | Common 75%, Uncommon 22%, Rare 3% |
 
 ### Fenward
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Fenward — Take the Drowned Redoubt | frontier-11-hard | 11 | Hard | 4 | 0:21:33 | 1126 | 1126 |
-| Fenward — Reopen the Pole Ferry | frontier-11-normal | 11 | Normal | 4 | 0:14:22 | 736 | 736 |
-| Fenward — Tracks in the Reeds | frontier-11-easy | 11 | Easy | 4 | 0:08:59 | 433 | 433 |
-| Fenward — Break the Levee Garrison | frontier-12-hard | 12 | Hard | 5 | 0:24:47 | 1317 | 1305 |
-| Fenward — Secure the North Levee | frontier-12-normal | 12 | Normal | 5 | 0:16:32 | 861 | 853 |
-| Fenward — Trouble at Siltbank | frontier-12-easy | 12 | Easy | 5 | 0:10:20 | 506 | 502 |
-| Fenward — Storm Blackreed Fort | frontier-13-hard | 13 | Hard | 5 | 0:28:01 | 1514 | 1487 |
-| Fenward — Clear the Amber Crossing | frontier-13-normal | 13 | Normal | 5 | 0:18:41 | 990 | 972 |
-| Fenward — The Lanterns Below Water | frontier-13-easy | 13 | Easy | 5 | 0:11:41 | 582 | 572 |
-| Fenward — Retake the Floodgates | frontier-14-hard | 14 | Hard | 6 | 0:31:15 | 1716 | 1671 |
-| Fenward — Drive Them off the Towpath | frontier-14-normal | 14 | Normal | 6 | 0:20:50 | 1122 | 1092 |
-| Fenward — Follow the Sunken Milestones | frontier-14-easy | 14 | Easy | 6 | 0:13:01 | 660 | 642 |
-| Fenward — Break the Mirebound Line | frontier-15-hard | 15 | Hard | 6 | 0:34:29 | 1924 | 1858 |
-| Fenward — Hold the Willow Causeway | frontier-15-normal | 15 | Normal | 6 | 0:23:00 | 1258 | 1214 |
-| Fenward — The Ferryman’s Missing Marker | frontier-15-easy | 15 | Easy | 6 | 0:14:22 | 740 | 714 |
-| Fenward — Assault the Sunken Armory | frontier-16-hard | 16 | Hard | 7 | 0:37:43 | 2138 | 2047 |
-| Fenward — Clear the Bog-Iron Landing | frontier-16-normal | 16 | Normal | 7 | 0:25:09 | 1398 | 1338 |
-| Fenward — Stalkers in the Willow Beds | frontier-16-easy | 16 | Easy | 7 | 0:15:43 | 822 | 787 |
-| Fenward — Take the Crown’s Marsh Bastion | frontier-17-hard | 17 | Hard | 7 | 0:40:57 | 2358 | 2239 |
-| Fenward — Reclaim the Lockhouse | frontier-17-normal | 17 | Normal | 7 | 0:27:18 | 1541 | 1464 |
-| Fenward — Find the Old Raised Road | frontier-17-easy | 17 | Easy | 7 | 0:17:04 | 906 | 861 |
-| Fenward — Storm the Deadwater Rampart | frontier-18-hard | 18 | Hard | 8 | 0:44:11 | 2583 | 2434 |
-| Fenward — Open the Southern Sluice | frontier-18-normal | 18 | Normal | 8 | 0:29:28 | 1689 | 1591 |
-| Fenward — Ripples at Deadwater | frontier-18-easy | 18 | Easy | 8 | 0:18:25 | 993 | 936 |
-| Fenward — Break the Guard at Hollow Dike | frontier-19-hard | 19 | Hard | 8 | 0:47:26 | 2814 | 2631 |
-| Fenward — Secure the Last Ferry Landing | frontier-19-normal | 19 | Normal | 8 | 0:31:37 | 1840 | 1720 |
-| Fenward — The Abandoned Punt | frontier-19-easy | 19 | Easy | 8 | 0:19:46 | 1082 | 1012 |
-| Fenward — Take the Drowned Citadel | frontier-20-hard | 20 | Hard | 9 | 0:50:40 | 3050 | 2830 |
-| Fenward — Clear the Old Muster Road | frontier-20-normal | 20 | Normal | 9 | 0:33:46 | 1994 | 1851 |
-| Fenward — Scout the Drowned Muster Ground | frontier-20-easy | 20 | Easy | 9 | 0:21:06 | 1173 | 1088 |
+| Fenward — Take the Drowned Redoubt | frontier-11-hard | 11 | Hard | 4 | 0:45:00 | 2351 | 2351 |
+| Fenward — Reopen the Pole Ferry | frontier-11-normal | 11 | Normal | 4 | 0:30:00 | 1537 | 1537 |
+| Fenward — Tracks in the Reeds | frontier-11-easy | 11 | Easy | 4 | 0:15:00 | 723 | 723 |
+| Fenward — Break the Levee Garrison | frontier-12-hard | 12 | Hard | 5 | 0:45:00 | 2391 | 2370 |
+| Fenward — Secure the North Levee | frontier-12-normal | 12 | Normal | 5 | 0:30:00 | 1562 | 1548 |
+| Fenward — Trouble at Siltbank | frontier-12-easy | 12 | Easy | 5 | 0:15:00 | 735 | 729 |
+| Fenward — Storm Blackreed Fort | frontier-13-hard | 13 | Hard | 5 | 0:45:00 | 2432 | 2388 |
+| Fenward — Clear the Amber Crossing | frontier-13-normal | 13 | Normal | 5 | 0:30:00 | 1590 | 1561 |
+| Fenward — The Lanterns Below Water | frontier-13-easy | 13 | Easy | 5 | 0:15:00 | 747 | 734 |
+| Fenward — Retake the Floodgates | frontier-14-hard | 14 | Hard | 6 | 0:45:00 | 2471 | 2406 |
+| Fenward — Drive Them off the Towpath | frontier-14-normal | 14 | Normal | 6 | 0:30:00 | 1616 | 1572 |
+| Fenward — Follow the Sunken Milestones | frontier-14-easy | 14 | Easy | 6 | 0:15:00 | 761 | 740 |
+| Fenward — Break the Mirebound Line | frontier-15-hard | 15 | Hard | 6 | 0:45:00 | 2511 | 2425 |
+| Fenward — Hold the Willow Causeway | frontier-15-normal | 15 | Normal | 6 | 0:30:00 | 1641 | 1583 |
+| Fenward — The Ferryman’s Missing Marker | frontier-15-easy | 15 | Easy | 6 | 0:15:00 | 773 | 745 |
+| Fenward — Assault the Sunken Armory | frontier-16-hard | 16 | Hard | 7 | 0:45:00 | 2551 | 2442 |
+| Fenward — Clear the Bog-Iron Landing | frontier-16-normal | 16 | Normal | 7 | 0:30:00 | 1668 | 1596 |
+| Fenward — Stalkers in the Willow Beds | frontier-16-easy | 16 | Easy | 7 | 0:15:00 | 785 | 751 |
+| Fenward — Take the Crown’s Marsh Bastion | frontier-17-hard | 17 | Hard | 7 | 0:45:00 | 2591 | 2460 |
+| Fenward — Reclaim the Lockhouse | frontier-17-normal | 17 | Normal | 7 | 0:30:00 | 1693 | 1609 |
+| Fenward — Find the Old Raised Road | frontier-17-easy | 17 | Easy | 7 | 0:15:00 | 796 | 757 |
+| Fenward — Storm the Deadwater Rampart | frontier-18-hard | 18 | Hard | 8 | 0:45:00 | 2631 | 2479 |
+| Fenward — Open the Southern Sluice | frontier-18-normal | 18 | Normal | 8 | 0:30:00 | 1720 | 1620 |
+| Fenward — Ripples at Deadwater | frontier-18-easy | 18 | Easy | 8 | 0:15:00 | 809 | 762 |
+| Fenward — Break the Guard at Hollow Dike | frontier-19-hard | 19 | Hard | 8 | 0:45:00 | 2670 | 2496 |
+| Fenward — Secure the Last Ferry Landing | frontier-19-normal | 19 | Normal | 8 | 0:30:00 | 1746 | 1632 |
+| Fenward — The Abandoned Punt | frontier-19-easy | 19 | Easy | 8 | 0:15:00 | 821 | 768 |
+| Fenward — Take the Drowned Citadel | frontier-20-hard | 20 | Hard | 9 | 0:45:00 | 2709 | 2513 |
+| Fenward — Clear the Old Muster Road | frontier-20-normal | 20 | Normal | 9 | 0:30:00 | 1772 | 1645 |
+| Fenward — Scout the Drowned Muster Ground | frontier-20-easy | 20 | Easy | 9 | 0:15:00 | 834 | 773 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
@@ -201,36 +212,36 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Glassmere — Storm the Mirror Keep | frontier-21-hard | 21 | Hard | 9 | 0:53:54 | 3293 | 3033 |
-| Glassmere — Reopen the Silk Quay | frontier-21-normal | 21 | Normal | 9 | 0:35:56 | 2153 | 1983 |
-| Glassmere — Pawprints on the Glass Shore | frontier-21-easy | 21 | Easy | 9 | 0:22:27 | 1266 | 1166 |
-| Glassmere — Take Shardbank Bastion | frontier-22-hard | 22 | Hard | 10 | 0:57:08 | 3541 | 3238 |
-| Glassmere — Guard the Pearl Barges | frontier-22-normal | 22 | Normal | 10 | 0:38:05 | 2315 | 2117 |
-| Glassmere — The Shardbank Trail | frontier-22-easy | 22 | Easy | 10 | 0:23:48 | 1362 | 1245 |
-| Glassmere — Break the Silver Causeway Guard | frontier-23-hard | 23 | Hard | 11 | 1:00:22 | 3795 | 3445 |
-| Glassmere — Clear the Crystal Wharf | frontier-23-normal | 23 | Normal | 11 | 0:40:14 | 2481 | 2253 |
-| Glassmere — Jackals at the Reed Glass | frontier-23-easy | 23 | Easy | 11 | 0:25:09 | 1459 | 1325 |
-| Glassmere — Breach the Pearl Gate | frontier-24-hard | 24 | Hard | 11 | 1:03:36 | 4054 | 3656 |
-| Glassmere — Secure the Weavers’ Landing | frontier-24-normal | 24 | Normal | 11 | 0:42:24 | 2651 | 2390 |
-| Glassmere — A Glint in the Mud | frontier-24-easy | 24 | Easy | 11 | 0:26:30 | 1559 | 1406 |
-| Glassmere — Storm the Lakeward Tower | frontier-25-hard | 25 | Hard | 12 | 1:06:50 | 4320 | 3868 |
-| Glassmere — Reclaim the Western Pier | frontier-25-normal | 25 | Normal | 12 | 0:44:33 | 2824 | 2529 |
-| Glassmere — The Drowned Mooring Posts | frontier-25-easy | 25 | Easy | 12 | 0:27:51 | 1661 | 1488 |
-| Glassmere — Break the Reflecting Ward | frontier-26-hard | 26 | Hard | 12 | 1:10:04 | 4591 | 4084 |
-| Glassmere — Drive Them from the Silk Road | frontier-26-normal | 26 | Normal | 12 | 0:46:42 | 3001 | 2670 |
-| Glassmere — Tracks Across the Salt Glass | frontier-26-easy | 26 | Easy | 12 | 0:29:11 | 1765 | 1570 |
-| Glassmere — Assault the Palace of Reflections | frontier-27-hard | 27 | Hard | 13 | 1:13:18 | 4867 | 4302 |
-| Glassmere — Clear the Half-Sunken Arcade | frontier-27-normal | 27 | Normal | 13 | 0:48:52 | 3182 | 2812 |
-| Glassmere — The Abandoned Pearl Camp | frontier-27-easy | 27 | Easy | 13 | 0:30:32 | 1872 | 1654 |
-| Glassmere — Take the Gleaming Rampart | frontier-28-hard | 28 | Hard | 13 | 1:16:32 | 5150 | 4522 |
-| Glassmere — Secure the Flooded Customs House | frontier-28-normal | 28 | Normal | 13 | 0:51:01 | 3367 | 2957 |
-| Glassmere — Beyond the Cracked Jetty | frontier-28-easy | 28 | Easy | 13 | 0:31:53 | 1980 | 1739 |
-| Glassmere — Break the Knights of the Deep Quay | frontier-29-hard | 29 | Hard | 14 | 1:19:46 | 5438 | 4745 |
-| Glassmere — Reopen the Royal Lake Road | frontier-29-normal | 29 | Normal | 14 | 0:53:10 | 3555 | 3103 |
-| Glassmere — Scout the Stillwater Steps | frontier-29-easy | 29 | Easy | 14 | 0:33:14 | 2091 | 1825 |
-| Glassmere — Seize the Crown’s Lakeside Citadel | frontier-30-hard | 30 | Hard | 14 | 1:23:00 | 5732 | 4971 |
-| Glassmere — Clear the Sunken Processional | frontier-30-normal | 30 | Normal | 14 | 0:55:20 | 3748 | 3250 |
-| Glassmere — The Last Light on Mirrorwater | frontier-30-easy | 30 | Easy | 14 | 0:34:35 | 2204 | 1912 |
+| Glassmere — Storm the Mirror Keep | frontier-21-hard | 21 | Hard | 9 | 1:00:00 | 3666 | 3376 |
+| Glassmere — Reopen the Silk Quay | frontier-21-normal | 21 | Normal | 9 | 0:45:00 | 2696 | 2483 |
+| Glassmere — Pawprints on the Glass Shore | frontier-21-easy | 21 | Easy | 9 | 0:30:00 | 1692 | 1558 |
+| Glassmere — Take Shardbank Bastion | frontier-22-hard | 22 | Hard | 10 | 1:00:00 | 3719 | 3400 |
+| Glassmere — Guard the Pearl Barges | frontier-22-normal | 22 | Normal | 10 | 0:45:00 | 2735 | 2501 |
+| Glassmere — The Shardbank Trail | frontier-22-easy | 22 | Easy | 10 | 0:30:00 | 1717 | 1569 |
+| Glassmere — Break the Silver Causeway Guard | frontier-23-hard | 23 | Hard | 11 | 1:00:00 | 3772 | 3424 |
+| Glassmere — Clear the Crystal Wharf | frontier-23-normal | 23 | Normal | 11 | 0:45:00 | 2775 | 2520 |
+| Glassmere — Jackals at the Reed Glass | frontier-23-easy | 23 | Easy | 11 | 0:30:00 | 1740 | 1581 |
+| Glassmere — Breach the Pearl Gate | frontier-24-hard | 24 | Hard | 11 | 1:00:00 | 3825 | 3449 |
+| Glassmere — Secure the Weavers’ Landing | frontier-24-normal | 24 | Normal | 11 | 0:45:00 | 2814 | 2537 |
+| Glassmere — A Glint in the Mud | frontier-24-easy | 24 | Easy | 11 | 0:30:00 | 1765 | 1592 |
+| Glassmere — Storm the Lakeward Tower | frontier-25-hard | 25 | Hard | 12 | 1:00:00 | 3878 | 3473 |
+| Glassmere — Reclaim the Western Pier | frontier-25-normal | 25 | Normal | 12 | 0:45:00 | 2853 | 2555 |
+| Glassmere — The Drowned Mooring Posts | frontier-25-easy | 25 | Easy | 12 | 0:30:00 | 1789 | 1603 |
+| Glassmere — Break the Reflecting Ward | frontier-26-hard | 26 | Hard | 12 | 1:00:00 | 3931 | 3497 |
+| Glassmere — Drive Them from the Silk Road | frontier-26-normal | 26 | Normal | 12 | 0:45:00 | 2892 | 2573 |
+| Glassmere — Tracks Across the Salt Glass | frontier-26-easy | 26 | Easy | 12 | 0:30:00 | 1814 | 1614 |
+| Glassmere — Assault the Palace of Reflections | frontier-27-hard | 27 | Hard | 13 | 1:00:00 | 3984 | 3521 |
+| Glassmere — Clear the Half-Sunken Arcade | frontier-27-normal | 27 | Normal | 13 | 0:45:00 | 2930 | 2589 |
+| Glassmere — The Abandoned Pearl Camp | frontier-27-easy | 27 | Easy | 13 | 0:30:00 | 1839 | 1625 |
+| Glassmere — Take the Gleaming Rampart | frontier-28-hard | 28 | Hard | 13 | 1:00:00 | 4037 | 3545 |
+| Glassmere — Secure the Flooded Customs House | frontier-28-normal | 28 | Normal | 13 | 0:45:00 | 2970 | 2608 |
+| Glassmere — Beyond the Cracked Jetty | frontier-28-easy | 28 | Easy | 13 | 0:30:00 | 1863 | 1636 |
+| Glassmere — Break the Knights of the Deep Quay | frontier-29-hard | 29 | Hard | 14 | 1:00:00 | 4090 | 3569 |
+| Glassmere — Reopen the Royal Lake Road | frontier-29-normal | 29 | Normal | 14 | 0:45:00 | 3009 | 2626 |
+| Glassmere — Scout the Stillwater Steps | frontier-29-easy | 29 | Easy | 14 | 0:30:00 | 1888 | 1647 |
+| Glassmere — Seize the Crown’s Lakeside Citadel | frontier-30-hard | 30 | Hard | 14 | 1:00:00 | 4144 | 3593 |
+| Glassmere — Clear the Sunken Processional | frontier-30-normal | 30 | Normal | 14 | 0:45:00 | 3048 | 2643 |
+| Glassmere — The Last Light on Mirrorwater | frontier-30-easy | 30 | Easy | 14 | 0:30:00 | 1912 | 1659 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
@@ -269,36 +280,36 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Ember March — Storm the Cinderworks | frontier-31-hard | 31 | Hard | 15 | 1:26:14 | 6032 | 5200 |
-| Ember March — Reopen the Slag Road | frontier-31-normal | 31 | Normal | 15 | 0:57:29 | 3944 | 3400 |
-| Ember March — Hounds on the Cinder Track | frontier-31-easy | 31 | Easy | 15 | 0:35:56 | 2320 | 2000 |
-| Ember March — Take the Warden’s Foundry | frontier-32-hard | 32 | Hard | 15 | 1:29:28 | 6337 | 5430 |
-| Ember March — Secure the Charcoal Depot | frontier-32-normal | 32 | Normal | 15 | 0:59:38 | 4143 | 3551 |
-| Ember March — Footprints in the Warm Ash | frontier-32-easy | 32 | Easy | 15 | 0:37:17 | 2437 | 2088 |
-| Ember March — Breach the Furnace Gate | frontier-33-hard | 33 | Hard | 16 | 1:32:42 | 6648 | 5664 |
-| Ember March — Clear the Ore Tramway | frontier-33-normal | 33 | Normal | 16 | 1:01:48 | 4347 | 3703 |
-| Ember March — Smoke at the Old Weighhouse | frontier-33-easy | 33 | Easy | 16 | 0:38:37 | 2557 | 2178 |
-| Ember March — Break the Garrison at Ember Weir | frontier-34-hard | 34 | Hard | 16 | 1:35:56 | 6965 | 5900 |
-| Ember March — Reclaim the Bellows Yard | frontier-34-normal | 34 | Normal | 16 | 1:03:57 | 4554 | 3858 |
-| Ember March — The Abandoned Tongs | frontier-34-easy | 34 | Easy | 16 | 0:39:58 | 2678 | 2269 |
-| Ember March — Assault the Great Kiln | frontier-35-hard | 35 | Hard | 17 | 1:39:10 | 7287 | 6139 |
-| Ember March — Clear the Steel Caravan Road | frontier-35-normal | 35 | Normal | 17 | 1:06:06 | 4764 | 4014 |
-| Ember March — Scout the Cooling Beds | frontier-35-easy | 35 | Easy | 17 | 0:41:19 | 2802 | 2361 |
-| Ember March — Storm the Iron Crucible | frontier-36-hard | 36 | Hard | 18 | 1:42:24 | 7615 | 6380 |
-| Ember March — Hold the Slagbridge | frontier-36-normal | 36 | Normal | 18 | 1:08:16 | 4979 | 4172 |
-| Ember March — Tracks Beneath the Smoke Stacks | frontier-36-easy | 36 | Easy | 18 | 0:42:40 | 2929 | 2454 |
-| Ember March — Take the Blacksmelt Bastion | frontier-37-hard | 37 | Hard | 18 | 1:45:38 | 7949 | 6624 |
-| Ember March — Secure the Kiln Heart Storehouse | frontier-37-normal | 37 | Normal | 18 | 1:10:25 | 5197 | 4331 |
-| Ember March — Ash Hounds at the Waystone | frontier-37-easy | 37 | Easy | 18 | 0:44:01 | 3057 | 2548 |
-| Ember March — Break the Wardens’ Rampart | frontier-38-hard | 38 | Hard | 19 | 1:48:52 | 8289 | 6871 |
-| Ember March — Clear the Cinder Aqueduct | frontier-38-normal | 38 | Normal | 19 | 1:12:34 | 5419 | 4492 |
-| Ember March — Find the Lower Vent Road | frontier-38-easy | 38 | Easy | 19 | 0:45:22 | 3188 | 2642 |
-| Ember March — Storm the Crown’s Casting Hall | frontier-39-hard | 39 | Hard | 19 | 1:52:06 | 8634 | 7120 |
-| Ember March — Reopen the Royal Foundry Approach | frontier-39-normal | 39 | Normal | 19 | 1:14:44 | 5645 | 4655 |
-| Ember March — The Chimney Road Outpost | frontier-39-easy | 39 | Easy | 19 | 0:46:42 | 3321 | 2738 |
-| Ember March — Seize the Furnace Citadel | frontier-40-hard | 40 | Hard | 20 | 1:55:20 | 8985 | 7372 |
-| Ember March — Secure the Crucible Causeway | frontier-40-normal | 40 | Normal | 20 | 1:16:53 | 5875 | 4820 |
-| Ember March — Scout the Last Furnace Road | frontier-40-easy | 40 | Easy | 20 | 0:48:03 | 3456 | 2835 |
+| Ember March — Storm the Cinderworks | frontier-31-hard | 31 | Hard | 15 | 1:30:00 | 6295 | 5427 |
+| Ember March — Reopen the Slag Road | frontier-31-normal | 31 | Normal | 15 | 1:00:00 | 4117 | 3549 |
+| Ember March — Hounds on the Cinder Track | frontier-31-easy | 31 | Easy | 15 | 0:45:00 | 2905 | 2505 |
+| Ember March — Take the Warden’s Foundry | frontier-32-hard | 32 | Hard | 15 | 1:30:00 | 6375 | 5462 |
+| Ember March — Secure the Charcoal Depot | frontier-32-normal | 32 | Normal | 15 | 1:00:00 | 4168 | 3573 |
+| Ember March — Footprints in the Warm Ash | frontier-32-easy | 32 | Easy | 15 | 0:45:00 | 2941 | 2520 |
+| Ember March — Breach the Furnace Gate | frontier-33-hard | 33 | Hard | 16 | 1:30:00 | 6454 | 5499 |
+| Ember March — Clear the Ore Tramway | frontier-33-normal | 33 | Normal | 16 | 1:00:00 | 4220 | 3595 |
+| Ember March — Smoke at the Old Weighhouse | frontier-33-easy | 33 | Easy | 16 | 0:45:00 | 2980 | 2538 |
+| Ember March — Break the Garrison at Ember Weir | frontier-34-hard | 34 | Hard | 16 | 1:30:00 | 6534 | 5535 |
+| Ember March — Reclaim the Bellows Yard | frontier-34-normal | 34 | Normal | 16 | 1:00:00 | 4273 | 3620 |
+| Ember March — The Abandoned Tongs | frontier-34-easy | 34 | Easy | 16 | 0:45:00 | 3015 | 2555 |
+| Ember March — Assault the Great Kiln | frontier-35-hard | 35 | Hard | 17 | 1:30:00 | 6613 | 5572 |
+| Ember March — Clear the Steel Caravan Road | frontier-35-normal | 35 | Normal | 17 | 1:00:00 | 4324 | 3644 |
+| Ember March — Scout the Cooling Beds | frontier-35-easy | 35 | Easy | 17 | 0:45:00 | 3052 | 2571 |
+| Ember March — Storm the Iron Crucible | frontier-36-hard | 36 | Hard | 18 | 1:30:00 | 6693 | 5607 |
+| Ember March — Hold the Slagbridge | frontier-36-normal | 36 | Normal | 18 | 1:00:00 | 4376 | 3667 |
+| Ember March — Tracks Beneath the Smoke Stacks | frontier-36-easy | 36 | Easy | 18 | 0:45:00 | 3089 | 2588 |
+| Ember March — Take the Blacksmelt Bastion | frontier-37-hard | 37 | Hard | 18 | 1:30:00 | 6773 | 5644 |
+| Ember March — Secure the Kiln Heart Storehouse | frontier-37-normal | 37 | Normal | 18 | 1:00:00 | 4428 | 3690 |
+| Ember March — Ash Hounds at the Waystone | frontier-37-easy | 37 | Easy | 18 | 0:45:00 | 3125 | 2605 |
+| Ember March — Break the Wardens’ Rampart | frontier-38-hard | 38 | Hard | 19 | 1:30:00 | 6853 | 5680 |
+| Ember March — Clear the Cinder Aqueduct | frontier-38-normal | 38 | Normal | 19 | 1:00:00 | 4481 | 3714 |
+| Ember March — Find the Lower Vent Road | frontier-38-easy | 38 | Easy | 19 | 0:45:00 | 3162 | 2621 |
+| Ember March — Storm the Crown’s Casting Hall | frontier-39-hard | 39 | Hard | 19 | 1:30:00 | 6932 | 5716 |
+| Ember March — Reopen the Royal Foundry Approach | frontier-39-normal | 39 | Normal | 19 | 1:00:00 | 4532 | 3737 |
+| Ember March — The Chimney Road Outpost | frontier-39-easy | 39 | Easy | 19 | 0:45:00 | 3200 | 2638 |
+| Ember March — Seize the Furnace Citadel | frontier-40-hard | 40 | Hard | 20 | 1:30:00 | 7011 | 5753 |
+| Ember March — Secure the Crucible Causeway | frontier-40-normal | 40 | Normal | 20 | 1:00:00 | 4585 | 3762 |
+| Ember March — Scout the Last Furnace Road | frontier-40-easy | 40 | Easy | 20 | 0:45:00 | 3237 | 2655 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
@@ -337,36 +348,36 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Frostgate — Break the Guard at Icegate | frontier-41-hard | 41 | Hard | 20 | 1:58:34 | 9342 | 7626 |
-| Frostgate — Reopen the Sled Road | frontier-41-normal | 41 | Normal | 20 | 1:19:03 | 6108 | 4986 |
-| Frostgate — Tracks Above the Snowline | frontier-41-easy | 41 | Easy | 20 | 0:49:24 | 3593 | 2933 |
-| Frostgate — Storm Snowblind Keep | frontier-42-hard | 42 | Hard | 21 | 2:01:48 | 9705 | 7883 |
-| Frostgate — Clear the Avalanched Relay | frontier-42-normal | 42 | Normal | 21 | 1:21:12 | 6345 | 5154 |
-| Frostgate — The Buried Trail Beacons | frontier-42-easy | 42 | Easy | 21 | 0:50:45 | 3732 | 3032 |
-| Frostgate — Take the Glacial Rampart | frontier-43-hard | 43 | Hard | 21 | 2:05:02 | 10073 | 8143 |
-| Frostgate — Secure the Frost Silver Road | frontier-43-normal | 43 | Normal | 21 | 1:23:21 | 6586 | 5324 |
-| Frostgate — Prowlers at the Frozen Spring | frontier-43-easy | 43 | Easy | 21 | 0:52:06 | 3874 | 3132 |
-| Frostgate — Breach the Blue Ice Gate | frontier-44-hard | 44 | Hard | 22 | 2:08:16 | 10447 | 8405 |
-| Frostgate — Reclaim the Pass Shelter | frontier-44-normal | 44 | Normal | 22 | 1:25:31 | 6830 | 5495 |
-| Frostgate — Scout the White Saddle | frontier-44-easy | 44 | Easy | 22 | 0:53:27 | 4018 | 3232 |
-| Frostgate — Assault the High Pass Garrison | frontier-45-hard | 45 | Hard | 22 | 2:11:30 | 10827 | 8670 |
-| Frostgate — Clear the High Rope Bridge | frontier-45-normal | 45 | Normal | 22 | 1:27:40 | 7079 | 5668 |
-| Frostgate — The Abandoned Survey Cairn | frontier-45-easy | 45 | Easy | 22 | 0:54:47 | 4164 | 3334 |
-| Frostgate — Storm the White Rampart | frontier-46-hard | 46 | Hard | 23 | 2:14:44 | 11212 | 8937 |
-| Frostgate — Recover the Northern Supply Post | frontier-46-normal | 46 | Normal | 23 | 1:29:49 | 7331 | 5843 |
-| Frostgate — The Drifted Watchpath | frontier-46-easy | 46 | Easy | 23 | 0:56:08 | 4312 | 3437 |
-| Frostgate — Break the Guard at Winter’s Stair | frontier-47-hard | 47 | Hard | 23 | 2:17:58 | 11603 | 9207 |
-| Frostgate — Secure the Glacier Causeway | frontier-47-normal | 47 | Normal | 23 | 1:31:59 | 7586 | 6020 |
-| Frostgate — Rime Tracks in the Ravine | frontier-47-easy | 47 | Easy | 23 | 0:57:29 | 4462 | 3541 |
-| Frostgate — Take the Crown’s Winter Bastion | frontier-48-hard | 48 | Hard | 24 | 2:21:12 | 12000 | 9480 |
-| Frostgate — Reopen the Opal Convoy Route | frontier-48-normal | 48 | Normal | 24 | 1:34:08 | 7846 | 6198 |
-| Frostgate — Scout the Windcut Ledge | frontier-48-easy | 48 | Easy | 24 | 0:58:50 | 4615 | 3646 |
-| Frostgate — Storm the Frozen Muster Hall | frontier-49-hard | 49 | Hard | 25 | 2:24:26 | 12403 | 9755 |
-| Frostgate — Clear the Summit Relay | frontier-49-normal | 49 | Normal | 25 | 1:36:17 | 8109 | 6378 |
-| Frostgate — The Last Beacon Above the Pass | frontier-49-easy | 49 | Easy | 25 | 1:00:11 | 4770 | 3752 |
-| Frostgate — Breach the Last Northern Fortress | frontier-50-hard | 50 | Hard | 25 | 2:27:40 | 12811 | 10032 |
-| Frostgate — Secure the Northern Gate Road | frontier-50-normal | 50 | Normal | 25 | 1:38:27 | 8376 | 6560 |
-| Frostgate — Beyond the Summit Cairn | frontier-50-easy | 50 | Easy | 25 | 1:01:32 | 4927 | 3858 |
+| Frostgate — Break the Guard at Icegate | frontier-41-hard | 41 | Hard | 20 | 2:00:00 | 9455 | 7718 |
+| Frostgate — Reopen the Sled Road | frontier-41-normal | 41 | Normal | 20 | 1:30:00 | 6954 | 5677 |
+| Frostgate — Tracks Above the Snowline | frontier-41-easy | 41 | Easy | 20 | 1:00:00 | 4364 | 3562 |
+| Frostgate — Storm Snowblind Keep | frontier-42-hard | 42 | Hard | 21 | 2:00:00 | 9562 | 7767 |
+| Frostgate — Clear the Avalanched Relay | frontier-42-normal | 42 | Normal | 21 | 1:30:00 | 7033 | 5713 |
+| Frostgate — The Buried Trail Beacons | frontier-42-easy | 42 | Easy | 21 | 1:00:00 | 4412 | 3585 |
+| Frostgate — Take the Glacial Rampart | frontier-43-hard | 43 | Hard | 21 | 2:00:00 | 9668 | 7815 |
+| Frostgate — Secure the Frost Silver Road | frontier-43-normal | 43 | Normal | 21 | 1:30:00 | 7111 | 5749 |
+| Frostgate — Prowlers at the Frozen Spring | frontier-43-easy | 43 | Easy | 21 | 1:00:00 | 4461 | 3607 |
+| Frostgate — Breach the Blue Ice Gate | frontier-44-hard | 44 | Hard | 22 | 2:00:00 | 9774 | 7863 |
+| Frostgate — Reclaim the Pass Shelter | frontier-44-normal | 44 | Normal | 22 | 1:30:00 | 7188 | 5783 |
+| Frostgate — Scout the White Saddle | frontier-44-easy | 44 | Easy | 22 | 1:00:00 | 4510 | 3628 |
+| Frostgate — Assault the High Pass Garrison | frontier-45-hard | 45 | Hard | 22 | 2:00:00 | 9880 | 7912 |
+| Frostgate — Clear the High Rope Bridge | frontier-45-normal | 45 | Normal | 22 | 1:30:00 | 7267 | 5819 |
+| Frostgate — The Abandoned Survey Cairn | frontier-45-easy | 45 | Easy | 22 | 1:00:00 | 4561 | 3651 |
+| Frostgate — Storm the White Rampart | frontier-46-hard | 46 | Hard | 23 | 2:00:00 | 9986 | 7960 |
+| Frostgate — Recover the Northern Supply Post | frontier-46-normal | 46 | Normal | 23 | 1:30:00 | 7346 | 5855 |
+| Frostgate — The Drifted Watchpath | frontier-46-easy | 46 | Easy | 23 | 1:00:00 | 4609 | 3674 |
+| Frostgate — Break the Guard at Winter’s Stair | frontier-47-hard | 47 | Hard | 23 | 2:00:00 | 10092 | 8008 |
+| Frostgate — Secure the Glacier Causeway | frontier-47-normal | 47 | Normal | 23 | 1:30:00 | 7422 | 5890 |
+| Frostgate — Rime Tracks in the Ravine | frontier-47-easy | 47 | Easy | 23 | 1:00:00 | 4657 | 3696 |
+| Frostgate — Take the Crown’s Winter Bastion | frontier-48-hard | 48 | Hard | 24 | 2:00:00 | 10198 | 8057 |
+| Frostgate — Reopen the Opal Convoy Route | frontier-48-normal | 48 | Normal | 24 | 1:30:00 | 7501 | 5926 |
+| Frostgate — Scout the Windcut Ledge | frontier-48-easy | 48 | Easy | 24 | 1:00:00 | 4707 | 3718 |
+| Frostgate — Storm the Frozen Muster Hall | frontier-49-hard | 49 | Hard | 25 | 2:00:00 | 10305 | 8105 |
+| Frostgate — Clear the Summit Relay | frontier-49-normal | 49 | Normal | 25 | 1:30:00 | 7580 | 5962 |
+| Frostgate — The Last Beacon Above the Pass | frontier-49-easy | 49 | Easy | 25 | 1:00:00 | 4755 | 3741 |
+| Frostgate — Breach the Last Northern Fortress | frontier-50-hard | 50 | Hard | 25 | 2:00:00 | 10411 | 8152 |
+| Frostgate — Secure the Northern Gate Road | frontier-50-normal | 50 | Normal | 25 | 1:30:00 | 7657 | 5997 |
+| Frostgate — Beyond the Summit Cairn | frontier-50-easy | 50 | Easy | 25 | 1:00:00 | 4804 | 3762 |
 
 | Quest code | Enemy formation in slot order | Base material drops | Equipment item levels | Equipment rarity odds |
 | --- | --- | --- | --- | --- |
@@ -405,33 +416,33 @@ All difficulties add flat Attack after these modifiers. The bonus is +1 at level
 
 | Quest | Code | Level | Difficulty | Hall | Base duration | Gold | XP/member |
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| Starfall Reach — Take the Fallen Star Bastion | frontier-51-hard | 51 | Hard | 26 | 2:30:54 | 13225 | 10313 |
-| Starfall Reach — Clear the Plateau Approach | frontier-51-normal | 51 | Normal | 26 | 1:40:36 | 8647 | 6743 |
-| Starfall Reach — Tracks in the Starfall Dust | frontier-51-easy | 51 | Easy | 26 | 1:02:52 | 5086 | 3966 |
-| Starfall Reach — Storm the Astral Watchtower | frontier-52-hard | 52 | Hard | 26 | 2:34:08 | 13645 | 10596 |
-| Starfall Reach — Secure the Observatory Road | frontier-52-normal | 52 | Normal | 26 | 1:42:45 | 8921 | 6928 |
-| Starfall Reach — Scout the Broken Orrery | frontier-52-easy | 52 | Easy | 26 | 1:04:13 | 5248 | 4075 |
-| Starfall Reach — Breach the Star Iron Gate | frontier-53-hard | 53 | Hard | 27 | 2:37:22 | 14070 | 10881 |
-| Starfall Reach — Reopen the Starweave Route | frontier-53-normal | 53 | Normal | 27 | 1:44:55 | 9199 | 7115 |
-| Starfall Reach — The Crater’s Edge | frontier-53-easy | 53 | Easy | 27 | 1:05:34 | 5411 | 4185 |
-| Starfall Reach — Break the Guard of the Meridian | frontier-54-hard | 54 | Hard | 27 | 2:40:36 | 14501 | 11170 |
-| Starfall Reach — Clear the Royal Meridian Road | frontier-54-normal | 54 | Normal | 27 | 1:47:04 | 9481 | 7303 |
-| Starfall Reach — Lights Beyond the Waystones | frontier-54-easy | 54 | Easy | 27 | 1:06:55 | 5577 | 4296 |
-| Starfall Reach — Assault the Crown’s Outer Ward | frontier-55-hard | 55 | Hard | 28 | 2:43:50 | 14938 | 11460 |
-| Starfall Reach — Reclaim the Astral Relay | frontier-55-normal | 55 | Normal | 28 | 1:49:13 | 9767 | 7493 |
-| Starfall Reach — The Abandoned Prism Camp | frontier-55-easy | 55 | Easy | 28 | 1:08:16 | 5745 | 4408 |
-| Starfall Reach — Storm the Celestial Arsenal | frontier-56-hard | 56 | Hard | 28 | 2:47:04 | 15381 | 11754 |
-| Starfall Reach — Secure the Crownroad Viaduct | frontier-56-normal | 56 | Normal | 28 | 1:51:23 | 10056 | 7685 |
-| Starfall Reach — Shadows on the High Plateau | frontier-56-easy | 56 | Easy | 28 | 1:09:37 | 5915 | 4520 |
-| Starfall Reach — Take the Rampart of Falling Stars | frontier-57-hard | 57 | Hard | 29 | 2:50:18 | 15829 | 12050 |
-| Starfall Reach — Clear the Royal Pilgrim’s Stair | frontier-57-normal | 57 | Normal | 29 | 1:53:32 | 10350 | 7878 |
-| Starfall Reach — Follow the Fallen Star Markers | frontier-57-easy | 57 | Easy | 29 | 1:10:57 | 6088 | 4634 |
-| Starfall Reach — Breach the Sovereign’s Wall | frontier-58-hard | 58 | Hard | 29 | 2:53:32 | 16283 | 12348 |
-| Starfall Reach — Reopen the Upper Observatory | frontier-58-normal | 58 | Normal | 29 | 1:55:41 | 10646 | 8074 |
-| Starfall Reach — Scout the Darkened Lens | frontier-58-easy | 58 | Easy | 29 | 1:12:18 | 6262 | 4749 |
-| Starfall Reach — Break the Royal Muster | frontier-59-hard | 59 | Hard | 30 | 2:56:46 | 16743 | 12649 |
-| Starfall Reach — Secure the Road of Kings | frontier-59-normal | 59 | Normal | 30 | 1:57:51 | 10947 | 8271 |
-| Starfall Reach — The Last Light on the Plateau | frontier-59-easy | 59 | Easy | 30 | 1:13:39 | 6439 | 4865 |
+| Starfall Reach — Take the Fallen Star Bastion | frontier-51-hard | 51 | Hard | 26 | 3:00:00 | 15775 | 12302 |
+| Starfall Reach — Clear the Plateau Approach | frontier-51-normal | 51 | Normal | 26 | 2:00:00 | 10315 | 8043 |
+| Starfall Reach — Tracks in the Starfall Dust | frontier-51-easy | 51 | Easy | 26 | 1:15:00 | 6068 | 4731 |
+| Starfall Reach — Storm the Astral Watchtower | frontier-52-hard | 52 | Hard | 26 | 3:00:00 | 15935 | 12374 |
+| Starfall Reach — Secure the Observatory Road | frontier-52-normal | 52 | Normal | 26 | 2:00:00 | 10419 | 8091 |
+| Starfall Reach — Scout the Broken Orrery | frontier-52-easy | 52 | Easy | 26 | 1:15:00 | 6129 | 4759 |
+| Starfall Reach — Breach the Star Iron Gate | frontier-53-hard | 53 | Hard | 27 | 3:00:00 | 16094 | 12446 |
+| Starfall Reach — Reopen the Starweave Route | frontier-53-normal | 53 | Normal | 27 | 2:00:00 | 10521 | 8138 |
+| Starfall Reach — The Crater’s Edge | frontier-53-easy | 53 | Easy | 27 | 1:15:00 | 6190 | 4787 |
+| Starfall Reach — Break the Guard of the Meridian | frontier-54-hard | 54 | Hard | 27 | 3:00:00 | 16253 | 12519 |
+| Starfall Reach — Clear the Royal Meridian Road | frontier-54-normal | 54 | Normal | 27 | 2:00:00 | 10626 | 8185 |
+| Starfall Reach — Lights Beyond the Waystones | frontier-54-easy | 54 | Easy | 27 | 1:15:00 | 6251 | 4815 |
+| Starfall Reach — Assault the Crown’s Outer Ward | frontier-55-hard | 55 | Hard | 28 | 3:00:00 | 16412 | 12591 |
+| Starfall Reach — Reclaim the Astral Relay | frontier-55-normal | 55 | Normal | 28 | 2:00:00 | 10731 | 8233 |
+| Starfall Reach — The Abandoned Prism Camp | frontier-55-easy | 55 | Easy | 28 | 1:15:00 | 6312 | 4843 |
+| Starfall Reach — Storm the Celestial Arsenal | frontier-56-hard | 56 | Hard | 28 | 3:00:00 | 16572 | 12664 |
+| Starfall Reach — Secure the Crownroad Viaduct | frontier-56-normal | 56 | Normal | 28 | 2:00:00 | 10834 | 8280 |
+| Starfall Reach — Shadows on the High Plateau | frontier-56-easy | 56 | Easy | 28 | 1:15:00 | 6372 | 4870 |
+| Starfall Reach — Take the Rampart of Falling Stars | frontier-57-hard | 57 | Hard | 29 | 3:00:00 | 16731 | 12736 |
+| Starfall Reach — Clear the Royal Pilgrim’s Stair | frontier-57-normal | 57 | Normal | 29 | 2:00:00 | 10940 | 8327 |
+| Starfall Reach — Follow the Fallen Star Markers | frontier-57-easy | 57 | Easy | 29 | 1:15:00 | 6436 | 4899 |
+| Starfall Reach — Breach the Sovereign’s Wall | frontier-58-hard | 58 | Hard | 29 | 3:00:00 | 16890 | 12808 |
+| Starfall Reach — Reopen the Upper Observatory | frontier-58-normal | 58 | Normal | 29 | 2:00:00 | 11043 | 8375 |
+| Starfall Reach — Scout the Darkened Lens | frontier-58-easy | 58 | Easy | 29 | 1:15:00 | 6496 | 4926 |
+| Starfall Reach — Break the Royal Muster | frontier-59-hard | 59 | Hard | 30 | 3:00:00 | 17049 | 12880 |
+| Starfall Reach — Secure the Road of Kings | frontier-59-normal | 59 | Normal | 30 | 2:00:00 | 11147 | 8422 |
+| Starfall Reach — The Last Light on the Plateau | frontier-59-easy | 59 | Easy | 30 | 1:15:00 | 6557 | 4954 |
 | Starfall Reach — Break the Crown’s Last Watch | frontier-60-hard | 60 | Hard | 30 | 3:00:00 | 17208 | 12953 |
 | Starfall Reach — Clear the Crown’s Processional | frontier-60-normal | 60 | Normal | 30 | 2:00:00 | 11251 | 8469 |
 | Starfall Reach — Signs at the Crownroad’s End | frontier-60-easy | 60 | Easy | 30 | 1:15:00 | 6618 | 4982 |

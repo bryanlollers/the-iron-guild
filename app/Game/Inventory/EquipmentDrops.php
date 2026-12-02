@@ -2,6 +2,8 @@
 
 namespace App\Game\Inventory;
 
+use App\Game\DungeonMode;
+use App\Game\QuestDifficulty;
 use App\Game\Roster\AdventurerClass;
 use App\Game\Roster\Progression;
 
@@ -10,19 +12,19 @@ final class EquipmentDrops
     private const MIN_EPIC_QUEST_LEVEL = 20;
 
     private const WEIGHTS = [
-        'easy' => ['common' => 75, 'uncommon' => 22, 'rare' => 3],
-        'normal' => ['common' => 30, 'uncommon' => 50, 'rare' => 18, 'epic' => 2],
-        'hard' => ['uncommon' => 35, 'rare' => 50, 'epic' => 15],
+        QuestDifficulty::Easy->value => ['common' => 75, 'uncommon' => 22, 'rare' => 3],
+        QuestDifficulty::Normal->value => ['common' => 30, 'uncommon' => 50, 'rare' => 18, 'epic' => 2],
+        QuestDifficulty::Hard->value => ['uncommon' => 35, 'rare' => 50, 'epic' => 15],
     ];
 
     public static function weights(int $level, string $difficulty): array
     {
         $weights = self::WEIGHTS[$difficulty];
-        if ($difficulty === 'easy' && $level >= self::MIN_EPIC_QUEST_LEVEL) {
+        if ($difficulty === QuestDifficulty::Easy->value && $level >= self::MIN_EPIC_QUEST_LEVEL) {
             $weights['epic'] = 2;
             $weights['common'] -= $weights['epic'];
         }
-        if ($difficulty === 'hard' && $level === Progression::MAX_LEVEL) {
+        if ($difficulty === QuestDifficulty::Hard->value && $level === Progression::MAX_LEVEL) {
             $weights['rare'] = 48;
             $weights['epic'] = 17;
         }
@@ -42,9 +44,9 @@ final class EquipmentDrops
         $level = $quest['suggested_level'];
         $difficulty = $quest['difficulty'];
         [$slot, $types] = match ($difficulty) {
-            'easy' => ['charm', EquipmentType::accessories()],
-            'normal' => ['body', self::armor()],
-            'hard' => ['weapon', self::weapons()],
+            QuestDifficulty::Easy->value => [EquipmentSlot::Accessory->value, EquipmentType::accessories()],
+            QuestDifficulty::Normal->value => [EquipmentSlot::Body->value, self::armor()],
+            QuestDifficulty::Hard->value => [EquipmentSlot::Weapon->value, self::weapons()],
         };
 
         return self::pool($level, $difficulty, self::weights($level, $difficulty), $quest['equipment_drops'], $types, $items, $slot);
@@ -54,7 +56,7 @@ final class EquipmentDrops
     {
         $types = [...self::weapons(), ...self::armor(), ...EquipmentType::accessories()];
 
-        return self::pool($level, 'hard', $weights, [], $types, $items, raid: $boss);
+        return self::pool($level, QuestDifficulty::Hard->value, $weights, [], $types, $items, raid: $boss);
     }
 
     public static function craftedDefinition(EquipmentType $type, int $level, string $rarity): array
@@ -71,9 +73,9 @@ final class EquipmentDrops
     private static function pool(int $level, string $difficulty, array $weights, array $catalogDrops, array $types, array &$items, ?string $slot = null, ?array $raid = null): array
     {
         [$low, $high] = match ($difficulty) {
-            'easy' => [-3, 0],
-            'normal' => [-2, 1],
-            'hard' => [-1, 2],
+            QuestDifficulty::Easy->value => [-3, 0],
+            QuestDifficulty::Normal->value => [-2, 1],
+            QuestDifficulty::Hard->value => [-1, 2],
         };
         $maxItemLevel = $raid === null ? $level : min(Progression::MAX_LEVEL, $level + $high);
         $drops = [];
@@ -98,7 +100,7 @@ final class EquipmentDrops
                 if ($item['rarity'] === $rarity && $item['item_level'] >= max(1, $level + $low)
                     && $item['item_level'] <= $maxItemLevel && $item['minimum_level'] <= $level
                     && $item['slot'] === $slot) {
-                    if ($slot === 'weapon') {
+                    if ($slot === EquipmentSlot::Weapon->value) {
                         $curatedWeapons[$item['item_level']][$item['minimum_level']][$item['equipment_type']] = $item;
                     } else {
                         $group[$item['code']] = $item;
@@ -117,7 +119,7 @@ final class EquipmentDrops
                     }
                 }
             }
-            $levels = $difficulty === 'easy' && $level === Progression::MAX_LEVEL && $rarity === 'rare'
+            $levels = $difficulty === QuestDifficulty::Easy->value && $level === Progression::MAX_LEVEL && $rarity === 'rare'
                 ? [$itemLevel, $level]
                 : [$itemLevel];
             foreach ($levels as $dropLevel) {
@@ -178,14 +180,14 @@ final class EquipmentDrops
 
     private static function definition(EquipmentType $type, int $level, int $required, string $rarity, ?array $raid): array
     {
-        [$title, $slot] = match ($type) {
-            EquipmentType::Heavy => ['Plate', 'body'],
-            EquipmentType::Leather => ['Leathers', 'body'],
-            EquipmentType::Cloth => ['Robes', 'body'],
-            EquipmentType::Mail => ['Mail', 'body'],
-            EquipmentType::Charm => ['Seal', 'charm'],
-            EquipmentType::Signet, EquipmentType::Brooch, EquipmentType::Focus, EquipmentType::Reliquary => [ucfirst($type->value), 'charm'],
-            default => [ucfirst($type->value), 'weapon'],
+        $slot = $type->slot()->value;
+        $title = match ($type) {
+            EquipmentType::Heavy => 'Plate',
+            EquipmentType::Leather => 'Leathers',
+            EquipmentType::Cloth => 'Robes',
+            EquipmentType::Mail => 'Mail',
+            EquipmentType::Charm => 'Seal',
+            default => ucfirst($type->value),
         };
         $prefix = match ($rarity) {
             'common' => 'Trail',
@@ -212,7 +214,7 @@ final class EquipmentDrops
 
         return [
             'code' => $raid === null ? "gear-$level-$required-$rarity-{$type->value}" :
-                'raid-'.$raid['hall'].(str_ends_with($raid['code'], '-hard') ? '-hard' : '')."-$rarity-{$type->value}",
+                'raid-'.$raid['hall'].(DungeonMode::isHardCode($raid['code']) ? DungeonMode::HARD_CODE_SUFFIX : '')."-$rarity-{$type->value}",
             'name' => "$name $title",
             'raid_code' => $raid === null ? null : 'raid-'.$raid['code'],
             'equipment_type' => $type->value,
@@ -221,7 +223,7 @@ final class EquipmentDrops
             'minimum_level' => $required,
             'rarity' => $rarity,
             // Keep the current expedition rules playable until the combat ruleset switches.
-            'max_hp' => $slot === 'weapon' ? 0 : 2 + intdiv($level, 3),
+            'max_hp' => $slot === EquipmentSlot::Weapon->value ? 0 : 2 + intdiv($level, 3),
             'power' => intdiv($stats['weapon_damage'], 2),
             'armor' => intdiv($stats['defense'], 2),
         ];

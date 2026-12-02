@@ -1,11 +1,14 @@
 <?php
 
+use App\Actions\Documentation\PlayerDocuments;
+use App\Game\Inventory\EquipmentSlot;
 use App\Http\Controllers\AchievementController;
 use App\Http\Controllers\AdventurerController;
 use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\ExpeditionController;
+use App\Http\Controllers\GameNotificationController;
 use App\Http\Controllers\GuildController;
-use App\Http\Controllers\GuildNotificationController;
+use App\Http\Controllers\GuildNewsController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PartyController;
@@ -13,8 +16,6 @@ use App\Http\Controllers\QuestController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\WorkshopController;
-use App\Http\Controllers\GuildNewsController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app');
@@ -33,7 +34,7 @@ if (app()->isLocal()) {
     Route::view('/docs/{document}', 'app')
         ->whereIn('document', array_map(
             static fn (string $file): string => preg_quote($file, '#'),
-            array_keys(DocumentationController::DOCUMENT_PATHS),
+            array_keys(PlayerDocuments::DOCUMENTS),
         ))
         ->name('docs.show');
 }
@@ -50,11 +51,6 @@ Route::view('/adventurers', 'app');
 Route::view('/roster', 'app');
 Route::view('/inventory', 'app');
 Route::view('/workshop', 'app')->name('workshop');
-Route::get('/crafting', function (Request $request) {
-    $query = $request->getQueryString();
-
-    return redirect(route('workshop', absolute: false).($query === null ? '' : '?'.$query), 301);
-});
 Route::view('/recruitment', 'app');
 Route::view('/roster/{id}', 'app')->whereNumber('id');
 Route::view('/parties', 'app');
@@ -82,8 +78,8 @@ Route::prefix('api/v1')->group(function (): void {
         Route::get('/guild/achievements', [AchievementController::class, 'index']);
         Route::put('/guild/achievements/title', [AchievementController::class, 'selectTitle']);
         Route::get('/guild/activity', [GuildController::class, 'activity']);
-        Route::get('/guild/notifications', [GuildNotificationController::class, 'index']);
-        Route::put('/guild/notifications/read', [GuildNotificationController::class, 'markRead']);
+        Route::get('/guild/notifications', [GameNotificationController::class, 'index']);
+        Route::put('/guild/notifications/read', [GameNotificationController::class, 'markRead']);
         Route::get('/quests', [QuestController::class, 'index']);
         Route::get('/dungeon-raids', [QuestController::class, 'raids']);
         Route::get('/siege', [QuestController::class, 'siege']);
@@ -118,7 +114,7 @@ Route::prefix('api/v1')->group(function (): void {
         Route::put('/adventurers/{id}/equipment/{slot}', [InventoryController::class, 'equip'])->whereNumber('id');
         Route::get('/adventurers/{id}/equipment/{slot}/preview', [InventoryController::class, 'preview'])->whereNumber('id');
         Route::get('/adventurers/{id}/equipment/{slot}/options', [InventoryController::class, 'options'])
-            ->whereNumber('id')->whereIn('slot', ['weapon', 'body', 'charm']);
+            ->whereNumber('id')->whereIn('slot', EquipmentSlot::values());
         Route::delete('/adventurers/{id}/equipment/{slot}', [InventoryController::class, 'unequip'])->whereNumber('id');
         Route::get('/adventurers', [AdventurerController::class, 'index']);
         Route::post('/adventurers', [AdventurerController::class, 'store']);

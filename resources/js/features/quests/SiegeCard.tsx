@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom'
 import { EquipmentTooltip } from '../inventory/EquipmentTooltip'
 import { buttonClass, panelClass } from '../../shared/components/guildUi'
 import { raidPhaseLabel } from '../combat/raidPhaseLabel'
+import type { LineupStructure } from '../parties/partyApi'
 import type { Quest } from './questApi'
 import { durationLabel, itemLevelLabel } from './questLabels'
 
-const siegeWaves = [
+const siegeWaveTactics = [
   {
-    name: 'The Gate Watch',
     lanes: [
       [
         'Lanes 1–3 · Parties 1+2, 3+4, and 5+6',
@@ -16,7 +16,6 @@ const siegeWaves = [
     ],
   },
   {
-    name: 'The Siege Engines',
     lanes: [
       [
         'Lanes 1–6 · One party per lane',
@@ -25,7 +24,6 @@ const siegeWaves = [
     ],
   },
   {
-    name: 'The Iron Gatekeeper',
     lanes: [
       [
         'Shared fight · All parties',
@@ -34,7 +32,6 @@ const siegeWaves = [
     ],
   },
   {
-    name: 'The Three Bastions',
     lanes: [
       ['Lane 1 · Parties 1 and 2', 'The Bastion takes 20% less physical damage.'],
       ['Lane 2 · Parties 3 and 4', 'The Bastion takes 20% less magic damage.'],
@@ -43,7 +40,6 @@ const siegeWaves = [
     note: 'From Turn 4, each Bastion gains a shield each turn worth 10% of its Max HP per other surviving Bastion. Cleared parties reinforce the lowest-HP surviving Bastion on the next turn.',
   },
   {
-    name: 'The Crown Forgebinder',
     lanes: [
       [
         'Lanes 1–3 · Parties 1+2, 3+4, and 5+6',
@@ -56,7 +52,6 @@ const siegeWaves = [
     ],
   },
   {
-    name: 'The Hollow Guard',
     lanes: [
       [
         'Lanes 1–6 · One party per lane',
@@ -65,7 +60,6 @@ const siegeWaves = [
     ],
   },
   {
-    name: 'The Crown’s Twin Regents',
     lanes: [
       ['Lane 1 · Parties 1, 2, and 3', 'Defeat the first Regent.'],
       ['Lane 2 · Parties 4, 5, and 6', 'Defeat the second Regent.'],
@@ -73,7 +67,6 @@ const siegeWaves = [
     note: 'When one Regent falls, its parties reinforce the other lane on the next turn. Defeat the surviving Regent by the end of the second turn after the first falls, or the raid wipes.',
   },
   {
-    name: 'The Iron Sovereign',
     lanes: [
       [
         'Shared fight · All parties',
@@ -89,11 +82,13 @@ const siegeWaves = [
 
 export function SiegeCard({
   quest,
+  lineupStructure,
   activeId,
   canStart,
   onStart,
 }: {
   quest: Quest
+  lineupStructure: LineupStructure
   activeId?: string
   canStart: boolean
   onStart: () => void
@@ -116,36 +111,38 @@ export function SiegeCard({
         </div>
         <div>
           <dt className="text-stone-400">Raid Size</dt>
-          <dd>{quest.raid_size ?? 24} adventurers</dd>
+          <dd>{quest.raid_size} adventurers</dd>
         </div>
         <div>
           <dt className="text-stone-400">Lineup</dt>
-          <dd>6 parties of 4</dd>
+          <dd>
+            {lineupStructure.party_counts.siege} parties of {lineupStructure.slots_per_party}
+          </dd>
         </div>
       </dl>
       <section className="parchment-inset mt-3 px-3 py-2 text-sm">
         <h3 className="font-serif font-semibold">What to Expect</h3>
         <p className="mt-1">
-          Surviving adventurers recover 30% of their maximum HP and MP after each cleared wave. Fallen adventurers sit
-          out the rest of the Siege.
+          Surviving adventurers recover {quest.siege_recovery_percent}% of their maximum HP and MP after each cleared
+          wave. Fallen adventurers sit out the rest of the Siege.
         </p>
         <ol className="mt-2 divide-y divide-[var(--panel-divider)]">
-          {siegeWaves.map(({ name, lanes, note }, index) => (
+          {quest.siege_wave_names?.map((name, index, waves) => (
             <li key={name} className="py-2">
               <h4 className="font-semibold">
-                {raidPhaseLabel(index, siegeWaves.length)} &middot; {name}
+                {raidPhaseLabel(index, waves.length)} &middot; {name}
               </h4>
-              {lanes.map(([assignment, pressure]) => (
+              {siegeWaveTactics[index]?.lanes.map(([assignment, pressure]) => (
                 <p key={assignment} className="mt-1">
                   <strong>{assignment}</strong> &mdash; {pressure}
                 </p>
               ))}
-              {note && <p className="mt-1">{note}</p>}
-              {index === siegeWaves.length - 1 && (
+              {siegeWaveTactics[index]?.note && <p className="mt-1">{siegeWaveTactics[index].note}</p>}
+              {index === waves.length - 1 && (
                 <p className="mt-1">
-                  Enrage hits the entire raid from Turn {quest.enrage_round ?? 9}. Healing received drops to{' '}
-                  {quest.enrage_initial_healing ?? 25}% on the first pulse and zero on the next turn. If the encounter
-                  remains unresolved when Turn {quest.siege_wipe_turn ?? 12} begins, the entire raid wipes.
+                  Enrage hits the entire raid from Turn {quest.enrage_round}. Healing received drops to{' '}
+                  {quest.enrage_initial_healing}% on the first pulse and zero on the next turn. If the encounter remains
+                  unresolved when Turn {quest.siege_wipe_turn} begins, the entire raid wipes.
                 </p>
               )}
             </li>

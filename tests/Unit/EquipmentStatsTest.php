@@ -21,7 +21,7 @@ final class EquipmentStatsTest extends TestCase
         foreach (EquipmentType::cases() as $type) {
             $slot = match ($type) {
                 EquipmentType::Heavy, EquipmentType::Mail, EquipmentType::Leather, EquipmentType::Cloth => 'body',
-                default => in_array($type, EquipmentType::accessories(), true) ? 'charm' : 'weapon',
+                default => in_array($type, EquipmentType::accessories(), true) ? 'accessory' : 'weapon',
             };
             $epic = EquipmentStats::calculate(65, 'epic', $slot, $type, raid: true, itemCode: 'raid-30-epic-'.$type->value);
             $legendary = EquipmentStats::calculate(65, 'legendary', $slot, $type, raid: true, itemCode: 'raid-30-legendary-'.$type->value);
@@ -229,7 +229,7 @@ final class EquipmentStatsTest extends TestCase
 
     public function test_equipment_percentages_scale_attributes_and_stack_additively(): void
     {
-        $base = EquipmentStats::calculate(50, 'rare', 'charm', EquipmentType::Charm);
+        $base = EquipmentStats::calculate(50, 'rare', 'accessory', EquipmentType::Charm);
         $standard = CharacterAttributes::profile(AdventurerClass::Ranger, 50, [], [$base, $base]);
         $item = [...$base, 'percentages' => ['dex' => 10, 'crit' => 3, 'crit_damage' => 7, 'damage_reduction' => 20]];
         $boosted = CharacterAttributes::profile(AdventurerClass::Ranger, 50, [], [$item, $item]);
@@ -273,7 +273,7 @@ final class EquipmentStatsTest extends TestCase
             [$slot, $field] = match ($type) {
                 EquipmentType::Heavy, EquipmentType::Leather, EquipmentType::Cloth, EquipmentType::Mail => ['body', 'defense'],
                 EquipmentType::Charm, EquipmentType::Signet, EquipmentType::Brooch,
-                EquipmentType::Focus, EquipmentType::Reliquary => ['charm', 'max_hp'],
+                EquipmentType::Focus, EquipmentType::Reliquary => ['accessory', 'max_hp'],
                 default => ['weapon', 'weapon_damage'],
             };
             foreach (['common', 'uncommon', 'rare', 'epic'] as $rarity) {
@@ -309,8 +309,8 @@ final class EquipmentStatsTest extends TestCase
             $primary = CharacterAttributes::primary($type->classes()[0]);
             foreach ([[1, 'common'], [40, 'rare'], [50, 'epic'], [60, 'legendary']] as [$level, $rarity]) {
                 foreach ([[false, false], [false, true], [true, false]] as [$raid, $crafted]) {
-                    $special = EquipmentStats::calculate($level, $rarity, 'charm', $type, raid: $raid, crafted: $crafted);
-                    $shared = EquipmentStats::calculate($level, $rarity, 'charm', EquipmentType::Charm, raid: $raid, crafted: $crafted, charmFocus: $primary);
+                    $special = EquipmentStats::calculate($level, $rarity, 'accessory', $type, raid: $raid, crafted: $crafted);
+                    $shared = EquipmentStats::calculate($level, $rarity, 'accessory', EquipmentType::Charm, raid: $raid, crafted: $crafted, charmFocus: $primary);
                     $this->assertGreaterThan($shared['attributes'][$primary] ?? 0, $special['attributes'][$primary]);
                     $this->assertGreaterThan(array_sum($shared['attributes']), array_sum($special['attributes']));
                     $this->assertSame($shared['max_hp'], $special['max_hp']);

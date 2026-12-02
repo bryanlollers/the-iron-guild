@@ -7,6 +7,7 @@ use App\Game\Inventory\EquipmentDrops;
 use App\Game\Inventory\EquipmentStats;
 use App\Game\Inventory\SiegeEquipment;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\QuestDifficulty;
 use App\Game\SiegeCatalog;
 use App\Game\WorldCatalog;
 use Illuminate\Database\Seeder;
@@ -31,7 +32,7 @@ class QuestCatalogSeeder extends Seeder
         foreach (WorldCatalog::read('quests') as $entry) {
             $materialDrops = $entry['material_drops'];
             foreach (array_diff(WorkshopCatalog::questMaterials($entry['suggested_level'], $entry['difficulty']), array_column($materialDrops, 'code')) as $code) {
-                $materialDrops[] = ['code' => $code, 'min' => 1, 'max' => $entry['difficulty'] === 'hard' ? 3 : 2];
+                $materialDrops[] = ['code' => $code, 'min' => 1, 'max' => $entry['difficulty'] === QuestDifficulty::Hard->value ? 3 : 2];
             }
             $loot = [
                 'version' => 2,
@@ -97,20 +98,20 @@ class QuestCatalogSeeder extends Seeder
     private function questDuration(int $level, string $difficulty): int
     {
         $minutes = match (true) {
-            $level <= 3  => [1, 2, 5],
-            $level <= 6  => [3, 5, 10],
+            $level <= 3 => [1, 2, 5],
+            $level <= 6 => [3, 5, 10],
             $level <= 10 => [5, 10, 15],
             $level <= 20 => [15, 30, 45],
             $level <= 30 => [30, 45, 60],
             $level <= 40 => [45, 60, 90],
             $level <= 50 => [60, 90, 120],
-            default      => [75, 120, 180],
+            default => [75, 120, 180],
         };
 
         $index = match ($difficulty) {
-            'easy' => 0,
-            'normal' => 1,
-            'hard' => 2,
+            QuestDifficulty::Easy->value => 0,
+            QuestDifficulty::Normal->value => 1,
+            QuestDifficulty::Hard->value => 2,
         };
 
         return $minutes[$index] * 60;

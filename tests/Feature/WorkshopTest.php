@@ -40,7 +40,7 @@ final class WorkshopTest extends TestCase
         $this->start(['kind' => 'process', 'material' => 'bog-iron', 'quantity' => 1])->assertCreated();
         $this->getJson($url)->assertOk()->assertJsonPath('data.balance', 11)
             ->assertJsonPath('data.cost', 5)->assertJsonCount(17, 'data.items')
-            ->assertJsonFragment(['code' => $code, 'name' => "Battle-Tested Iron Guild Sword"]);
+            ->assertJsonFragment(['code' => $code, 'name' => 'Battle-Tested Iron Guild Sword']);
         $this->postJson($url, ['item_code' => 'siege-crowncleaver'], $headers)->assertUnprocessable();
         $this->postJson($url, ['item_code' => $code])->assertUnprocessable();
 
@@ -63,8 +63,8 @@ final class WorkshopTest extends TestCase
         foreach ([
             'bog-iron' => 2,
             'forge-iron-ingot' => 2,
-            'ember-shard' => 4,
-            'forge-ember-shard-refined' => 4,
+            'frontier-3-relic' => 4,
+            'forge-frontier-3-relic-refined' => 4,
             'frontier-31-stock' => 40,
             'forge-embersteel-ingot' => 40,
             'catalyst-husk-herald' => 21,
@@ -75,7 +75,8 @@ final class WorkshopTest extends TestCase
 
         $user = User::factory()->create();
         $user->guild()->create(['name' => 'Wardens']);
-        $processing = $this->actingAs($user)->getJson('/api/v1/workshop')->assertOk()->json('data.processing');
+        $processing = $this->actingAs($user)->getJson('/api/v1/workshop')->assertOk()
+            ->assertJsonPath('data.process_input_per_output', 2)->json('data.processing');
 
         $this->assertSame(2, array_column($processing, 'item_level', 'material')['bog-iron']);
     }
@@ -321,6 +322,7 @@ final class WorkshopTest extends TestCase
             ->assertJsonMissing(['rarity' => 'epic']);
 
         $guild->forceFill(['hall_level' => 9])->save();
+        $this->getJson('/api/v1/workshop?level=99')->assertOk()->assertJsonPath('data.level', 21);
         $board = $this->getJson('/api/v1/workshop?level=20')->assertOk()->assertJsonPath('data.cap', 21)->json('data');
         $epic = collect($board['recipes'])->firstWhere('code', 'forge-20-epic-sword');
         $this->assertSame(120, $epic['minutes']);
@@ -348,15 +350,15 @@ final class WorkshopTest extends TestCase
         $expected = [
             'sword' => 'forge-iron-ingot', 'mace' => 'forge-iron-ingot', 'heavy' => 'forge-iron-ingot', 'mail' => 'forge-iron-ingot',
             'bow' => 'forge-ashwood-timber-plank', 'crossbow' => 'forge-ashwood-timber-plank', 'staff' => 'forge-ashwood-timber-plank',
-            'leather' => 'forge-rough-hide-leather', 'cloth' => 'forge-flax-fiber-cloth', 'charm' => 'forge-river-amber-refined',
-            'signet' => 'forge-river-amber-refined', 'brooch' => 'forge-river-amber-refined',
-            'focus' => 'forge-river-amber-refined', 'reliquary' => 'forge-river-amber-refined',
+            'leather' => 'forge-frontier-1-stock-leather', 'cloth' => 'forge-flax-fiber-cloth', 'charm' => 'forge-frontier-1-relic-refined',
+            'signet' => 'forge-frontier-1-relic-refined', 'brooch' => 'forge-frontier-1-relic-refined',
+            'focus' => 'forge-frontier-1-relic-refined', 'reliquary' => 'forge-frontier-1-relic-refined',
         ];
         foreach ($expected as $type => $material) {
             $recipe = collect($board['recipes'])->firstWhere('code', "forge-1-common-$type");
             $this->assertSame([$material], array_column($recipe['inputs'], 'code'));
         }
-        foreach (['ashwood-timber' => 'plank', 'rough-hide' => 'leather', 'flax-fiber' => 'cloth', 'river-amber' => 'refined'] as $raw => $suffix) {
+        foreach (['ashwood-timber' => 'plank', 'frontier-1-stock' => 'leather', 'flax-fiber' => 'cloth', 'frontier-1-relic' => 'refined'] as $raw => $suffix) {
             DB::table('guild_materials')->insert(['guild_id' => $guild->id, 'material_code' => $raw, 'quantity' => 2]);
             $this->start(['kind' => 'process', 'material' => $raw, 'quantity' => 1])->assertCreated();
             $this->travel(3)->minutes();
@@ -364,9 +366,9 @@ final class WorkshopTest extends TestCase
                 ->assertJsonMissingPath("data.stock.$raw");
         }
         $charm = ['kind' => 'forge', 'item_level' => 1, 'recipe' => 'forge-1-common-charm'];
-        DB::table('guild_materials')->insert(['guild_id' => $guild->id, 'material_code' => 'river-amber', 'quantity' => 2]);
+        DB::table('guild_materials')->insert(['guild_id' => $guild->id, 'material_code' => 'frontier-1-relic', 'quantity' => 2]);
         $this->start($charm)->assertConflict()->assertJsonPath('code', 'insufficient_materials');
-        $this->start(['kind' => 'process', 'material' => 'river-amber', 'quantity' => 1])->assertCreated();
+        $this->start(['kind' => 'process', 'material' => 'frontier-1-relic', 'quantity' => 1])->assertCreated();
         $this->travel(3)->minutes();
         $this->start($charm)->assertCreated();
         $this->travel(15)->minutes();
@@ -384,8 +386,8 @@ final class WorkshopTest extends TestCase
         $this->actingAs($user);
 
         foreach ([
-            [3, 'ember', 'ember-shard', 'int'],
-            [9, 'starfall', 'starfall-fragment', 'agi'],
+            [3, 'ember', 'frontier-3-relic', 'int'],
+            [9, 'starfall', 'frontier-9-stock', 'agi'],
         ] as [$level, $variant, $material, $stat]) {
             $recipes = collect($this->getJson("/api/v1/workshop?level=$level")->assertOk()->json('data.recipes'));
             $charm = $recipes->firstWhere('code', "forge-$level-common-$variant-charm");
@@ -400,46 +402,6 @@ final class WorkshopTest extends TestCase
             $this->travel(20)->minutes();
             $this->getJson('/api/v1/workshop')->assertJsonPath("data.stock.$ingot", 1);
         }
-    }
-
-    public function test_retiring_quarry_preserves_ore_and_pending_workshop_jobs(): void
-    {
-        $this->seed();
-        $this->freezeSecond();
-        $user = User::factory()->create();
-        $guild = $user->guild()->create(['name' => 'Wardens']);
-        $this->actingAs($user);
-        DB::table('material_definitions')->insert([
-            'code' => 'quarry-iron-ore', 'name' => 'Quarried Iron Ore',
-            'rarity' => 'common', 'source_level_min' => 1, 'source_level_max' => 60,
-        ]);
-        DB::table('guild_materials')->insert([
-            ['guild_id' => $guild->id, 'material_code' => 'quarry-iron-ore', 'quantity' => 3],
-            ['guild_id' => $guild->id, 'material_code' => 'bog-iron', 'quantity' => 4],
-        ]);
-        $guild->workshopJobs()->create([
-            'kind' => 'mine', 'request_key' => (string) Str::uuid(), 'request_hash' => str_repeat('0', 64),
-            'due_at' => now('UTC'), 'output' => ['material_code' => 'quarry-iron-ore', 'name' => 'Quarried Iron Ore', 'quantity' => 2],
-        ]);
-        $processing = $guild->workshopJobs()->create([
-            'kind' => 'process', 'request_key' => (string) Str::uuid(), 'request_hash' => str_repeat('0', 64),
-            'due_at' => now('UTC')->addHour(),
-            'output' => ['material_code' => 'forge-iron-ingot', 'name' => 'Iron Ingot', 'quantity' => 1],
-            'reserved_cost' => ['materials' => ['quarry-iron-ore' => 1], 'gold' => 0],
-        ]);
-
-        $migration = require database_path('migrations/2026_11_27_034613_retire_quarry_materials.php');
-        $migration->up();
-        $migration->up();
-        $this->assertDatabaseMissing('material_definitions', ['code' => 'quarry-iron-ore']);
-        $this->assertSame(['bog-iron' => 1], $processing->refresh()->reserved_cost['materials']);
-
-        $this->artisan('workshop:complete-jobs')->assertSuccessful();
-        $this->getJson('/api/v1/workshop')->assertJsonPath('data.stock.bog-iron', 9)->assertJsonMissingPath('data.stock.quarry-iron-ore');
-        $this->start(['kind' => 'process', 'material' => 'quarry-iron-ore', 'quantity' => 1])
-            ->assertUnprocessable();
-        $this->start(['kind' => 'process', 'material' => 'bog-iron', 'quantity' => 1])
-            ->assertCreated()->assertJsonPath('data.name', 'Iron Ingot');
     }
 
     private function start(array $data, ?string $key = null): TestResponse

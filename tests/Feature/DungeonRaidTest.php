@@ -62,6 +62,26 @@ class DungeonRaidTest extends TestCase
             ->assertJsonPath('data.0.suggested_level', 60);
     }
 
+    public function test_saving_a_raid_group_completes_a_due_hall_upgrade_first(): void
+    {
+        $this->seed();
+        $user = User::factory()->create();
+        $guild = $user->guild()->create(['name' => 'Wardens']);
+        $this->actingAs($user);
+        $guild->forceFill(['hall_level' => 2, 'hall_upgrade_due_at' => now()->subMinute()])->save();
+        $first = $guild->adventurers()->create(['name' => 'Ari', 'class_code' => 'ranger']);
+        $second = $guild->adventurers()->create(['name' => 'Iona', 'class_code' => 'mage']);
+
+        $this->postJson('/api/v1/parties', [
+            'kind' => 'raid', 'name' => 'Belfry Wardens', 'second_formation_type' => 'standard', 'first_party_size' => 1,
+            'member_ids' => [(string) $first->id, (string) $second->id],
+        ])->assertCreated();
+
+        $guild->refresh();
+        $this->assertSame(3, $guild->hall_level);
+        $this->assertNull($guild->hall_upgrade_due_at);
+    }
+
     public function test_every_third_hall_level_unlocks_one_raid_matching_its_highest_hard_quest(): void
     {
         $this->seed();
@@ -197,7 +217,9 @@ class DungeonRaidTest extends TestCase
 
         $this->getJson('/api/v1/parties')->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/parties?kind=raid')->assertJsonPath('data.0.kind', 'raid');
-        $dispatch('cellar-sweep')->assertUnprocessable()->assertJsonValidationErrors('party_id');
+        $this->getJson('/api/v1/dungeon-raids')->assertOk()
+            ->assertJsonPath("data.0.party_issues.$party", 'Choose a split raid group with four members in each party.');
+        $dispatch('frontier-1-easy')->assertUnprocessable()->assertJsonValidationErrors('party_id');
         $dispatch('raid-bellkeeper')->assertUnprocessable()->assertJsonValidationErrors('party_id');
         $dispatch('raid-slag-foreman')->assertConflict()->assertJsonPath('code', 'raid_locked');
         $dispatch('raid-bellkeeper-hard')->assertConflict()->assertJsonPath('code', 'raid_locked');
@@ -213,8 +235,16 @@ class DungeonRaidTest extends TestCase
         $this->getJson('/api/v1/parties?kind=raid')->assertOk()
             ->assertJsonPath('data.0.members.0.combat_power', $power)
             ->assertJsonPath('data.0.total_combat_power', $totalPower);
+        $this->getJson('/api/v1/dungeon-raids')->assertOk()->assertJsonPath('data.0.party_issues', [(int) $party => null]);
+        $legacyGroup->members()->updateExistingPivot($members[7], ['slot' => 9]);
+        $this->getJson('/api/v1/dungeon-raids')->assertOk()
+            ->assertJsonPath("data.0.party_issues.$party", 'Choose a split raid group with four members in each party.');
+        $dispatch('raid-bellkeeper')->assertUnprocessable()->assertJsonValidationErrors('party_id');
+        $legacyGroup->members()->updateExistingPivot($members[7], ['slot' => 8]);
         $last = $guild->adventurers()->findOrFail(end($members));
         $last->forceFill(['xp' => Progression::xpForLevel(9)])->save();
+        $this->getJson('/api/v1/dungeon-raids')->assertOk()
+            ->assertJsonPath("data.0.party_issues.$party", 'Dungeon raids require exactly 8 adventurers at level 10 or higher.');
         $dispatch('raid-bellkeeper')->assertUnprocessable()->assertJsonValidationErrors('party_id');
         $last->forceFill(['xp' => Progression::xpForLevel(10)])->save();
 
@@ -231,7 +261,7 @@ class DungeonRaidTest extends TestCase
         $id = $dispatch('raid-bellkeeper', true)->assertCreated()->assertJsonPath('data.swapped_lanes', true)->assertJsonPath('data.is_raid', true)->json('data.id');
         $overlap = $this->postJson('/api/v1/parties', ['name' => 'Quest Scouts', 'member_ids' => [$members[0]]])
             ->assertCreated()->json('data.id');
-        $this->postJson('/api/v1/expeditions', ['party_id' => $overlap, 'quest_code' => 'cellar-sweep'], [
+        $this->postJson('/api/v1/expeditions', ['party_id' => $overlap, 'quest_code' => 'frontier-1-easy'], [
             'Idempotency-Key' => (string) Str::uuid(),
         ])->assertConflict()->assertJsonPath('code', 'members_on_expedition');
         $this->getJson("/api/v1/adventurers/{$last->id}")->assertJsonPath('data.busy', true);
@@ -242,15 +272,20 @@ class DungeonRaidTest extends TestCase
         $this->assertSame($members[4], $expedition->input_snapshot['members'][0]['id']);
         $this->assertSame($members[0], $expedition->input_snapshot['members'][4]['id']);
         $this->assertRaidAttackBonus('raid-bellkeeper', $expedition->input_snapshot, 2);
-        $expedition->forceFill(['seed' => hash('sha256', 'battle')])->save();
+        $snapshot = $expedition->input_snapshot;
+        $snapshot['lane_plan']['lanes'] = ['West Passage', 'East Passage'];
+        $expedition->forceFill(['seed' => hash('sha256', 'battle'), 'input_snapshot' => $snapshot])->save();
         $this->travel(Quest::findOrFail('raid-bellkeeper')->duration_seconds)->seconds();
         $settlement = app(SettleExpedition::class);
         $settlement->handle((int) $id);
         $settlement->handle((int) $id);
 
+        $this->getJson("/api/v1/expeditions/$id")->assertOk()
+            ->assertJsonPath('data.lanes', ['West Passage', 'East Passage']);
+
         $result = $this->getJson("/api/v1/expeditions/$id/journal")->assertOk()
             ->assertJsonPath('data.outcome', 'victory')
-            ->assertJsonPath('data.rewards.gold', 1520)
+            ->assertJsonPath('data.rewards.gold', 5860)
             ->assertJsonPath('data.rewards.loot.equipment.rarity', 'rare')
             ->assertJsonPath('data.rewards.loot.equipment.item_level', 16)
             ->assertJsonPath('data.rewards.loot.equipment.raid_code', 'raid-bellkeeper')
@@ -344,6 +379,15 @@ class DungeonRaidTest extends TestCase
             }
         }
         $guild->forceFill(['research_ranks' => ['speed' => 1]])->save();
+        $this->getJson('/api/v1/guild')->assertOk()
+            ->assertJsonPath('data.hall.formations.0.slot_bonuses', [null, null, null, null])
+            ->assertJsonPath('data.hall.formations.1', [
+                'type' => 'shield_wall', 'required_rank' => 1, 'unlocked' => true, 'slot_bonuses' => [
+                    ['stat' => 'damage_reduction', 'percent' => 10], ['stat' => 'damage_reduction', 'percent' => 5],
+                    ['stat' => 'attack', 'percent' => 5], ['stat' => 'attack', 'percent' => 5],
+                ],
+            ])
+            ->assertJsonPath('data.hall.formations.3.unlocked', false);
         $formations = [
             'name' => 'Belfry Raid', 'member_ids' => $members, 'formation_type' => 'shield_wall',
             'second_formation_type' => 'assault', 'first_party_size' => 4,

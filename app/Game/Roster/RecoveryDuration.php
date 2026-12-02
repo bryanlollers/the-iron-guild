@@ -10,11 +10,11 @@ final class RecoveryDuration
 
     public static function baseMinutes(int $level): int
     {
-        $level = max(1, min(60, $level));
+        $level = max(1, min(Progression::MAX_LEVEL, $level));
 
         return (int) round(
             self::MIN_MINUTES
-            + ($level - 1) * (self::MAX_MINUTES - self::MIN_MINUTES) / 59
+            + ($level - 1) * (self::MAX_MINUTES - self::MIN_MINUTES) / (Progression::MAX_LEVEL - 1)
         );
     }
 

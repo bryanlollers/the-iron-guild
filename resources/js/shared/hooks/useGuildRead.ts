@@ -59,7 +59,7 @@ export function useGuildRead<T>(load: (signal: AbortSignal) => Promise<T>, { kee
 
   return {
     data: result.data,
-    error: result.error,
+    error: result.completedRequest === request ? result.error : '',
     loading: result.completedRequest !== request,
     retry,
   }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Expeditions\ListExpeditions;
 use App\Models\Expedition;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -13,14 +14,12 @@ class ExpeditionPageRequest extends RosterPageRequest
         return parent::rules() + ['status' => ['sometimes', 'required', Rule::in([Expedition::PENDING, Expedition::COMPLETED])]];
     }
 
-    public function orderColumn(): string
-    {
-        return $this->input('status') === Expedition::COMPLETED ? 'completion_order' : 'started_at';
-    }
-
     protected function validCursorFields(array $fields): bool
     {
+        $status = $this->input('status');
+        $orderColumn = ListExpeditions::orderColumn(is_string($status) ? $status : null);
+
         return parent::validCursorFields($fields)
-            && Validator::make($fields, [$this->orderColumn() => ['required', 'date_format:Y-m-d H:i:s.u,Y-m-d H:i:s']])->passes();
+            && Validator::make($fields, [$orderColumn => ['required', 'date_format:Y-m-d H:i:s.u,Y-m-d H:i:s']])->passes();
     }
 }

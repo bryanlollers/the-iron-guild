@@ -6,12 +6,18 @@ use App\Game\Combat\CombatRules;
 use App\Game\Guild\GuildHall;
 use App\Game\Inventory\EquipmentDrops;
 use App\Game\Inventory\WorkshopCatalog;
+use App\Game\Roster\PartyKind;
 
 final class DungeonCatalog
 {
     private const int MAX_DURATION_MINUTES = 360;
 
     public const array LANE_NAMES = ['Lane 1', 'Lane 2'];
+
+    /** A dungeon raid fields two parties of four. */
+    public const int RAID_SIZE = PartyKind::RAID_PARTIES * PartyKind::SLOTS_PER_PARTY;
+
+    public const int RAID_PARTY_SIZE = PartyKind::SLOTS_PER_PARTY;
 
     private const array LANE_PRESSURE = [[true, false], [false, false]];
 
@@ -22,7 +28,7 @@ final class DungeonCatalog
         $hardLevels = [];
         $hardQuestsByLevel = [];
         foreach ($quests as $quest) {
-            if ($quest['difficulty'] === 'hard') {
+            if ($quest['difficulty'] === QuestDifficulty::Hard->value) {
                 $level = $quest['suggested_level'];
                 $hall = GuildHall::requiredLevelForQuest($level);
                 $hardLevels[$hall] = max($hardLevels[$hall] ?? 0, $level);
@@ -56,17 +62,17 @@ final class DungeonCatalog
 
             $title = $boss['dungeon'];
             $duration = match (true) {
-                $hall <= 6  => 120 * 60,
+                $hall <= 6 => 120 * 60,
                 $hall <= 12 => 150 * 60,
                 $hall <= 18 => 180 * 60,
                 $hall <= 24 => 210 * 60,
-                default     => 240 * 60,
+                default => 240 * 60,
             };
             $referenceQuest = $hardQuestsByLevel[$level];
             $durationRatio = $duration / $referenceQuest['duration_seconds'];
             $rows[] = [
                 'code' => 'raid-'.$boss['code'], 'title' => $title, 'briefing' => $boss['briefing'],
-                'raid_hall_level' => $hall, 'suggested_level' => $level, 'difficulty' => 'hard',
+                'raid_hall_level' => $hall, 'suggested_level' => $level, 'difficulty' => QuestDifficulty::Hard->value,
                 'duration_seconds' => $duration,
                 'victory_gold' => self::victoryGold($referenceQuest, $duration, 0.95),
                 'victory_xp_per_member' => max(180 + 22 * $level, (int) round($referenceQuest['victory_xp_per_member'] * $durationRatio * 0.20)),
@@ -80,14 +86,14 @@ final class DungeonCatalog
             ];
             if (in_array($hall, $raidUnlockLevels, true)) {
                 $normal = $rows[array_key_last($rows)];
-                $hardBoss = [...$boss, 'code' => $boss['code'].'-hard', 'gear_prefix' => $boss['gear_prefix'].' Ascendant'];
+                $hardBoss = [...$boss, 'code' => DungeonMode::hardCode($boss['code']), 'gear_prefix' => $boss['gear_prefix'].' Ascendant'];
                 $hardWeights = ['epic' => 75, 'legendary' => 25];
                 $hardGear = EquipmentDrops::forRaid(60, $hardWeights, $hardBoss, $items)['equipment'];
                 $hardDuration = self::MAX_DURATION_MINUTES * 60;
                 $hardGoldRate = 1.10 + 0.15 * ($hall - $firstRaidHall) / max(1, $lastRaidHall - $firstRaidHall);
                 $rows[] = [
                     ...$normal,
-                    'code' => $normal['code'].'-hard',
+                    'code' => DungeonMode::hardCode($normal['code']),
                     'title' => $title.' (Hard)',
                     'suggested_level' => 60,
                     'duration_seconds' => $hardDuration,
@@ -129,7 +135,7 @@ final class DungeonCatalog
         if ($turnBased) {
             $layout['objective']['deadline'] = match (true) {
                 $code === 'raid-bellkeeper-hard' => 8,
-                str_ends_with($code, '-hard') => 7,
+                DungeonMode::isHardCode($code) => 7,
                 default => 6,
             };
             $layout['objective']['failure'] = str_replace(['rounds', 'round'], ['turns', 'turn'], $layout['objective']['failure']);
@@ -163,6 +169,16 @@ final class DungeonCatalog
         $layout['objective']['lane'] = self::OBJECTIVE_LANE;
 
         return [...$layout, 'lanes' => self::LANE_NAMES, 'pressure' => self::LANE_PRESSURE, 'seed_namespace' => $boss];
+    }
+
+    /** The turn-based lane waves for a dungeon raid, built from its stored enemy formation. */
+    public static function raidWaves(string $code, array $enemyFormation, int $suggestedLevel, bool $hard): array
+    {
+        $waves = array_map(static fn (array $wave): array => CombatRules::enemyFormation(
+            $wave, $suggestedLevel, QuestDifficulty::Normal->value, $code, turnBased: true,
+        ), $enemyFormation);
+
+        return self::laneWaves($waves, self::laneLayout($code, true), $hard, turnBased: true, suggestedLevel: $suggestedLevel);
     }
 
     public static function laneWaves(array $waves, array $layout, bool $hard, bool $turnBased = false, ?int $suggestedLevel = null): array

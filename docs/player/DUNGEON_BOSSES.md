@@ -10,16 +10,16 @@ Gold and XP are base rewards before research and any adventurer payout. Normal g
 
 | Dungeon | Normal region band | Hall | Normal level | Normal duration | Hard duration | Normal gold | Hard gold | Normal XP/member |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| The Sunken Belfry | Crownfall Heights | 3 | 10 | 1:49:00 | 6:00:00 | 1520 | 37860 | 400 |
-| The Buried Forge | Fenward | 6 | 15 | 2:14:00 | 6:00:00 | 7100 | 38430 | 1444 |
-| The Hollow Granary | Glassmere | 9 | 21 | 2:44:00 | 6:00:00 | 9520 | 39000 | 1846 |
-| The White Ossuary | Glassmere | 12 | 26 | 3:09:00 | 6:00:00 | 11760 | 39580 | 2203 |
-| The Veiled Theatre | Ember March | 15 | 32 | 3:39:00 | 6:00:00 | 14740 | 40150 | 2658 |
-| The Copper Tribunal | Ember March | 18 | 37 | 4:04:00 | 6:00:00 | 17440 | 40730 | 3060 |
-| The Split Orchard | Frostgate | 21 | 43 | 4:35:00 | 6:00:00 | 21050 | 41300 | 3582 |
-| The Silken Vault | Frostgate | 24 | 48 | 5:00:00 | 6:00:00 | 24220 | 41870 | 4028 |
-| The Basalt Court | Starfall Reach | 27 | 54 | 5:30:00 | 6:00:00 | 28310 | 42450 | 4590 |
-| The Iron Sepulchre | Starfall Reach | 30 | 60 | 6:00:00 | 6:00:00 | 32700 | 43020 | 5181 |
+| The Sunken Belfry | Crownfall Heights | 3 | 10 | 2:00:00 | 6:00:00 | 5860 | 37860 | 1245 |
+| The Buried Forge | Fenward | 6 | 15 | 2:00:00 | 6:00:00 | 6360 | 38430 | 1293 |
+| The Hollow Granary | Glassmere | 9 | 21 | 2:30:00 | 6:00:00 | 8710 | 39000 | 1688 |
+| The White Ossuary | Glassmere | 12 | 26 | 2:30:00 | 6:00:00 | 9340 | 39580 | 1749 |
+| The Veiled Theatre | Ember March | 15 | 32 | 3:00:00 | 6:00:00 | 12110 | 40150 | 2185 |
+| The Copper Tribunal | Ember March | 18 | 37 | 3:00:00 | 6:00:00 | 12870 | 40730 | 2258 |
+| The Split Orchard | Frostgate | 21 | 43 | 3:30:00 | 6:00:00 | 16070 | 41300 | 2735 |
+| The Silken Vault | Frostgate | 24 | 48 | 3:30:00 | 6:00:00 | 16950 | 41870 | 2820 |
+| The Basalt Court | Starfall Reach | 27 | 54 | 4:00:00 | 6:00:00 | 20590 | 42450 | 3338 |
+| The Iron Sepulchre | Starfall Reach | 30 | 60 | 4:00:00 | 6:00:00 | 21800 | 43020 | 3454 |
 
 
 ## Areas and bosses

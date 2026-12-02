@@ -8,18 +8,10 @@ final class ResearchCatalog
 
     public const RANK_II_HALL_LEVEL = 15;
 
-    private const ATTRIBUTE_PROJECTS = ['str', 'vit', 'dex', 'int', 'agi'];
-
     private const RANK_TERMS = [
         1 => ['gold' => 2200, 'seconds' => 21600],
         2 => ['gold' => 11500, 'seconds' => 43200],
         3 => ['gold' => 32000, 'seconds' => 86400],
-    ];
-
-    private const RETIRED_BASE_GOLD = [
-        'hall_gold' => 7000,
-        'capacity' => 14000,
-        'hard_gold' => 20400,
     ];
 
     public const PROJECTS = [
@@ -45,6 +37,12 @@ final class ResearchCatalog
         'raid_time' => ['Siege Logistics', '% shorter dungeon raids', [5, 10, 15]],
     ];
 
+    /** The highest rank any research project can reach. */
+    public static function maxRank(): int
+    {
+        return array_key_last(self::RANK_TERMS);
+    }
+
     public static function rank(string $code, int $rank): array
     {
         [, , $effects] = self::PROJECTS[$code];
@@ -59,29 +57,6 @@ final class ResearchCatalog
             ...self::RANK_TERMS[$rank],
             'effect' => $effects[$rank - 1],
         ];
-    }
-
-    public static function currentCode(string $code): string
-    {
-        return in_array($code, self::ATTRIBUTE_PROJECTS, true) ? 'attributes' : $code;
-    }
-
-    public static function currentRanks(array $ranks): array
-    {
-        $current = [];
-        foreach ($ranks as $code => $rank) {
-            $code = self::currentCode($code);
-            if (isset(self::PROJECTS[$code])) {
-                $current[$code] = max($current[$code] ?? 0, $rank);
-            }
-        }
-
-        return $current;
-    }
-
-    public static function retiredRefund(string $code, int $rank): int
-    {
-        return intdiv((self::RETIRED_BASE_GOLD[$code] ?? 0) * ($rank + 1), 2);
     }
 
     public static function adjust(int $value, int $percent): int

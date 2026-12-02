@@ -20,6 +20,12 @@ final class EquipmentStats
         'legendary' => [125, 190, 3],
     ];
 
+    /** @return list<string> Equipment rarities from lowest to highest. */
+    public static function rarities(): array
+    {
+        return array_keys(self::RARITIES);
+    }
+
     public static function rarity(string $rarity, int $level, int $requiredLevel, bool $raid = false): string
     {
         $eligible = $requiredLevel === Progression::MAX_LEVEL
@@ -120,7 +126,7 @@ final class EquipmentStats
         $hp = match ($slot) {
             // Count the levels where Defense stayed flat, so every armor tier gains a bonus.
             'body' => $level - 1 - ($defense - intdiv(23 * $armorWeight * $strength, 50000)),
-            'charm', 'accessory' => $level,
+            EquipmentSlot::Accessory->value => $level,
             default => 0,
         };
 

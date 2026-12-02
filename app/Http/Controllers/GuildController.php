@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Guild\ListGuildActivity;
 use App\Actions\Guild\UpgradeHall;
 use App\Http\Requests\RosterPageRequest;
+use App\Http\Resources\GuildActivityResource;
 use App\Http\Resources\GuildResource;
 use App\Http\Resources\RosterPage;
-use App\Models\GuildActivity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,19 +17,13 @@ class GuildController extends Controller
     {
         $guild = $upgrade->completeDue($request->user()->guild()->firstOrFail());
 
-        return (new GuildResource($guild->loadCount('adventurers')))->response()->setStatusCode(200);
+        return (new GuildResource($guild->loadSummary()))->response()->setStatusCode(200);
     }
 
-    public function activity(RosterPageRequest $request, UpgradeHall $upgrade): JsonResponse
+    public function activity(RosterPageRequest $request, ListGuildActivity $activity): JsonResponse
     {
-        $guild = $upgrade->completeDue($request->user()->guild()->firstOrFail());
-        $page = $guild->activities()->orderByDesc('id')->cursorPaginate($request->pageSize(), cursor: $request->pageCursor());
+        $page = $activity->handle($request->user()->guild()->firstOrFail(), $request->pageSize(), $request->pageCursor());
 
-        return RosterPage::response($page, $page->getCollection()->map(static fn (GuildActivity $activity): array => [
-            'id' => (string) $activity->id,
-            'kind' => $activity->kind,
-            'description' => $activity->description,
-            'occurred_at' => $activity->created_at->toISOString(),
-        ]));
+        return RosterPage::response($page, GuildActivityResource::collection($page->items()));
     }
 }

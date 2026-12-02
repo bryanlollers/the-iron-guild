@@ -3,7 +3,7 @@ import { formatGold } from '../../shared/utils/goldFormat'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { Guild } from '../guild/guildTypes'
-import { formationNames } from '../parties/partyApi'
+import { formationNames } from '../combat/formations'
 import { expeditionApi, type Expedition } from './expeditionApi'
 import { buttonClass, linkClass, panelClass, ReadState } from '../../shared/components/guildUi'
 import { FormationList } from '../parties/FormationList'
@@ -148,7 +148,10 @@ function Journal({ expedition }: { expedition: Expedition }) {
       <section className={panelClass}>
         <h2 className="panel-heading">{data.rewards.cleared_waves ? 'Siege Results' : 'Rewards'}</h2>
         {data.rewards.cleared_waves ? (
-          <p className="mt-2 text-stone-300">{data.rewards.cleared_waves.length} / 8 areas cleared</p>
+          <p className="mt-2 text-stone-300">
+            {data.rewards.cleared_waves.length}
+            {data.combatants.waves ? ` / ${data.combatants.waves.length}` : ''} areas cleared
+          </p>
         ) : (
           <p className="mt-2 text-stone-300">
             {data.rewards.adventurer_pay
@@ -228,6 +231,7 @@ export function ExpeditionScreen({ id, onGuildChanged }: { id: string; onGuildCh
       : !fromLog && expedition?.is_raid
         ? 'Back to Dungeon Raids'
         : 'Back to Expedition Logs'
+  const secondFormation = expedition?.second_formation_type
   const pending = expedition?.status === 'pending'
   const clock = useServerClock(pending)
   const deadline = expedition ? Date.parse(expedition.due_at) : 0
@@ -331,7 +335,7 @@ export function ExpeditionScreen({ id, onGuildChanged }: { id: string; onGuildCh
                   </section>
                 ))}
               </div>
-            ) : expedition.second_formation_type ? (
+            ) : secondFormation ? (
               <div className="mt-3 grid gap-4 lg:grid-cols-2">
                 {[0, 4].map((start) => (
                   <section key={start} className="expedition-lane min-w-0">
@@ -340,7 +344,7 @@ export function ExpeditionScreen({ id, onGuildChanged }: { id: string; onGuildCh
                       {(start === 0) !== Boolean(expedition.swapped_lanes) ? 'A' : 'B'}
                     </h2>
                     <p className="text-sm text-stone-300">
-                      {start === 0 ? formationName : formationNames[expedition.second_formation_type!]} Formation
+                      {start === 0 ? formationName : formationNames[secondFormation]} Formation
                     </p>
                     <FormationList
                       members={expedition.members

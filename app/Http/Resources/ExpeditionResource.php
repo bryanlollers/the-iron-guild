@@ -2,9 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Game\Combat\CombatPower;
 use App\Game\Combat\CombatSimulator;
-use App\Game\DungeonCatalog;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,7 +18,7 @@ class ExpeditionResource extends JsonResource
                 'name' => $member['name'],
                 'class_code' => $member['class_code'] ?? null,
                 'level' => $member['combat']['level'] ?? null,
-                'combat_power' => CombatPower::fromExpeditionSnapshot($member),
+                'combat_power' => isset($member['combat_power']) ? (int) $member['combat_power'] : null,
             ];
         }
 
@@ -30,7 +28,7 @@ class ExpeditionResource extends JsonResource
             'party_name' => $this->input_snapshot['party_name'],
             'formation_type' => $this->input_snapshot['formation_type'] ?? 'standard',
             ...array_intersect_key($this->input_snapshot, array_flip(['second_formation_type', 'swapped_lanes', 'siege_formations'])),
-            ...isset($this->input_snapshot['lane_plan']) ? ['lanes' => DungeonCatalog::LANE_NAMES] : [],
+            ...isset($this->input_snapshot['lane_plan']['lanes']) ? ['lanes' => $this->input_snapshot['lane_plan']['lanes']] : [],
             'members' => $members,
             'quest_code' => $this->quest_code,
             'quest_title' => $this->input_snapshot['quest_title'],

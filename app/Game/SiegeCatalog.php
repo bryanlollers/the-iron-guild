@@ -3,17 +3,23 @@
 namespace App\Game;
 
 use App\Game\Guild\GuildHall;
+use App\Game\Roster\PartyKind;
 use App\Game\Roster\Progression;
 
 final class SiegeCatalog
 {
     public const CODE = 'raid-iron-crown-siege';
 
-    public const SIZE = 24;
+    public const SIZE = PartyKind::SIEGE_PARTIES * PartyKind::SLOTS_PER_PARTY;
 
     public const ENRAGE_TURN = 9;
 
+    /** Percentage of healing the raid still receives on the Iron Sovereign's enrage turn. */
+    public const ENRAGE_INITIAL_HEALING = 25;
+
     public const WIPE_TURN = 12;
+
+    public const WAVE_RECOVERY_PERCENT = 30;
 
     public const WAVE_NAMES = [
         'The Gate Watch', 'The Siege Engines', 'The Iron Gatekeeper', 'The Three Bastions',
@@ -47,7 +53,7 @@ final class SiegeCatalog
             'briefing' => 'Muster six parties to conquer the Iron Crown, the former stronghold of the old kingdom. Overcome its defenders and defeat the Iron Sovereign.',
             'raid_hall_level' => GuildHall::MAX_LEVEL,
             'suggested_level' => Progression::MAX_LEVEL,
-            'difficulty' => 'hard',
+            'difficulty' => QuestDifficulty::Hard->value,
             'duration_seconds' => 12 * 3600,
             'victory_gold' => 0,
             'victory_xp_per_member' => 0,
