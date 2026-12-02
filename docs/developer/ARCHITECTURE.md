@@ -1,51 +1,145 @@
 # Architecture
 
+How The Iron Guild is built and who owns what. Standards are in [BEST_PRACTICES.md](../../BEST_PRACTICES.md); rules are in [AGENTS.md](../../AGENTS.md). Keep this document current: an outdated architecture doc is a defect.
+
 ## Runtime
 
-Build one Laravel modular monolith backed by MySQL, with Redis for queue transport. Run the HTTP application, queue worker and scheduler from the same application image in Docker Compose alongside MySQL and Redis. Persist MySQL in a named volume. Use configurable secrets and health checks. Serve Vite-built React, TypeScript and Tailwind assets from the same origin as Laravel. In development, open the Laravel URL and let Vite serve the hot-reloaded assets. API requests stay on Laravel's origin. Use Laravel's web middleware and session guard for the same-origin API, with Sanctum's CSRF cookie endpoint and Laravel session rotation. Store sessions in MySQL so Redis queue downtime does not invalidate sign-in.
+One Laravel modular monolith with a same-origin React SPA.
 
-## Module responsibilities
+| Service | Role |
+|---|---|
+| `app` | `php artisan serve` on port 8000 (bound to 127.0.0.1); serves the Blade shell, Vite assets, and `/api/v1` |
+| `worker` | `queue:work redis --timeout=30 --tries=3 --backoff=5` |
+| `scheduler` | `schedule:work` (minute sweeps) |
+| `migrate` | Runs `migrate --force` once, then exits; other app services wait for it |
+| `mysql` 8.4 | Durable state (named volume `mysql-data`); also sessions and cache |
+| `redis` 7.4 | Queue transport only |
 
-| Module | Responsibility |
-| --- | --- |
-| Accounts | Registration, authentication and session lifecycle |
-| Guild | Guild provisioning, gold balance, Hall and roster capacity |
-| Roster | Recruiting, class definitions, stat growth and XP |
-| Parties | Ordered lineups and dispatch eligibility |
-| Inventory | Item catalog, loot instances and equipment swaps |
-| Expeditions | Quest catalog, dispatch, recovery, settlement and history |
-| Combat | Pure versioned simulation and journal rendering from immutable inputs |
+`app`, `worker`, `scheduler`, and `migrate` share the `iron-guild:local` image (multi-stage: Node build of the assets, then PHP 8.5 CLI, running as `www-data`). Sessions live in MySQL, so a Redis outage doesn't sign anyone out. Authentication uses Laravel's web session guard with Sanctum CSRF; all API routes run on the web middleware stack.
 
-Controllers accept HTTP requests, delegate input shape to Form Requests and ownership to policies, call application actions, and return API Resources. Actions coordinate rules and Eloquent persistence, with transactions owned by the action coordinating the workflow. Expedition settlement calls reward operations inside its transaction. Queue handlers and recovery invoke the same settlement path. Combat has no database, queue or clock dependency. Keep Eloquent queries near the module that owns the data and use focused query objects when reads become complex.
+## Modules
 
-## Expedition lifecycle and recovery
+| Module | Backend | Owns |
+|---|---|---|
+| Accounts | `Actions/Accounts`, `SessionController` | Registration (creates the user and guild), login and logout, password reset |
+| Guild | `Actions/Guild`, `Game/Guild`, `Models/Guild` | Gold, Hall levels and upgrades (`GuildHall`, `UpgradeHall`), research (`ResearchCatalog`, `ManageResearch`), achievements and titles, notifications, activity feed, guild news |
+| Roster | `Actions/Roster`, `Game/Roster` | Classes, attributes and growth, traits, XP and levels (`Progression`), recovery time, recruitment board (offers, refresh, locks, special recruits), dismissal |
+| Parties | `Actions/Parties`, `Game/Roster/PartyKind` | Saved lineups by kind (`quest`, `raid`, `siege`): quest parties, raid groups (2 × 4 with a second formation), siege groups (6 × 4 with per-party formations) |
+| Inventory | `Actions/Inventory`, `Game/Inventory` | Item definitions, equipment slots (`EquipmentSlot`: weapon, body, charm), stats and types, drops and quest loot, equip, unequip, auto-equip, salvage, inventory listing, gear-source lookup, **material balances (`MaterialStash`, the only writer of `guild_materials`)** |
+| Workshop | `Actions/Workshop`, `Game/Inventory/WorkshopCatalog` | Material processing and forging queue, material-source lookup, Iron Crown Sigil exchange |
+| World & content | `Game/WorldCatalog`, `FrontierCatalog`, `DungeonCatalog`, `SiegeCatalog`, `database/data/*.json`, `QuestCatalogSeeder` | Regions, 180 quests, 10 dungeons (Normal/Hard, lane layouts, bosses), Siege of the Iron Crown |
+| Expeditions | `Actions/Expeditions`, `Jobs/ResolveExpedition`, `RecoverExpeditions` | Dispatch, settlement, rewards, recovery sweep, journals and replays |
+| Combat | `Game/Combat` | Pure deterministic simulation (`CombatSimulator`, `SiegeBattle`), rules, class and opening skills, targeting, formations, Combat Power, journal rendering, replay export |
 
-Quests and dungeon raids use turn-based combat. Dispatch saves the ruleset version. The settlement worker supports version 12 for quests and version 13 for raids. Completed journals from earlier versions remain readable. The order is fixed at the start of each numbered turn, and each living combatant has one action. Speed-based readiness and delay effects carry into the next turn. Dungeon raids use the [lane deadlines and boss enrage baseline](../player/DUNGEON_BOSSES.md#turn-based-raid-balancing-baseline).
+Each module's `app/Game` classes and data files are the authoritative source for its rules. Other modules call them; they don't copy them.
 
-1. Dispatch checks ownership and party eligibility under a guild row lock, resolves idempotent retries, creates an immutable snapshot and seed, and computes due_at from the server's UTC time plus quest duration. It rejects duplicate destinations and any adventurer already on an expedition, then commits the pending row and the pointer to the next expedition due together. After commit, attempt to enqueue a delayed settlement job keyed by expedition ID. If publishing fails, log the error and return the committed expedition.
-2. Settlement reads the pending snapshot and checks authoritative UTC time against due_at. An early or duplicate job may return immediately. Simulate outside a transaction. Two workers may compute the same result.
-3. Settlement locks the guild row then the expedition row, rechecks status and due time, and atomically writes the journal, XP, gold, loot, terminal state and the refreshed pointer to the next pending expedition. A completed row makes subsequent jobs no-ops. An exception rolls back all settlement effects.
-4. Run a scheduler sweep once per minute. Scan due pending rows in pages ordered by due_at and ID, then enqueue them immediately. Resume from the beginning on the next sweep. Duplicates are safe. Use bounded batches that paginate through eligible rows and isolate per-row publish errors. MySQL's pending rows serve as the durable recovery record after a process crash, missed enqueue, queue loss or exhausted retries.
-5. Configure a 30-second worker timeout, 90-second queue retry visibility and three attempts per job with backoff of 5 and 30 seconds. Retry unresolved rows through later sweeps. Log exceptions with expedition ID and log a warning when the oldest pending expedition is more than five minutes overdue. Investigate persistent errors and replay by expedition ID after repair. Affected expeditions remain pending and retain their locks until a successful settlement. A deploy must keep supported rulesets executable until all their in-flight rows settle. Keep replay fixtures for older versions.
+## Request path
 
-## SPA routes and screens
+`routes/web.php` → Form Request → Controller → Action → `app/Game` + Eloquent → API Resource.
 
-| Route | Screen and primary actions |
-| --- | --- |
-| /login, /register | Authenticate or create a guild |
-| /guild | Overview with gold, Hall level, roster capacity, total roster CP, and ongoing activities |
-| /adventurers | Browse hired adventurers by class and descending current CP |
-| /adventurers?tab=recruitment | Compare recruitment candidates and hire by offer |
-| /roster/:id | Inspect stats and XP, equip or unequip items |
-| /parties | Create and browse saved parties |
-| /parties/:id | Edit ordered slots, view locked state, delete idle party |
-| /contract-board | Browse Quests, Dungeon Raids, and Expedition Logs |
-| /contract-board?tab=expeditions | Active expeditions and paginated history |
-| /expeditions/:id | Countdown, processing state and completed journal with rewards |
-| /expeditions/:id/replay | Standalone replay viewer for journals with recorded replay data |
-| /docs | Local-only Markdown reader that keeps the selected document in browser history state |
-| /inventory | Browse stash and equipped items |
-| /workshop | Process materials, craft equipment, and manage waiting jobs |
-| /guild/hall | Hall upgrades, Research, and Achievements |
+- Controllers are thin. Mutations go through workflow Actions; non-trivial reads go through read Actions (`ListInventory`, `ListDungeonRaids`, `FindGearSources`, `FindMaterialSources`, `FindEquipmentOptions`).
+- Closed sets come from `app/Game` enums, including route constraints (e.g. `whereIn('slot', EquipmentSlot::values())`).
 
-Redirect unauthenticated users to login and authenticated users from guest screens to /guild. React uses `resources/js/main.tsx` as its entry point. The `app` directory owns routing and the shell, `features` owns domain screens and endpoints, and `shared` owns the HTTP client, reusable UI, layouts, utilities, and hooks. Laravel renders the Blade app shell. Documentation and replay load as separate frontend chunks. Unknown web routes return a themed HTTP 404. Keep form state local. Display loading, empty, error and locked states with keyboard-accessible controls. Derive countdowns from due_at and the server-time response header. Poll active expedition status every five seconds while visible, refetch on focus and on countdown expiry, and show processing until the server confirms completion. Invalidate guild, roster, inventory and expedition queries on completion. Render journal text as escaped plain text.
+- Every authenticated endpoint is in the `auth:web` group. Ownership is enforced by loading resources through the user's guild (foreign IDs → 404). There are currently no Policies.
+- Game-state conflicts throw `GuildConflict` → `409 {message, code}`. Validation → `422 {message, code: validation_failed, errors}`. Other errors map to `{message, code}` (`bootstrap/app.php`).
+- `ApiHeaders` adds `Cache-Control: no-store` and `X-Server-Time` to every API response.
+- Mutations that may be retried (dispatch, workshop jobs, sigil exchange) take a client idempotency key and store a request hash.
+
+## Expedition lifecycle
+
+Quests, dungeon raids, and the siege all go through one dispatch → settle pipeline. Combat is turn-based: initiative is fixed at the start of each turn, each living combatant acts once, and speed readiness and delays carry over.
+
+**Rulesets** (stored per expedition in `ruleset_version`):
+
+| Version | Constant | Used for |
+|---|---|---|
+| 12 | `REPLAY_VERSION` | Quests |
+| 13 | `MARKED_STRIKE_VERSION` | Dungeon raids (lanes, objectives, marked strike) |
+| 14 | `SIEGE_VERSION` | Siege waves |
+
+Settlement accepts only these versions. A ruleset can be retired only after no pending expeditions use it. The migration `require_completed_legacy_expeditions` blocks deployment while older pending rows exist. Completed journals and replays from any version stay readable: `CombatSimulator::modelName()` still labels journals from versions 8–11 as turn-based.
+
+**Development-data conversions.** Retired identifiers are converted once by migration rather than translated at runtime, for example:
+
+- `2026_12_02_000000_remove_legacy_compatibility_data`: the `accessory` slot becomes `charm`, the `legacy_eligibility` column is dropped, `/crafting` notification links are rewritten, and retired research projects are merged or refunded;
+- `2026_12_02_000001_rename_ten_strong_achievement`: `ten-strong` becomes `eight-strong`.
+
+These data rewrites are not reversible.
+
+**Steps:**
+
+1. **Dispatch** (`DispatchExpedition`): inside a transaction with the guild row locked, it:
+   - resolves idempotent retries by `dispatch_key`;
+   - completes any due Hall upgrade;
+   - validates the quest, unlock level, party kind and shape, member availability and recovery, and that no expedition is already active for this destination;
+   - freezes `input_snapshot` (members' combat profiles, formations, enemies or waves, rewards, research modifiers) and a random 32-byte seed;
+   - sets `due_at` from server UTC.
+
+   After commit, `PublishExpedition` enqueues `ResolveExpedition` delayed to `due_at`, rounded up to the next whole second. A failed enqueue is logged; the pending row remains for recovery.
+2. **Simulate** (`SettleExpedition`): returns immediately if the expedition is missing, not pending, or not yet due. It then simulates from the snapshot and seed outside any transaction, and renders the journal and replay.
+3. **Settle**: locks the guild, then the expedition, and rechecks that it is due. It then:
+   - completes due Hall upgrades;
+   - awards XP (capped by Hall level), recovery timers for fallen members, gold minus adventurer pay, loot, materials, and siege loot or sigils;
+   - writes the journal and replay and marks the expedition completed;
+   - updates the guild's next-expedition pointer, activity, notifications, and achievements.
+
+   All of this is one transaction (3 attempts). A completed row turns duplicate jobs into no-ops.
+4. **Recover**: `expeditions:recover` runs every minute, re-enqueues all due pending rows (cursor pages of 100, ordered by `due_at, id`), and logs a warning when the oldest is more than 5 minutes overdue. Duplicate jobs are harmless.
+5. **Retry policy**: job timeout 30 s, 3 tries, backoff 5 s / 30 s, Redis visibility 90 s. When retries run out, the job logs and leaves the row pending for the next sweep.
+
+## Scheduled tasks
+
+| Command | Every | Purpose |
+|---|---|---|
+| `expeditions:recover` | minute | Re-enqueue overdue expeditions |
+| `hall:complete-upgrades` | minute | Finish due Hall construction |
+| `workshop:complete-jobs` | minute | Finish due processing and forging jobs |
+| `research:complete` | minute | Finish due research |
+
+Each sweep calls its module's Action (`completeDue`), so the logic runs in only one place.
+
+## Frontend
+
+```text
+resources/js/
+├── main.tsx            entry
+├── app/                AppRoot (lazy Replay and Docs chunks), App shell, AppRoutes, LostTrail (404), SiteFooter
+├── features/           achievements, adventurers, auth, battle-replay, combat, documentation,
+│                       expeditions, guild, inventory, notifications, parties, quests,
+│                       recruitment, research, workshop
+└── shared/             api (request/ApiError), components, hooks (serverClock,
+                        useGuildRead, useGuildPagination), layouts (GuildPage), utils
+```
+
+Dependencies flow `app → features → shared` only. Each feature owns its `*Api.ts` endpoints and types.
+
+### Routes
+
+| Route | Screen |
+|---|---|
+| `/login`, `/register`, `/forgot-password`, `/reset-password/:token` | Guest auth screens |
+| `/guild` | Overview: gold, Hall, roster capacity and CP, active timers, activity |
+| `/adventurers` (`?tab=recruitment`) | Roster by class and CP; recruitment board |
+| `/roster/:id` | Adventurer details: stats, XP, traits, skills, equipment, recovery |
+| `/parties`, `/parties/:id` | Saved parties, raid groups, siege groups; slot and formation editing |
+| `/contract-board` (tabs: quests, raids, expeditions) | Quests, dungeon raids, siege, active and past expeditions |
+| `/expeditions/:id` | Countdown → processing → journal with rewards |
+| `/expeditions/:id/replay` | Standalone replay viewer (lazy) |
+| `/inventory` | Equipment and materials, salvage, auto-equip, gear sources |
+| `/workshop` | Processing and forging queue, sigil exchange |
+| `/guild/hall` | Hall upgrades, research |
+| `/achievements` | Achievements and titles |
+| `/docs`, `/docs/:document` | Local-only player guides and changelog (lazy) |
+
+Redirects: `/` → `/guild` or `/login`; `/roster` → `/adventurers`; `/recruitment` → recruitment tab; `/quests` and `/dungeon-raids` → contract board tabs. Unknown routes show `LostTrail`. Every SPA path must also exist in `routes/web.php`.
+
+### Client behavior
+
+- Guests are redirected to `/login`; signed-in users on guest screens go to `/guild`.
+- Countdowns use `due_at` plus the `X-Server-Time` clock offset. The client polls active expeditions while visible, refetches on focus and when a countdown expires, and shows "processing" until the server confirms completion.
+- Server data loads through `useGuildRead` and `useGuildPagination`, which handle cancellation, stale-response protection, and cursor pagination. Background refreshes keep local state.
+- Journal text renders as escaped plain text.
+
+## Related references
+
+[API](API.md) · [Database](DATABASE.md) · [Local deployment](LOCAL_DEPLOYMENT.md) · [Contributing](CONTRIBUTING.md) · [Combat & stats](../player/COMBAT_AND_STATS.md) · [Dungeon bosses](../player/DUNGEON_BOSSES.md) · [Endgame](../planning/ENDGAME.md)

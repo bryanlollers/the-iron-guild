@@ -7,7 +7,6 @@
 .phpunit.result.cache
 opencode.json
 /.codex/
-/.agents/
 /.cursor/
 /.idea
 /.nova
