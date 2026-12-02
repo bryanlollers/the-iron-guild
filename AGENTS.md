@@ -72,6 +72,7 @@ The project is pre-production. Prefer the correct design over compatibility with
 ## 7. Scope
 
 - Implement only what was requested; inspect related code freely.
+- Do not add UI elements or functions (buttons, controls, panels, messages, interactions) that the task or an approved backlog item does not name. Reviews and fixes stay within their findings; if a fix appears to need new UI, ask first.
 - Record unrelated findings (backlog or report) without fixing them.
 - Preserve uncommitted user changes.
 - Fix root causes. Never hide defects with hardcoded exceptions, unnecessary fallbacks, suppressed errors, disabled validation, duplicated logic, or temporary workarounds.
