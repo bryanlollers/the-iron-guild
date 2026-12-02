@@ -210,7 +210,13 @@ export function QuestBoard({
   }
 
   const tabs = (
-    <ContractBoardTabs tab={mode} hallLevel={guild.hall.level} maxHallLevel={guild.hall.max_level} {...notifications} />
+    <ContractBoardTabs
+      tab={mode}
+      hallLevel={guild.hall.level}
+      maxHallLevel={guild.hall.max_level}
+      raidUnlockLevel={guild.hall.raid_unlock_level}
+      {...notifications}
+    />
   )
   if (siege && !hardUnlocked)
     return (
@@ -219,11 +225,11 @@ export function QuestBoard({
         <p className={panelClass}>Siege unlocks at Guild Hall level {guild.hall.max_level}.</p>
       </GuildPage>
     )
-  if (raid && guild.hall.level < 3)
+  if (raid && guild.hall.level < guild.hall.raid_unlock_level)
     return (
       <GuildPage title="Contract Board" art="raids">
         {tabs}
-        <p className={panelClass}>Dungeon Raids unlock at Guild Hall level 3.</p>
+        <p className={panelClass}>Dungeon Raids unlock at Guild Hall level {guild.hall.raid_unlock_level}.</p>
       </GuildPage>
     )
 

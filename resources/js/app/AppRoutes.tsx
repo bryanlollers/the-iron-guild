@@ -82,6 +82,7 @@ function ContractBoardRoute({
           tab="expeditions"
           hallLevel={guild.hall.level}
           maxHallLevel={guild.hall.max_level}
+          raidUnlockLevel={guild.hall.raid_unlock_level}
           {...navigation}
         />
         <ExpeditionHistory activeExpeditions={guild.active_expeditions} />
@@ -212,6 +213,7 @@ export function AppRoutes({
             <PartiesScreen
               hallLevel={session.guild.hall.level}
               maxHallLevel={session.guild.hall.max_level}
+              raidUnlockLevel={session.guild.hall.raid_unlock_level}
               guildFormations={session.guild.hall.formations}
             />
           ) : (

@@ -70,6 +70,7 @@ class Guild extends Model
         return [
             'level' => $hall->level,
             'max_level' => GuildHall::MAX_LEVEL,
+            'raid_unlock_level' => GuildHall::RAID_UNLOCK_LEVEL,
             'roster_capacity' => $this->rosterCapacity(),
             'advanced_formations_unlocked' => $drillsRank > 0,
             'formation_drills_rank' => $drillsRank,

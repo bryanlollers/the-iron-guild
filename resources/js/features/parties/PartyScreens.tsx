@@ -352,14 +352,16 @@ function PartyForm({
 export function PartiesScreen({
   hallLevel,
   maxHallLevel,
+  raidUnlockLevel,
   guildFormations,
 }: {
   hallLevel: number
   maxHallLevel: number
+  raidUnlockLevel: number
   guildFormations: Formation[]
 }) {
   const [params] = useSearchParams()
-  const raidsUnlocked = hallLevel >= 3
+  const raidsUnlocked = hallLevel >= raidUnlockLevel
   const siegeUnlocked = hallLevel >= maxHallLevel
   const requested = params.get('kind')
   let kind: PartyKind = 'quest'
@@ -377,7 +379,7 @@ export function PartiesScreen({
             Raid Groups
           </Link>
         ) : (
-          <Tooltip locked description="Unlocks at Guild Hall level 3.">
+          <Tooltip locked description={`Unlocks at Guild Hall level ${raidUnlockLevel}.`}>
             Raid Groups
           </Tooltip>
         )}

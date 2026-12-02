@@ -20,6 +20,7 @@ export interface Guild {
   hall: {
     level: number
     max_level: number
+    raid_unlock_level: number
     roster_capacity: number
     upgrade_in_progress: { target_level: number; due_at: string } | null
     research_in_progress: { name: string; rank: number; due_at: string; duration_seconds: number } | null
