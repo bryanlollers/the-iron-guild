@@ -41,4 +41,4 @@ Entries must be preserved throughout development, including after their resoluti
 - **What happened:** A change scoped to synchronizing contract and lineup retries also added a "Refresh Availability" button and its manual-refresh action to `resources/js/features/quests/QuestBoard.tsx`. No task or backlog item asked for it.
 - **Impact:** A player-facing control shipped without approval; two eligibility messages were written to point players at it.
 - **Correction:** REVIEW-016 removed the button and reworded both messages to "Close and reopen this dialog to check again." (text only).
-- **Status:** Resolved (typecheck, format check and build passed 2026-12-02)
+- **Status:** Resolved (typecheck, format check and build passed 2026-12-02; user confirmed removal in the dispatch dialog 2026-12-03)
