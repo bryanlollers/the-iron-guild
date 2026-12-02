@@ -90,7 +90,6 @@ export function QuestBoard({
     loadingMore,
     hasMore,
     loadMore,
-    retry: retryParties,
     refresh: refreshParties,
   } = useGuildPagination(loadParties, `${partyKind}:${guild.hall.level}:${activeExpeditionKey}`)
 
@@ -157,6 +156,11 @@ export function QuestBoard({
     !isRecovering(selectedParty, now) &&
     !lineupIssue(selectedParty, dispatchQuest)
 
+  function refreshAvailability() {
+    retryContracts()
+    refreshParties()
+  }
+
   function chooseParty(quest: Quest) {
     const firstEligible = parties?.find(
       (party) => !isAway(party) && !isRecovering(party, now) && !lineupIssue(party, quest),
@@ -166,8 +170,7 @@ export function QuestBoard({
     setSwapLanes(false)
     setFailure('')
     setDispatchQuestCode(quest.code)
-    retryContracts()
-    refreshParties()
+    refreshAvailability()
     dialog.current?.showModal()
   }
 
@@ -201,8 +204,7 @@ export function QuestBoard({
       })
     } catch (error) {
       setFailure(messageFor(error))
-      retryContracts()
-      refreshParties()
+      refreshAvailability()
       onGuildChanged()
     } finally {
       setDispatching(false)
@@ -498,7 +500,7 @@ export function QuestBoard({
               className={fieldClass + ' mt-1 block'}
               value={selected}
               onChange={(event) => setSelected(event.target.value)}
-              disabled={dispatching}
+              disabled={dispatching || loading || Boolean(error)}
             >
               <option value="">Choose a {partyName.toLowerCase()}</option>
               {parties?.map((party) => {
@@ -594,14 +596,21 @@ export function QuestBoard({
             </p>
           )}
 
-          {contractError && <ReadState error={contractError} retry={retryContracts} />}
-          {partyError && <ReadState error={partyError} retry={retryParties} />}
+          {error && <ReadState error={error} retry={refreshAvailability} />}
           {failure && (
             <p role="alert" className="text-red-300">
               {failure}
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={loading || dispatching}
+              onClick={refreshAvailability}
+            >
+              Refresh Availability
+            </button>
             <button
               type="button"
               className={buttonClass}
