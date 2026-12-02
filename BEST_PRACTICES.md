@@ -149,6 +149,7 @@ Run only when the task authorizes them.
 
 ## 18. Pre-completion checklist
 
+- [ ] Every governing document AGENTS.md §1 requires for this change was read.
 - [ ] Responsibilities are in their owning layer and module; authoritative sources are reused.
 - [ ] No duplicate formulas, parallel implementations or speculative abstractions.
 - [ ] Transactions, lock order, rechecks and idempotency preserve the invariants.

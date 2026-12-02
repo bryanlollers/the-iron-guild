@@ -4,15 +4,20 @@ Rules for every agent, subagent and skill on The Iron Guild, in any tool or mode
 
 ## 1. Required reading
 
-Read before any task, in proportion to its size and risk:
+**Always**, before any task: this file and [WORKFLOW.md](./WORKFLOW.md) (task lifecycle, finding classification, status reporting).
 
-- [WORKFLOW.md](./WORKFLOW.md): task lifecycle, finding classification, status reporting
-- [BEST_PRACTICES.md](./BEST_PRACTICES.md): technical standards
-- [docs/developer/ARCHITECTURE.md](docs/developer/ARCHITECTURE.md): module ownership
-- `.agents/skills/*`: the domain skill for the files being changed (WORKFLOW.md §8)
-- [.agents/harness/README.md](.agents/harness/README.md): session continuity
+**When the task needs it**, before that work starts:
 
-If one is missing, stop the affected work and report it.
+| Document | Read when |
+|---|---|
+| [BEST_PRACTICES.md](./BEST_PRACTICES.md) | Writing, changing or reviewing code, tests, migrations or configuration |
+| [docs/developer/ARCHITECTURE.md](docs/developer/ARCHITECTURE.md) | Touching more than one module, changing a flow or contract, or unsure which module owns something |
+| `.agents/skills/*` | Changing files in that skill's domain (WORKFLOW.md §8) |
+| [.agents/harness/README.md](.agents/harness/README.md) | Starting, checkpointing, resuming or handing over a task |
+
+Read each document you need in full; never substitute a summary or checkpoint. When unsure whether one applies, read it. If a needed document is missing, stop the affected work and report it.
+
+State your choice in one line at the start of each task: the documents read, and any conditional document skipped with the reason (e.g. "Skipped: ARCHITECTURE.md (single module, no contract change)").
 
 ## 2. Priority and authorization
 
@@ -60,7 +65,7 @@ An approved revamp: build the target in the authoritative source, remove what it
 
 ## 8. Governing files
 
-Protected: `AGENTS.md`, `BEST_PRACTICES.md`, `WORKFLOW.md`, `VIOLATIONS.md`, `docs/developer/ARCHITECTURE.md`, `.agents/**`, and agent configuration (`opencode.json`, `boost.json`). Exception: `.agents/harness/state/` and `.agents/harness/checkpoints/` are working records that agents update during their tasks.
+Protected: `AGENTS.md`, `BEST_PRACTICES.md`, `WORKFLOW.md`, `VIOLATIONS.md`, `.agents/**`, and agent configuration (`opencode.json`, `boost.json`). Exception: `.agents/harness/state/` and `.agents/harness/checkpoints/` are working records that agents update during their tasks.
 
 - Don't create, edit, rename, move or delete them without authorization, or reword, shorten or sync them during unrelated work.
 - When an edit is authorized: read the whole file, change only what was approved, check for conflicts, and show the diff.

@@ -16,7 +16,7 @@ Read `AGENTS.md`, `BEST_PRACTICES.md`, `WORKFLOW.md`, `docs/developer/CONTRIBUTI
 | Writes | Requires specific authorization (governing or canon files) |
 |---|---|
 | `docs/player/**` | `AGENTS.md`, `BEST_PRACTICES.md`, `WORKFLOW.md`, `VIOLATIONS.md`, `.agents/**` |
-| `docs/developer/API.md`, `DATABASE.md`, `LOCAL_DEPLOYMENT.md` | `docs/developer/ARCHITECTURE.md` |
+| `docs/developer/API.md`, `DATABASE.md`, `LOCAL_DEPLOYMENT.md`, `ARCHITECTURE.md` (records approved structure; ownership changes need AGENTS.md §3 approval) | |
 | `CHANGELOG.md` (release entries only, per CONTRIBUTING) | `docs/planning/BASE_GAME_LORE.md` |
 | `README.md` | Narrative text inside catalogs (`database/data/*_text.json`) — edit with game-systems-specialist |
 
@@ -25,6 +25,7 @@ Read `AGENTS.md`, `BEST_PRACTICES.md`, `WORKFLOW.md`, `docs/developer/CONTRIBUTI
 - A mechanic, catalog, reward or UI flow changed and player guides must match.
 - An endpoint, response or error code changed (`API.md`).
 - A migration changed the schema (`DATABASE.md`).
+- Modules, flows, scheduled tasks, frontend structure or routes changed (`ARCHITECTURE.md`).
 - A release is being cut (changelog entry, release notes).
 - Checking quest briefings, boss text or player docs against lore canon.
 

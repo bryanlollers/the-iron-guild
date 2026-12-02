@@ -69,7 +69,7 @@ Implemented ≠ verified ≠ accepted. Deferred testing doesn't block implementa
 | `game-systems-specialist` | `app/Game/**`, `database/data/**`, catalog seeders |
 | `backend-specialist` | `app/Actions`, `Http`, `Models`, `Jobs`, `Console`, `routes`, `config`, `database/migrations` |
 | `frontend-specialist` | `resources/**`, Vite and TypeScript config |
-| `docs-lore-specialist` | `docs/player/**`, `API.md`, `DATABASE.md`, `LOCAL_DEPLOYMENT.md`, `CHANGELOG.md`, `README.md` |
+| `docs-lore-specialist` | `docs/player/**`, `ARCHITECTURE.md`, `API.md`, `DATABASE.md`, `LOCAL_DEPLOYMENT.md`, `CHANGELOG.md`, `README.md` |
 | `reviewer` | Nothing (read-only): analysis, independent review, authorized test runs (Verification Mode) |
 
 The session agent works one domain at a time with the owning skill; no orchestrator. Specialists use Refactor Mode for refactors. Skills supplement this workflow and grant no permissions.

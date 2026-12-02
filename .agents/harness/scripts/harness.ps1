@@ -260,7 +260,7 @@ switch ($Command) {
 
     'recover' {
         $state = Read-State
-        Write-Host '1. Read the required governing documents in full (AGENTS.md section 1) before acting.'
+        Write-Host '1. Read the governing documents AGENTS.md section 1 requires for this task (in full) before acting.'
         if ($null -eq $state -or $null -eq $state.task_id) {
             Write-Host '2. No active task in the harness state. Check BACKLOG.md for an In progress task and its checkpoint.'
             break

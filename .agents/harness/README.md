@@ -28,7 +28,7 @@ When a task finishes, set `task_id` to `null` and keep its checkpoint until the 
 
 Load in order, stopping once the next step is covered:
 
-1. Required governing documents (AGENTS.md §1), in full; never substitute a summary or checkpoint.
+1. The governing documents AGENTS.md §1 requires for this task, in full; never substitute a summary or checkpoint.
 2. The task's BACKLOG.md entry.
 3. Its checkpoint.
 4. The domain skill named in the state.
@@ -40,9 +40,11 @@ Don't reload recorded investigations, unrelated files, inactive skills or past c
 
 Update the checkpoint and state after a meaningful unit of work, before switching domains (with the handoff section), before widening an investigation substantially, after resolving a significant finding, before stopping at an authorization boundary, before ending or handing over a session, and when the tool shows context running low. Context exhaustion can't be relied on, so the other triggers are mandatory. Keep updates short: replace stale content instead of appending.
 
+A task may skip the harness when all of these hold: it fits in one session, stays in one domain, needs no authorization stop partway through, and changes only a few files. If any of these stops being true (the session may end, the task widens, or it reaches an authorization boundary), start the harness with `init` and write a checkpoint before continuing.
+
 ## Recovery
 
-1. Read the required governing documents (AGENTS.md §1).
+1. Read the governing documents AGENTS.md §1 requires for this task.
 2. Read `state/active-task.json`. If missing or `task_id` is `null`, look for an `In progress` backlog task and its checkpoint; otherwise there is nothing to resume.
 3. Read the task's BACKLOG.md entry, then its checkpoint.
 4. Validate the working copy: the branch matches `branch` (if not, stop and ask); `git log --oneline <revision>..HEAD`; `git status --short`; `git diff --stat`.
