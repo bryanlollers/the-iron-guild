@@ -59,6 +59,3 @@ For deploying changes (`make frontend`, `make deploy`, `make deploy-migrate`, `m
 | Planning | [Development plan](docs/planning/DEVELOPMENT_PLAN.md) · [Endgame](docs/planning/ENDGAME.md) · [Weekly PvP league](docs/planning/WEEKLY_PVP_LEAGUE_PLAN.md) |
 | Releases | [Changelog](CHANGELOG.md) |
 
-## Working with AI agents
-
-Agents must follow [AGENTS.md](AGENTS.md) (rules and authorization), [WORKFLOW.md](WORKFLOW.md) (process and classifications), and [BEST_PRACTICES.md](BEST_PRACTICES.md) (technical standards). Domain skills in `.agents/skills/` (`game-systems-specialist`, `backend-specialist`, `frontend-specialist`, `docs-lore-specialist`, `reviewer`) are used one domain at a time, in the order set in WORKFLOW.md §8. Confirmed rule breaches are logged in [VIOLATIONS.md](VIOLATIONS.md).
