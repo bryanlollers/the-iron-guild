@@ -17,6 +17,8 @@ One Laravel modular monolith with a same-origin React SPA.
 
 `app`, `worker`, `scheduler` and `migrate` share the `iron-guild:local` image (Node asset build, then PHP 8.5 CLI running as `www-data`). Sessions live in MySQL, so a Redis outage signs no one out. Authentication uses the web session guard with Sanctum CSRF; all API routes run on the web middleware stack.
 
+The Windows desktop app runs the same code under NativePHP, with SQLite, a database queue and an in-app scheduler in place of these services. See [DESKTOP_APP.md](DESKTOP_APP.md).
+
 ## Modules
 
 | Module | Backend | Owns |

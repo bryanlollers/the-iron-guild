@@ -16,6 +16,7 @@ opencode.json
 /.vscode
 /.zed
 /auth.json
+/nativephp/electron/dist
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json

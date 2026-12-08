@@ -35,6 +35,10 @@ The stack runs the app, a one-shot migration service, a Redis queue worker, and 
 
 For deploying changes (`make frontend`, `make deploy`, `make deploy-migrate`, `make deploy-seed`), see [Local deployment](docs/developer/LOCAL_DEPLOYMENT.md). The Makefile runs its recipes in PowerShell, (`powershell.exe`), so it needs Windows and GNU Make.
 
+## Windows desktop app
+
+The game can also ship as a standalone Windows app that needs no Docker. It runs on SQLite with NativePHP and Electron. With PHP 8.4, Composer, and Node.js on Windows, `composer native:dev` opens it in development and `php artisan native:build win x64` builds the installer. See [Build the Windows desktop app](docs/developer/DESKTOP_APP.md).
+
 ## Development
 
 - **Frontend hot reload:** `npm run dev`, then open Laravel's URL (not Vite's) so API calls stay same-origin.
@@ -55,6 +59,6 @@ For deploying changes (`make frontend`, `make deploy`, `make deploy-migrate`, `m
 | For | Read |
 |---|---|
 | Players | [The Iron Guild](docs/player/THE_IRON_GUILD.md) · [World](docs/player/WORLD.md) · [Combat & stats](docs/player/COMBAT_AND_STATS.md) · [Quests](docs/player/QUEST.md) · [Dungeon bosses](docs/player/DUNGEON_BOSSES.md) · [Equipment](docs/player/EQUIPMENT.md) · [Materials](docs/player/MATERIALS.md) |
-| Developers | [Architecture](docs/developer/ARCHITECTURE.md) · [API](docs/developer/API.md) · [Database](docs/developer/DATABASE.md) · [Local deployment](docs/developer/LOCAL_DEPLOYMENT.md) · [Contributing](docs/developer/CONTRIBUTING.md) |
+| Developers | [Architecture](docs/developer/ARCHITECTURE.md) · [API](docs/developer/API.md) · [Database](docs/developer/DATABASE.md) · [Local deployment](docs/developer/LOCAL_DEPLOYMENT.md) · [Desktop app](docs/developer/DESKTOP_APP.md) · [Contributing](docs/developer/CONTRIBUTING.md) |
 | Releases | [Changelog](CHANGELOG.md) |
 
