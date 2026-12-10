@@ -4,6 +4,8 @@ This changelog records release notes. See the [repository workflow](docs/develop
 
 # v0.3.11 — Expedition, Workshop and Notification Reliability
 
+Released 2026-12-11.
+
 ## Changed
 
 - Retired expedition rulesets no longer appear in expedition history or count toward current progression. Archived records, previously granted rewards, and earned achievements remain stored.
