@@ -1,5 +1,6 @@
 import { request } from '../../shared/api/api'
-import type { EquipmentTooltipItem, MaterialStack } from '../inventory/inventoryApi'
+import type { MaterialStack } from '../inventory/inventoryApi'
+import type { EquipmentTooltipItem } from '../equipment/equipmentTypes'
 import type { FormationMember } from '../parties/partyApi'
 import type { FormationType } from '../combat/formations'
 

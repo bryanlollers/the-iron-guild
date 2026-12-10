@@ -111,8 +111,6 @@ export function GuildSidebar({
   )
 }
 
-const loadWorkshop = (signal?: AbortSignal) => workshopApi.board(undefined, false, signal)
-
 type OverviewTimer = {
   id: string
   title: string
@@ -134,12 +132,12 @@ function ActiveTimers({
 }) {
   const activeExpeditionKey = guild.active_expeditions.map(({ id }) => id).join(',')
 
-  const loadWorkshopData = useCallback((signal: AbortSignal) => loadWorkshop(signal), [activeExpeditionKey])
+  const loadWorkshopData = useCallback((signal: AbortSignal) => workshopApi.activeJob(signal), [activeExpeditionKey])
 
   const workshop = useGuildRead(loadWorkshopData, {
     keepDataOnRetry: true,
   })
-  const job = workshop.data?.jobs.find((entry) => !entry.completed_at)
+  const job = workshop.data
   const construction = guild.hall.upgrade_in_progress
   const research = guild.hall.research_in_progress
   const jobDue = job ? Date.parse(job.due_at) : undefined

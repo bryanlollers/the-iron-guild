@@ -303,7 +303,7 @@ class DungeonRaidTest extends TestCase
         $this->assertSame(7, $enrage[0]['round']);
         $this->assertSame('The Hollow Bellkeeper', $enrage[0]['actor']);
         $this->assertContains('enrage_pulse', array_column($journal, 'kind'));
-        $this->assertNull($guild->refresh()->active_expedition_id);
+        $this->getJson('/api/v1/guild')->assertOk()->assertJsonPath('data.active_expedition_id', null);
         $this->assertDatabaseCount('inventory_items', 31);
         $this->getJson('/api/v1/guild/activity')->assertOk()->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.kind', 'raid_completed')

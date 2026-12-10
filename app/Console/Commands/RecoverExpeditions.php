@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Actions\Expeditions\PublishExpedition;
 use App\Models\Expedition;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class RecoverExpeditions extends Command
@@ -17,7 +16,7 @@ class RecoverExpeditions extends Command
     public function handle(PublishExpedition $publisher): int
     {
         $now = now('UTC')->toImmutable();
-        $query = DB::table('expeditions')->where('status', Expedition::PENDING)
+        $query = Expedition::query()->pending()->toBase()
             ->where('due_at', '<=', $now->format('Y-m-d H:i:s.u'))
             ->orderBy('due_at')->orderBy('id');
         $cursor = null;

@@ -1,19 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { combatLabels, formatCombatValue } from '../combat/combatLabels'
-import { equipmentBonusLabels, equipmentDisplayName } from '../inventory/EquipmentTooltip'
+import { equipmentBonusLabels, equipmentDisplayName } from '../equipment/EquipmentTooltip'
 import { Link } from 'react-router-dom'
 import { ApiError, messageFor } from '../../shared/api/api'
 import type { Adventurer } from './adventurerApi'
 import type { DerivedStat } from '../combat/combatProfile'
-import {
-  inventoryApi,
-  type EquipmentComparison,
-  type EquipmentOptionPage,
-  type Item,
-  type EquipmentSlot,
-} from '../inventory/inventoryApi'
+import { inventoryApi, type EquipmentComparison, type EquipmentOptionPage, type Item } from '../inventory/inventoryApi'
 import { buttonClass, GuildModal, linkClass, panelClass, ReadState } from '../../shared/components/guildUi'
-import { rarityLabel, slots, formatPowerDelta } from '../inventory/equipmentLabels'
+import type { EquipmentSlot } from '../equipment/equipmentTypes'
+import { rarityLabel, slots, formatPowerDelta } from '../equipment/equipmentLabels'
 
 export function EquipmentPanel({ adventurer, onChanged }: { adventurer: Adventurer; onChanged: () => void }) {
   const [activeSlot, setActiveSlot] = useState<EquipmentSlot>()

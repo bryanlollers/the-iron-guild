@@ -43,6 +43,11 @@ final class WorkshopController extends Controller
         return response()->json(['data' => $workshop->cancel($request->user()->guild, $job)->summary()]);
     }
 
+    public function activeJob(Request $request, ManageWorkshop $workshop): JsonResponse
+    {
+        return response()->json(['data' => $workshop->activeJob($request->user()->guild()->firstOrFail())]);
+    }
+
     public function moveUp(Request $request, string $job, ManageWorkshop $workshop): JsonResponse
     {
         return response()->json(['data' => $workshop->moveUp($request->user()->guild, $job)->summary()]);

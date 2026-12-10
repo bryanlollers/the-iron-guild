@@ -12,11 +12,28 @@ use App\Models\ItemDefinition;
 use App\Models\Quest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LogicException;
 use Tests\TestCase;
 
 class QuestCatalogTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_reseeding_rejects_mechanical_changes_for_existing_item_codes(): void
+    {
+        $this->seed();
+        $item = ItemDefinition::findOrFail('gear-1-1-uncommon-heavy');
+        $item->forceFill(['minimum_level' => 2])->save();
+
+        try {
+            $this->seed();
+            $this->fail('Expected a conflicting item definition to stop seeding.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString($item->code, $exception->getMessage());
+        }
+
+        $this->assertSame(2, $item->refresh()->minimumLevel());
+    }
 
     public function test_current_weapon_sources_have_matching_class_coverage(): void
     {

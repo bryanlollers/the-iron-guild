@@ -9,6 +9,8 @@ opencode.json
 /.agents/harness/checkpoints/
 /.agents/harness/state/
 /.codex/
+/.agents/
+/.claude/
 /.cursor/
 /.idea
 /.nova
@@ -29,3 +31,10 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/BACKLOG.OLD.md
+/VIOLATIONS.md
+/BACKLOG.md
+/.backlog/checkpoints/
+/.agent-docs/
+/AGENTS.md
+/CLAUDE.md

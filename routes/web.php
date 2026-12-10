@@ -108,6 +108,7 @@ Route::prefix('api/v1')->group(function (): void {
         Route::post('/workshop/sigil-exchange', [WorkshopController::class, 'exchangeSigils']);
         Route::get('/workshop/material-sources', [WorkshopController::class, 'materialSources']);
         Route::post('/workshop/jobs', [WorkshopController::class, 'store']);
+        Route::get('/workshop/jobs/active', [WorkshopController::class, 'activeJob']);
         Route::post('/workshop/jobs/{job}/move-up', [WorkshopController::class, 'moveUp'])->whereNumber('job');
         Route::delete('/workshop/jobs/{job}', [WorkshopController::class, 'cancel'])->whereNumber('job');
         Route::get('/inventory/materials', [InventoryController::class, 'materials']);

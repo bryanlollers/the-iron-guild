@@ -1,6 +1,27 @@
 # Changelog
 
-This changelog records published releases. Pull requests capture player-facing changes before release. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
+This changelog records release notes. See the [repository workflow](docs/developer/CONTRIBUTING.md) for versioning and release steps.
+
+# v0.3.11 — Expedition, Workshop and Notification Reliability
+
+## Changed
+
+- Retired expedition rulesets no longer appear in expedition history or count toward current progression. Archived records, previously granted rewards, and earned achievements remain stored.
+- The guild overview loads the next Workshop job without loading the full recipe catalog. The notification inbox reads saved notices while scheduled tasks refresh recruitment and check Hall upgrade readiness.
+- Parchment textures use smaller WebP assets.
+
+## Fixed
+
+- Expedition recovery avoids duplicate queue submissions while a publication lease is active and can retry after a failed enqueue.
+- Scheduled Hall, research, and Workshop tasks continue processing other guilds when one guild fails.
+- Workshop reloads preserve filters and keep the board visible when refreshes fail. A browser storage error no longer leaves crafting controls stuck.
+- Inventory refreshes after equipment changes preserve pagination, and notification popups that exceed the visible limit wait for a slot.
+- Marking notifications as read leaves newly arrived notices unread if they were outside the inbox snapshot.
+- Reseeding rejects changed mechanics under existing item codes, preserving the definitions referenced by owned gear and expedition rewards.
+
+## Deployment
+
+This release adds no database migrations. Deploy with `make deploy`. The migration and seed workflows now check for unfinished legacy expeditions before and after stopping application services. If the second check fails, the workflow starts the containers that were running before cutover.
 
 # v0.3.10 — Remediation and Rules Consistency
 

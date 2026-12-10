@@ -17,7 +17,7 @@ final class ListExpeditions
     /** @return CursorPaginator<int, Expedition> */
     public function handle(Guild $guild, ?string $status, int $pageSize, ?Cursor $cursor): CursorPaginator
     {
-        $query = $guild->expeditions();
+        $query = $guild->expeditions()->currentRuleset();
         if ($status !== null) {
             $query->where('status', $status);
         }

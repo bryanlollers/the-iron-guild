@@ -33,7 +33,7 @@ class ExpeditionResource extends JsonResource
             'quest_code' => $this->quest_code,
             'quest_title' => $this->input_snapshot['quest_title'],
             'is_raid' => isset($this->input_snapshot['waves']),
-            'combat_model' => CombatSimulator::modelName((int) $this->ruleset_version),
+            'combat_model' => CombatSimulator::MODEL_NAME,
             'status' => $this->status,
             'outcome' => $this->outcome,
             'started_at' => CarbonImmutable::parse($this->started_at, 'UTC')->toISOString(),

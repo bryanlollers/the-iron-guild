@@ -2,6 +2,7 @@
 
 namespace Tests\Concerns;
 
+use App\Game\Combat\CombatSimulator;
 use App\Models\Expedition;
 use App\Models\Guild;
 use Illuminate\Support\Str;
@@ -19,7 +20,7 @@ trait RecordsQuestOutcomes
                 'started_at' => now()->subMinute()->format('Y-m-d H:i:s.u'),
                 'due_at' => now(),
                 'completed_at' => $status === Expedition::COMPLETED ? now() : null,
-                'ruleset_version' => 1,
+                'ruleset_version' => CombatSimulator::REPLAY_VERSION,
                 'seed' => str_repeat('0', 64),
                 'input_snapshot' => [],
                 'dispatch_key' => (string) Str::uuid(),

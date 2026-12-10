@@ -1,6 +1,6 @@
 import { formatGoldInText } from '../../shared/utils/goldFormat'
 import { useMemo } from 'react'
-import { EquipmentTooltip, equipmentDisplayName } from '../inventory/EquipmentTooltip'
+import { EquipmentTooltip, equipmentDisplayName } from '../equipment/EquipmentTooltip'
 import type { ExpeditionJournal, JournalEvent } from './expeditionApi'
 import { panelClass } from '../../shared/components/guildUi'
 import { raidPhaseLabel } from '../combat/raidPhaseLabel'

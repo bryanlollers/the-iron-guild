@@ -42,7 +42,7 @@ class ExpeditionController extends Controller
 
     public function show(Request $request, string $id): ExpeditionResource
     {
-        return new ExpeditionResource($request->user()->guild->expeditions()->findOrFail($id));
+        return new ExpeditionResource($request->user()->guild->expeditions()->currentRuleset()->findOrFail($id));
     }
 
     public function journal(Request $request, ReadExpeditionRecord $records, string $id): ExpeditionJournalResource

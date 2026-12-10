@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { equipmentDisplayName } from './EquipmentTooltip'
+import { equipmentDisplayName } from '../equipment/EquipmentTooltip'
 import { inventoryApi, type AutoEquipPlan } from './inventoryApi'
-import { formatPowerDelta, slots } from './equipmentLabels'
+import { formatPowerDelta, slots } from '../equipment/equipmentLabels'
 import { messageFor } from '../../shared/api/api'
 import { buttonClass, GuildModal, ReadState } from '../../shared/components/guildUi'
 

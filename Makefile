@@ -5,7 +5,7 @@ SHELL := powershell.exe
 
 .PHONY: frontend deploy deploy-migrate deploy-seed \
         install build image restart \
-        services build-app migrate seed restart-all \
+        services build-app prepare-database-cutover migrate seed restart-all \
         status health logs help
 
 # ==========================================
@@ -32,6 +32,7 @@ deploy:
 deploy-migrate:
 	$(MAKE) services
 	$(MAKE) build-app
+	$(MAKE) prepare-database-cutover
 	$(MAKE) migrate
 	$(MAKE) restart-all
 	$(MAKE) status
@@ -41,6 +42,7 @@ deploy-migrate:
 deploy-seed:
 	$(MAKE) services
 	$(MAKE) build-app
+	$(MAKE) prepare-database-cutover
 	$(MAKE) seed
 	$(MAKE) restart-all
 	$(MAKE) status
@@ -78,6 +80,20 @@ services:
 build-app:
 	@Write-Host "Building application image..." -ForegroundColor Cyan
 	docker compose build app; exit $$LASTEXITCODE
+
+prepare-database-cutover: cutover_command = docker compose run --rm --no-deps -T migrate php artisan deploy:check-legacy-expeditions --no-interaction; if ($$LASTEXITCODE -ne 0) { exit $$LASTEXITCODE }; \
+	$$runningServices = @(docker compose ps --status running --services app worker scheduler); if ($$LASTEXITCODE -ne 0) { exit $$LASTEXITCODE }; \
+	Write-Host "Stopping app, worker and scheduler before database changes..." -ForegroundColor Cyan; \
+	docker compose stop app worker scheduler; \
+	if ($$LASTEXITCODE -eq 0) { docker compose run --rm --no-deps -T migrate php artisan deploy:check-legacy-expeditions --no-interaction }; \
+	$$cutoverExit = $$LASTEXITCODE; \
+	if ($$cutoverExit -ne 0 -and $$runningServices.Count -gt 0) { \
+	    Write-Host "Cutover aborted before database changes. Starting previously running containers." -ForegroundColor Yellow; \
+	    docker compose start $$runningServices; if ($$LASTEXITCODE -ne 0) { exit $$LASTEXITCODE } \
+	}; exit $$cutoverExit
+
+prepare-database-cutover:
+	@$(cutover_command)
 
 restart-all:
 	@Write-Host "Recreating app, worker and scheduler..." -ForegroundColor Cyan

@@ -62,7 +62,7 @@ class ExpeditionTest extends TestCase
             ->assertJsonPath('data.members.*.combat_power', [500, 323, 250, 824, null]);
     }
 
-    public function test_new_quests_use_turn_based_combat_and_completed_timeline_journals_remain_readable(): void
+    public function test_current_expeditions_remain_readable_and_retired_expeditions_are_excluded(): void
     {
         $this->seed();
         $this->freezeTime();
@@ -74,7 +74,8 @@ class ExpeditionTest extends TestCase
         $this->getJson('/api/v1/quests')->assertOk()->assertJsonCount(180, 'data')
             ->assertJsonPath('data.*.combat_model', array_fill(0, 180, 'turn-based'));
         $rounds = $this->dispatch($firstParty, (string) Str::uuid())->assertCreated()->json('data.id');
-        $timeline = $this->dispatch($secondParty, (string) Str::uuid(), 'frontier-1-normal')->assertCreated()->json('data.id');
+        $legacyKey = (string) Str::uuid();
+        $timeline = $this->dispatch($secondParty, $legacyKey, 'frontier-1-normal')->assertCreated()->json('data.id');
         $legacyExpedition = Expedition::findOrFail($timeline);
         $legacyExpedition->forceFill(['ruleset_version' => 4])->save();
         $migration = require database_path('migrations/2026_11_27_052349_require_completed_legacy_expeditions.php');
@@ -85,15 +86,26 @@ class ExpeditionTest extends TestCase
             $this->assertStringContainsString('Wait for 1 legacy expedition', $exception->getMessage());
         }
 
+        $this->getJson('/api/v1/guild')->assertOk()->assertJsonCount(1, 'data.active_expeditions');
+        $this->getJson("/api/v1/parties/$secondParty")->assertOk()->assertJsonPath('data.locked', false);
+        $this->dispatch($secondParty, $legacyKey, 'frontier-1-normal')->assertConflict()
+            ->assertJsonPath('code', 'idempotency_conflict');
+
         $legacyExpedition->forceFill([
             'status' => Expedition::COMPLETED,
             'outcome' => 'victory', 'completed_at' => now('UTC'),
             'reward_summary' => ['gold' => 0, 'xp_awards' => [], 'loot' => null, 'materials' => []],
         ])->save();
-        $legacyExpedition->journal()->create(['schema_version' => 1, 'events' => []]);
+        $legacyExpedition->journal()->create(['schema_version' => 1, 'events' => [], 'replay' => ['schema_version' => 1]]);
         $migration->up();
         $this->getJson("/api/v1/expeditions/$rounds")->assertOk()->assertJsonPath('data.combat_model', 'turn-based');
-        $this->getJson("/api/v1/expeditions/$timeline")->assertOk()->assertJsonPath('data.combat_model', 'timeline');
+        $this->getJson('/api/v1/expeditions')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $rounds);
+        $this->getJson('/api/v1/expeditions?status=completed')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson("/api/v1/expeditions/$timeline")->assertNotFound();
+        $achievements = collect($this->getJson('/api/v1/guild/achievements')->assertOk()->json('data.achievements'));
+        $this->assertSame(0, $achievements->firstWhere('code', 'first-contract')['progress']);
+        $this->assertFalse($guild->victoriousQuestCodes()->has('frontier-1-normal'));
 
         $this->travel(5)->minutes();
         $settlement = app(SettleExpedition::class);
@@ -109,10 +121,10 @@ class ExpeditionTest extends TestCase
             ->assertJsonCount(1, 'data.battle_waves')
             ->assertJsonPath('data.battle_waves.0.lanes.0.name', 'Shared Battle')
             ->assertJsonPath('data.battle_waves.0.lanes.0.combatants.0.id', 'ally:1');
-        $this->getJson("/api/v1/expeditions/$timeline/journal")->assertOk()
-            ->assertJsonPath('data.combat_model', 'timeline')->assertJsonPath('data.replay_available', false)
-            ->assertJsonMissingPath('data.battle_waves');
+        $this->getJson("/api/v1/expeditions/$timeline/journal")->assertNotFound();
         $this->getJson("/api/v1/expeditions/$timeline/replay")->assertNotFound();
+        $this->assertDatabaseHas('expeditions', ['id' => $timeline, 'ruleset_version' => 4, 'status' => Expedition::COMPLETED]);
+        $this->assertDatabaseHas('expedition_journals', ['expedition_id' => $timeline]);
         $replay = $this->getJson("/api/v1/expeditions/$rounds/replay")->assertOk()
             ->assertHeader('Content-Disposition', "attachment; filename=\"iron-guild-replay-$rounds.json\"")
             ->assertJsonPath('schema_version', 1)
@@ -134,6 +146,26 @@ class ExpeditionTest extends TestCase
         $other->guild()->create(['name' => 'Other Watch']);
         $this->actingAs($other);
         $this->getJson("/api/v1/expeditions/$rounds/replay")->assertNotFound();
+    }
+
+    public function test_recovery_and_settlement_ignore_pending_expeditions_with_retired_rulesets(): void
+    {
+        $this->seed();
+        $this->freezeSecond();
+        Bus::fake();
+        [, $party] = $this->createParty(120);
+        $id = $this->dispatch($party, (string) Str::uuid())->assertCreated()->json('data.id');
+        $expedition = Expedition::findOrFail($id);
+        $expedition->forceFill(['ruleset_version' => 11])->save();
+        $this->travelTo($expedition->due_at->addMinutes(3));
+
+        $this->artisan('expeditions:recover')->assertSuccessful();
+        Bus::assertDispatchedTimes(ResolveExpedition::class, 1);
+        app(SettleExpedition::class)->handle((int) $id);
+
+        $this->assertSame(Expedition::PENDING, $expedition->refresh()->status);
+        $this->assertDatabaseMissing('expedition_journals', ['expedition_id' => $id]);
+        $this->dispatch($party, (string) Str::uuid())->assertCreated();
     }
 
     public function test_completed_history_pages_use_completion_time_with_a_stable_tie_breaker(): void
@@ -432,7 +464,7 @@ class ExpeditionTest extends TestCase
             ->assertJsonPath('data.events', $legacyEvents)
             ->assertJsonMissingPath('data.replay');
         $this->assertSame(138, $guild->refresh()->gold);
-        $this->assertNull($guild->active_expedition_id);
+        $this->getJson('/api/v1/guild')->assertOk()->assertJsonPath('data.active_expedition_id', null);
         $this->assertDatabaseCount('inventory_items', 1);
         $quantity = Expedition::findOrFail($id)->reward_summary['materials'][0]['quantity'];
         $range = collect($settled->input_snapshot['loot_table']['materials'])->firstWhere('code', 'frontier-1-stock');
@@ -460,7 +492,8 @@ class ExpeditionTest extends TestCase
     public function test_recovery_enqueues_due_rows_and_defeat_grants_only_partial_xp(): void
     {
         $this->seed();
-        $this->freezeTime();
+        $this->freezeSecond();
+        config(['cache.default' => 'database']);
         Bus::fake();
         [$guild, $party, $member] = $this->createParty(0);
         $guild->forceFill(['hall_level' => 3])->save();
@@ -469,9 +502,15 @@ class ExpeditionTest extends TestCase
         Bus::fake();
         $this->artisan('expeditions:recover')->assertSuccessful();
         Bus::assertNothingDispatched();
-        $this->travel(34)->minutes();
+        $dueAt = Expedition::findOrFail($id)->due_at;
+        $this->travelTo($dueAt->addSeconds(119));
+        $this->artisan('expeditions:recover')->assertSuccessful();
+        Bus::assertNothingDispatched();
+        $this->travelTo($dueAt->addSeconds(120));
         $this->artisan('expeditions:recover')->assertSuccessful();
         Bus::assertDispatched(ResolveExpedition::class, fn (ResolveExpedition $job) => (string) $job->expeditionId === $id);
+        $this->artisan('expeditions:recover')->assertSuccessful();
+        Bus::assertDispatchedTimes(ResolveExpedition::class, 1);
         app(SettleExpedition::class)->handle((int) $id);
 
         $this->getJson("/api/v1/expeditions/$id")->assertJsonPath('data.outcome', 'defeat')
@@ -552,12 +591,18 @@ class ExpeditionTest extends TestCase
         $this->seed();
         Log::spy();
         Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('Queue is unavailable.'));
-        [$guild, $party] = $this->createParty(0);
+        [, $party] = $this->createParty(0);
 
         $id = $this->dispatch($party, (string) Str::uuid())->assertCreated()->json('data.id');
-        $this->assertSame($id, (string) $guild->refresh()->active_expedition_id);
+        $this->getJson('/api/v1/guild')->assertOk()->assertJsonPath('data.active_expedition_id', $id);
         $this->assertSame('pending', Expedition::findOrFail($id)->status);
         Log::shouldHaveReceived('error')->once();
+
+        Bus::shouldReceive('dispatch')->once()->withArgs(
+            fn (ResolveExpedition $job): bool => (string) $job->expeditionId === $id && $job->delay === null,
+        );
+        $this->travelTo(Expedition::findOrFail($id)->due_at);
+        $this->artisan('expeditions:recover')->assertSuccessful();
     }
 
     public function test_settlement_failure_rolls_back_all_rewards_and_releases_nothing(): void
@@ -576,7 +621,7 @@ class ExpeditionTest extends TestCase
             $this->assertSame('Injected journal failure.', $failure->getMessage());
         }
         $this->assertSame(120, $guild->refresh()->gold);
-        $this->assertSame($id, (string) $guild->active_expedition_id);
+        $this->getJson('/api/v1/guild')->assertOk()->assertJsonPath('data.active_expedition_id', $id);
         $this->assertSame(1700, $guild->adventurers()->findOrFail($member)->xp);
         $this->assertSame('pending', Expedition::findOrFail($id)->status);
         $this->assertDatabaseCount('inventory_items', 0);

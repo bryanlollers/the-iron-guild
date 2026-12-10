@@ -12,6 +12,7 @@ use App\Game\SiegeCatalog;
 use App\Game\WorldCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use LogicException;
 
 class QuestCatalogSeeder extends Seeder
 {
@@ -84,15 +85,29 @@ class QuestCatalogSeeder extends Seeder
 
         $raids = DungeonCatalog::rows($items, $materials, $quests);
         DB::transaction(function () use ($items, $workshopMaterials, $quests, $raids): void {
-            foreach (array_chunk($items, 200) as $chunk) {
-                DB::table('item_definitions')->upsert(array_values($chunk), ['code']);
-            }
-            DB::table('item_definitions')->upsert([...SiegeEquipment::definitions(), ...SiegeEquipment::exchangeDefinitions()], ['code']);
+            $this->storeItemDefinitions(array_values($items));
+            $this->storeItemDefinitions([...SiegeEquipment::definitions(), ...SiegeEquipment::exchangeDefinitions()]);
             DB::table('material_definitions')->upsert(array_values($workshopMaterials), ['code']);
             DB::table('quests')->upsert($quests, ['code']);
             DB::table('quests')->upsert($raids, ['code']);
             DB::table('quests')->upsert([SiegeCatalog::row()], ['code']);
         });
+    }
+
+    private function storeItemDefinitions(array $items): void
+    {
+        $mechanics = array_flip(['slot', 'equipment_type', 'item_level', 'minimum_level', 'rarity', 'raid_code']);
+        foreach (array_chunk($items, 200) as $chunk) {
+            $existing = DB::table('item_definitions')->whereIn('code', array_column($chunk, 'code'))
+                ->get(array_merge(['code'], array_keys($mechanics)))->keyBy('code');
+            foreach ($chunk as $item) {
+                $saved = $existing->get($item['code']);
+                if ($saved !== null && array_intersect_key((array) $saved, $mechanics) != array_intersect_key($item, $mechanics)) {
+                    throw new LogicException("Item definition {$item['code']} already exists with different mechanics. Use a new item code.");
+                }
+            }
+            DB::table('item_definitions')->upsert($chunk, ['code'], ['name']);
+        }
     }
 
     private function questDuration(int $level, string $difficulty): int

@@ -25,7 +25,10 @@ final class GameNotification
 
     public function inbox(Guild $guild): array
     {
-        $available = $this->available($guild);
+        $throughAt = now('UTC')->toDateTimeString();
+        $available = $this->available($guild, $throughAt);
+        $throughId = (string) ($available->max('id') ?? 0);
+        $available->where('id', '<=', $throughId);
         $items = (clone $available)->orderByRaw('CASE WHEN read_at IS NULL THEN 0 ELSE 1 END')
             ->orderByDesc('available_at')->orderByDesc('id')->limit(25)
             ->get(['id', 'section', 'title', 'message', 'destination', 'read_at'])
@@ -37,18 +40,17 @@ final class GameNotification
         $unread = (clone $available)->whereNull('read_at')->groupBy('section')->selectRaw('section, COUNT(*) AS unread')
             ->pluck('unread', 'section')->map(static fn ($count): int => (int) $count);
 
-        // A single cutoff covers both time and ID so newly delivered notices remain unread.
         return [
             'items' => $items, 'unread' => (object) $unread->all(),
-            'through_id' => (string) ($available->max('id') ?? 0),
-            'through_at' => now('UTC')->toDateTimeString(),
+            'through_id' => $throughId,
+            'through_at' => $throughAt,
         ];
     }
 
     /** @param list<NotificationSection>|null $sections */
     public function markRead(Guild $guild, ?string $id, ?string $throughId, ?string $throughAt, ?array $sections = null): void
     {
-        $query = $this->available($guild)->whereNull('read_at');
+        $query = $this->available($guild, now('UTC')->toDateTimeString())->whereNull('read_at');
         if ($id !== null) {
             $query->where('id', $id);
         } else {
@@ -60,9 +62,9 @@ final class GameNotification
         $query->update(['read_at' => now('UTC')]);
     }
 
-    private function available(Guild $guild): Builder
+    private function available(Guild $guild, string $throughAt): Builder
     {
         return DB::table('guild_notifications')->where('guild_id', $guild->id)
-            ->where('available_at', '<=', now('UTC')->toDateTimeString());
+            ->where('available_at', '<=', $throughAt);
     }
 }

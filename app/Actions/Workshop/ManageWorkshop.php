@@ -107,6 +107,13 @@ final class ManageWorkshop
         }, 3);
     }
 
+    public function activeJob(Guild $guild): ?array
+    {
+        $this->completeDue($guild);
+
+        return $this->pendingJobs($guild)->first()?->summary();
+    }
+
     public function start(Guild $guild, array $request, string $key): WorkshopJob
     {
         $hash = hash('sha256', json_encode($request, JSON_THROW_ON_ERROR));

@@ -12,7 +12,7 @@ import { GuildPage } from '../../shared/layouts/GuildPage'
 import { messageFor } from '../../shared/api/api'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { CombatJournal } from './CombatJournal'
-import { EquipmentTooltip, equipmentDisplayName } from '../inventory/EquipmentTooltip'
+import { EquipmentTooltip, equipmentDisplayName } from '../equipment/EquipmentTooltip'
 import { useGuildPagination } from '../../shared/hooks/useGuildPagination'
 
 function ExpeditionProgress({ startedAt, dueAt, now }: { startedAt: string; dueAt: number; now: number }) {
