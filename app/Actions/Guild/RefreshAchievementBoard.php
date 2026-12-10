@@ -11,8 +11,7 @@ final class RefreshAchievementBoard
     public function handle(Guild $guild): array
     {
         $guild = $this->upgrades->completeDue($guild);
-        $this->achievements->record($guild);
 
-        return $this->achievements->board($guild);
+        return ['achievements' => $this->achievements->record($guild), 'selected_title' => $guild->achievement_title];
     }
 }

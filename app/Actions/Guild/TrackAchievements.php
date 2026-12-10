@@ -42,21 +42,17 @@ final class TrackAchievements
     /** Survival achievements awarded at settlement, by code. */
     private const SURVIVAL = ['back-together' => 'Back Together', 'eight-strong' => 'Eight Strong'];
 
-    /** Read the achievement board. Awards nothing; see record(). */
-    public function board(Guild $guild): array
+    public function record(Guild $guild, ?string $category = null): array
     {
-        return ['achievements' => $this->evaluate($guild, null)['achievements'], 'selected_title' => $guild->achievement_title];
-    }
-
-    /** Award every achievement in the category (or all categories) that the guild now qualifies for. */
-    public function record(Guild $guild, ?string $category = null): void
-    {
-        foreach ($this->evaluate($guild, $category)['new'] as $entry) {
+        $evaluation = $this->evaluate($guild, $category);
+        foreach ($evaluation['new'] as $entry) {
             if (DB::table('guild_achievements')->insertOrIgnore($entry['award']) > 0) {
                 GameNotification::send($guild, 'achievement:'.$entry['award']['code'], NotificationSection::Achievements,
                     'Achievement Unlocked', $entry['name'], '/guild/hall?tab=achievements');
             }
         }
+
+        return $evaluation['achievements'];
     }
 
     /** @return array{achievements: list<array<string, mixed>>, new: list<array{award: array<string, mixed>, name: string}>} */
@@ -133,15 +129,24 @@ final class TrackAchievements
         if ($category === null || $category === 'Workshop') {
             $processed = [];
             $legendary = null;
-            foreach ($guild->workshopJobs()->whereNotNull('completed_at')->orderBy('completed_at')->cursor() as $job) {
-                $output = $job->output;
-                if (($output['item']['rarity'] ?? null) === 'legendary') {
-                    $legendary ??= $job->completed_at->toDateTimeString();
-                }
-                $material = $output['material_code'] ?? '';
-                foreach (['ingot', 'plank', 'leather', 'cloth'] as $kind) {
-                    if (str_starts_with($material, 'forge-') && str_ends_with($material, "-$kind")) {
-                        $processed[$kind] ??= $job->completed_at->toDateTimeString();
+            $needsRefined = ! isset($earned['refined']);
+            $needsMasterwork = ! isset($earned['masterwork']);
+            if ($needsRefined || $needsMasterwork) {
+                foreach ($guild->workshopJobs()->whereNotNull('completed_at')->orderBy('completed_at')->cursor() as $job) {
+                    $output = $job->output;
+                    if ($needsMasterwork && ($output['item']['rarity'] ?? null) === 'legendary') {
+                        $legendary ??= $job->completed_at->toDateTimeString();
+                    }
+                    if ($needsRefined) {
+                        $material = $output['material_code'] ?? '';
+                        foreach (['ingot', 'plank', 'leather', 'cloth'] as $kind) {
+                            if (str_starts_with($material, 'forge-') && str_ends_with($material, "-$kind")) {
+                                $processed[$kind] ??= $job->completed_at->toDateTimeString();
+                            }
+                        }
+                    }
+                    if ((! $needsRefined || count($processed) === 4) && (! $needsMasterwork || $legendary !== null)) {
+                        break;
                     }
                 }
             }

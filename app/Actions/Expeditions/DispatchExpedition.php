@@ -31,14 +31,17 @@ class DispatchExpedition
 
         $expedition = DB::transaction(function () use ($guild, $partyId, $questCode, $key, $fingerprint, $swapLanes): Expedition {
             $guild = Guild::query()->lockForUpdate()->findOrFail($guild->getKey());
-            $existing = $guild->expeditions()->where('dispatch_key', $key)->first();
+            $existing = $guild->expeditions()->where('dispatch_key', $key)->first(['id', 'request_hash', 'ruleset_version']);
 
             if ($existing !== null) {
+                if (! in_array((int) $existing->ruleset_version, CombatSimulator::CURRENT_RULESETS, true)) {
+                    throw new GuildConflict('idempotency_conflict', 'This dispatch key belongs to a retired expedition. Use a new key for a new dispatch.');
+                }
                 if ($existing->request_hash !== $fingerprint) {
                     throw new GuildConflict('idempotency_conflict', 'This dispatch key was already used for a different expedition.');
                 }
 
-                return $existing;
+                return $existing->refresh();
             }
 
             $guild = $this->upgrades->completeDue($guild);
@@ -176,7 +179,6 @@ class DispatchExpedition
                     'loot_table' => $quest->loot_table,
                 ],
             ])->save();
-            $guild->updateNextExpedition();
             $group = $siege ? 'Siege Group' : ($raid ? 'Raid group' : 'Party');
             $kind = $raid ? 'raid_started' : 'expedition_started';
             $guild->recordActivity($kind, "$group {$party->name} set out for {$quest->title}.");

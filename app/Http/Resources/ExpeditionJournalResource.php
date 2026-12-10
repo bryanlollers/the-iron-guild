@@ -37,7 +37,7 @@ class ExpeditionJournalResource extends JsonResource
         return [
             'expedition_id' => (string) $this->id,
             'schema_version' => $this->journal->schema_version,
-            'combat_model' => CombatSimulator::modelName((int) $this->ruleset_version),
+            'combat_model' => CombatSimulator::MODEL_NAME,
             'replay_available' => $replay !== null,
             ...($replay === null ? [] : ['battle_waves' => $this->battleWaves($replay)]),
             'outcome' => $this->outcome,

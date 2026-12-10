@@ -13,7 +13,9 @@ Choose one deployment command for your changes.
 - `make deploy-migrate` rebuilds the image and applies pending migrations before recreating the application services.
 - `make deploy-seed` rebuilds the image, applies pending migrations, and runs seeders before recreating the application services. Use it when seeded quest, raid, item, or material definitions change.
 
-When upgrading from the retired combat engines, use `make deploy-migrate`. If the migration reports unfinished legacy expeditions, leave the previous app and worker running until those expeditions settle, then retry.
+Both database deployment workflows check for unfinished legacy expeditions before stopping the app, worker, and scheduler, and again after they stop. If either check reports pending legacy expeditions, let the previous build settle them before retrying. If the second check fails, Make starts the containers that were running before cutover.
+
+If the migration or seeder fails after database changes begin, inspect the failure and the resulting schema before deciding which build to start. The workflow leaves the application services stopped at that point.
 
 Each deployment shows container status and checks the `/up` endpoint using `APP_URL` from `.env`. You can also run these checks separately.
 
@@ -47,7 +49,13 @@ Password reset links use `APP_URL`, so set it to the address you open in your br
    docker compose build app
    ```
 
-4. If the change includes a database migration, apply it using the new image before restarting the app and worker. Skip this step for changes that only affect code or assets.
+4. If the change includes a database migration or updated seed data, run the preflight and stop the application services. Continue once this command succeeds. Skip this step for changes that only affect code or assets.
+
+   ```powershell
+   make prepare-database-cutover
+   ```
+
+   Apply migrations using the new image.
 
    ```powershell
    docker compose run --rm --no-deps migrate php artisan migrate --force --no-interaction

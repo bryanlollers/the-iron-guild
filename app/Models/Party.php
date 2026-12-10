@@ -24,7 +24,7 @@ class Party extends Model
 
     public function pendingExpeditions(): HasMany
     {
-        return $this->hasMany(Expedition::class)->where('status', Expedition::PENDING);
+        return $this->hasMany(Expedition::class)->pending();
     }
 
     public function members(): BelongsToMany

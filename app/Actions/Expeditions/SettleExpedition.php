@@ -39,14 +39,11 @@ class SettleExpedition
 
     public function handle(int $id): void
     {
-        $expedition = Expedition::find($id);
+        $expedition = Expedition::query()->currentRuleset()->find($id);
         if ($expedition === null || ! $this->isDue($expedition)) {
             return;
         }
         $version = (int) $expedition->ruleset_version;
-        if (! in_array($version, [CombatSimulator::REPLAY_VERSION, CombatSimulator::MARKED_STRIKE_VERSION, CombatSimulator::SIEGE_VERSION], true)) {
-            throw new LogicException('Unsupported expedition ruleset version.');
-        }
 
         $snapshot = $expedition->input_snapshot;
         $replay = new CombatReplay;
@@ -87,7 +84,7 @@ class SettleExpedition
 
         DB::transaction(function () use ($expedition, $snapshot, $result, $entries, $replayPayload, $siege): void {
             $guild = Guild::query()->lockForUpdate()->findOrFail($expedition->guild_id);
-            $expedition = $guild->expeditions()->lockForUpdate()->findOrFail($expedition->id);
+            $expedition = $guild->expeditions()->currentRuleset()->lockForUpdate()->findOrFail($expedition->id);
             if (! $this->isDue($expedition)) {
                 return;
             }
@@ -128,7 +125,6 @@ class SettleExpedition
                 'completed_at' => $completedAt,
                 'reward_summary' => $rewards,
             ])->save();
-            $guild->updateNextExpedition();
             $raid = isset($snapshot['waves']);
             $group = $siege ? 'Siege Group' : ($raid ? 'Raid group' : 'Party');
             $kind = $raid ? 'raid_completed' : 'expedition_completed';
@@ -263,6 +259,7 @@ class SettleExpedition
         $materials = [];
         if ($victory && ! isset($snapshot['siege_formations'])) {
             $guild->gold += $gold;
+            $guild->save();
             $rolled = $this->loot->roll($snapshot['loot_table'], $seed, $snapshot['raid_appraisal_chance'] ?? 0);
             $item = $rolled['item'];
             $materials = $rolled['materials'];

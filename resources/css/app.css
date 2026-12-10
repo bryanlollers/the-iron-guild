@@ -268,7 +268,7 @@ button:not(:disabled) {
   color: #3b2718;
   border: 1px solid #a07849;
   border-inline-start: 0.22rem solid #ad824c;
-  background: #f8edda url('../images/panel-parchment.png') left top / 420px 420px repeat;
+  background: #f8edda url('../images/panel-parchment.webp') left top / 420px 420px repeat;
   box-shadow: 0 3px 10px #1b110b88;
   pointer-events: auto;
 }
@@ -346,7 +346,7 @@ button:not(:disabled) {
 .ui-panel.ui-modal {
   isolation: isolate;
   border: none;
-  background: #edd1a0 url('../images/parchment-tile.png') left top / 384px 384px repeat;
+  background: #edd1a0 url('../images/parchment-tile.webp') left top / 384px 384px repeat;
   box-shadow: 0 6px 12px #10090680;
 }
 
@@ -377,7 +377,7 @@ button:not(:disabled) {
   pointer-events: none;
   mix-blend-mode: multiply;
   border: 1.4rem solid transparent;
-  border-image: url('../images/parchment-burnt-edge.png') 110 stretch round;
+  border-image: url('../images/parchment-burnt-edge.webp') 110 stretch round;
 }
 
 .guild-main :focus-visible,
@@ -461,7 +461,7 @@ button:not(:disabled) {
   border-color: var(--soft-bronze);
   background:
     linear-gradient(#dfaa4540, #c18a3038),
-    #edd1a0 url('../images/panel-parchment.png') left top / 420px 420px;
+    #edd1a0 url('../images/panel-parchment.webp') left top / 420px 420px;
   color: #422817;
   font-weight: 700;
 }
@@ -480,7 +480,7 @@ button:not(:disabled) {
   --panel-divider: #ad8b6160;
   min-width: 0;
   border: 1px solid var(--line);
-  background: var(--surface) url('../images/panel-parchment.png') left top / 420px 420px repeat;
+  background: var(--surface) url('../images/panel-parchment.webp') left top / 420px 420px repeat;
   padding: var(--panel-padding);
   box-shadow:
     inset 0 1px 2px #fff9e6c0,
@@ -512,7 +512,7 @@ button:not(:disabled) {
 }
 .ui-panel.special-recruit-card {
   border-color: #b18849;
-  background-image: linear-gradient(#dfaa4540, #c18a3038), url('../images/panel-parchment.png');
+  background-image: linear-gradient(#dfaa4540, #c18a3038), url('../images/panel-parchment.webp');
   box-shadow:
     inset 0 1px 3px #fff4cf,
     0 2px 5px #77501d38;
@@ -795,7 +795,7 @@ h3.parchment-inset-title {
 }
 .achievement-card[data-earned='true'] {
   border-color: #b18849;
-  background-image: linear-gradient(#dfaa4528, #c18a301f), url('../images/panel-parchment.png');
+  background-image: linear-gradient(#dfaa4528, #c18a301f), url('../images/panel-parchment.webp');
 }
 .achievement-card .panel-divider {
   margin-block-start: 0.45rem;

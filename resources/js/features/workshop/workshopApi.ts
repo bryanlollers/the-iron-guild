@@ -1,5 +1,5 @@
 import { request } from '../../shared/api/api'
-import type { Item, EquipmentSlot, EquipmentTooltipItem } from '../inventory/inventoryApi'
+import type { EquipmentSlot, EquipmentTooltipItem } from '../equipment/equipmentTypes'
 
 export type WorkshopRequest =
   { kind: 'process'; material: string; quantity: number } | { kind: 'forge'; item_level: number; recipe: string }
@@ -19,7 +19,6 @@ export interface WorkshopBoard {
   cap: number
   level: number
   ready_only: boolean
-  hall_level: number
   gold: number
   stock: Record<string, number>
   processing: {
@@ -61,7 +60,7 @@ export interface MaterialSources {
 interface SigilExchangeBoard {
   balance: number
   cost: number
-  items: (Item & { code: string })[]
+  items: (EquipmentTooltipItem & { code: string; slot: EquipmentSlot; equipment_type: string | null })[]
 }
 
 interface SigilExchangeResult {
@@ -70,6 +69,8 @@ interface SigilExchangeResult {
 }
 
 export const workshopApi = {
+  activeJob: (signal?: AbortSignal) =>
+    request<WorkshopJob | null>('/workshop/jobs/active', 'GET', undefined, false, { signal }),
   board: (level?: number, readyOnly = false, signal?: AbortSignal) => {
     const params = new URLSearchParams()
 

@@ -48,6 +48,7 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | POST /guild/hall/upgrades | target_level. Must equal current level + 1 to start a timed upgrade and spend gold. Repeating a request for the current build target or the current completed level above 1 returns the Hall without charging again. Other invalid targets return 422, or hall_at_max_level when asking to advance a maxed Hall. 200 Hall. |
 | GET /workshop | Optional `level` (integer, at least 1; levels above the forge cap use the cap) and `ready`. Returns recipes, processing options, batch sizes, `process_input_per_output` (integer raw materials consumed per processed unit), and active, waiting, and recent jobs. |
 | GET /workshop/material-sources | Material sources. |
+| GET /workshop/jobs/active | Requires a signed-in guild member. Completes due Workshop jobs and returns 200 with the guild's first pending job as `data` (WorkshopJob), or `data: null` when the queue is empty. Jobs are ordered by due time and ID. |
 | POST /workshop/jobs | Start or enqueue a Workshop job. |
 | POST /workshop/jobs/{job}/move-up | Move a waiting job up within its queue. |
 | DELETE /workshop/jobs/{job} | Cancel a waiting job and refund its reserved inputs. |
@@ -57,22 +58,22 @@ Errors contain message and code, plus errors mapping field names to arrays of me
 | POST /guild/hall/research | Start a research project. |
 | GET /guild/achievements | Achievements and title unlocks. |
 | PUT /guild/achievements/title | Select a guild title. |
-| GET /guild/notifications | Read guild notifications. |
+| GET /guild/notifications | Read the guild's persisted notifications and unread counts. |
 | PUT /guild/notifications/read | Mark notifications as read. |
 | GET /guild/activity | Paginated guild activity. |
 | GET /siege | 200 Siege contract for the Contract Board, with ordered `siege_wave_names` (strings), `siege_recovery_percent` (integer percentage of maximum HP and MP restored to survivors after a cleared wave), and `party_issues` for all assessed Siege Groups as {party_id: reason or null}. Null means lineup requirements are satisfied. A missing ID means unassessed. |
 | POST /expeditions | party_id, quest_code, optional swap_lanes for dungeon raids, and Idempotency-Key header. 201 Expedition on creation, 200 current Expedition on replay. For the Siege, use a saved Siege Group and the Siege contract code. |
-| GET /expeditions | Optional status pending or completed. 200 paginated Expedition. |
-| GET /expeditions/{id} | 200 Expedition. |
-| GET /expeditions/{id}/journal | 200 Journal once complete, 409 journal_pending while pending. |
-| GET /expeditions/{id}/replay | Downloads a completed expedition's Replay JSON. Returns 404 for pending expeditions and journals without a replay. |
+| GET /expeditions | Optional status pending or completed. 200 paginated Expedition for current rulesets only. |
+| GET /expeditions/{id} | 200 Expedition for a current ruleset, or 404 for a retired ruleset. |
+| GET /expeditions/{id}/journal | 200 Journal once complete, 409 journal_pending while pending, or 404 for a retired ruleset. |
+| GET /expeditions/{id}/replay | Downloads a completed expedition's Replay JSON. Returns 404 for retired rulesets, pending expeditions and journals without a replay. |
 | GET /docs/{document} | Local environment only. Returns titles, document, and rendered html as a top-level object. Unknown documents return 404. |
 
 Trim names, require 1–60 characters, and allow repeated adventurer and party names. Normalize email casing, validate address syntax and require uniqueness. Register with 12–72 UTF-8 password bytes, excluding null bytes, and matching confirmation. The offer determines the class, level, and cost. Regular parties contain up to four distinct owned adventurers. Raid groups can be saved with incomplete lineups. A raid dispatch requires two parties of four without shared members. Reject unknown catalog or slot values and mismatched equipment slots or incompatible equipment types with 422. Equipment slot codes are `weapon`, `body`, and `accessory`. An item already equipped to another adventurer returns 409.
 
 Creating or editing a Siege Group requires Guild Hall 30. `siege_parties` contains six ordered objects with `formation_type` and `member_ids`. Each party accepts zero to four member IDs in slot order, with at least one member across the group. IDs must belong to the guild and be unique across all six parties. Siege dispatch at Hall 30 requires all six parties to have four level-60 adventurers who are available for expedition duty.
 
-Dispatch requires a client-generated UUID key scoped to the guild, retained with the expedition. The request fingerprint includes party_id, quest_code, and the lane swap when applicable. Same key and input returns the original expedition even if it completed or the party was deleted. Same key with changed input returns 409. Send a fresh key only for a new expedition intent.
+Dispatch requires a client-generated UUID key scoped to the guild, retained with the expedition. The request fingerprint includes party_id, quest_code, and the lane swap when applicable. The same key and input returns the original expedition for a current ruleset, even if it completed or the party was deleted. A key bound to a retired expedition or reused with changed input returns 409. Send a fresh key only for a new expedition intent.
 
 Siege settlement includes `rewards.cleared_waves` and `rewards.siege_loot`. Each loot entry includes `wave`, `item_id`, `item_code`, and `name`. The journal includes `equipment` details on loot entries when the item definition is available. Iron Crown Sigils are listed in `rewards.materials` when awarded.
 
@@ -91,7 +92,7 @@ The journal includes `replay_available`. Replay files are recorded at settlement
 | Resource | Fields |
 | --- | --- |
 | Session | user {id, display_name, email}, guild (Guild) |
-| Guild | id, name, achievement_title, gold, roster_count, active_expedition_id and active_expedition_quest_code for the next expedition due, active_expeditions (id, quest_code, quest_title, party_name, is_raid, started_at, due_at), lineup_structure (LineupStructure), hall (Hall) |
+| Guild | id, name, achievement_title, gold, roster_count, active_expeditions (id, quest_code, quest_title, party_name, is_raid, started_at, due_at), lineup_structure (LineupStructure), hall (Hall). active_expedition_id and active_expedition_quest_code come from the first pending expedition for a current ruleset, ordered by due time and ID. Both fields are null when there are no matching expeditions. |
 | LineupStructure | slots_per_party (integer), party_counts (object with integer quest, raid, and siege counts) |
 | Hall | level, max_level, roster_capacity, formation_drills_rank, formations [{type, required_rank, unlocked, slot_bonuses: four entries for slots 1–4, each {stat: damage_reduction or attack, percent} or null}], upgrade_in_progress nullable {target_level, due_at}, next_upgrade nullable {target_level, cost_gold, duration_seconds, roster_capacity, recruitment {level, base_cost_gold}, quest_unlocks {from, to}, requirements [{code, current, required, met, encounters?}]} . Each encounter requirement is satisfied by one settled victory among its encounters, represented as {code, title, suggested_level}. |
 | Adventurer | id, name, class_code, special_recruit, xp, level, level_cap, next_level_xp, traits, combat_profile, combat_power and its breakdown, durability (HP adjusted for mitigation, before skills), party_role_scores (numeric healing and damage scores before Auto-Fill composition preferences), legacy stats, busy, recovering_until, equipment |
@@ -99,6 +100,7 @@ The journal includes `replay_available`. Replay files are recorded at settlement
 | Party | id, name, formation_type, second_formation_type, total_combat_power, locked, and members ordered by slot with identity, level, CP, and availability. Siege Groups also include siege_formations in party order and use member slots 1–24 in blocks of four. |
 | Quest | code, title, briefing, duration_seconds, suggested_level, required_hall_level, victory_gold, victory_xp_per_member, difficulty, loot (version, material ranges, rarity_weights, eligible equipment), reward_item_code, reward_item_name |
 | Item | id, item_code, name, slot, equipment_type, item_level, minimum_level, rarity, allowed_classes, legacy bonuses {max_hp, power, armor}, combat_bonuses {weapon_damage, defense, magic_defense, attributes}, equipped_adventurer_id nullable |
+| WorkshopJob | id, kind, name, quantity (integer), starts_at nullable, due_at, completed_at nullable, cancelled_at nullable, status (active, queued, completed, or cancelled). Timestamps use UTC ISO 8601. |
 | Expedition | id, party_id nullable, party_name from snapshot, quest_code, quest_title from snapshot, status, outcome nullable, started_at, due_at, completed_at nullable, rewards nullable. The ordered members include slot, name, class_code, level, and combat_power. Class, level, and Combat Power may be null for historical records. Lane raids include lanes when the snapshot recorded lane labels. |
 | Journal | expedition_id, schema_version, combat_model, replay_available, outcome, events, rewards, combatants, and battle_waves when a replay exists |
 | Rewards | gold, xp_awards [{adventurer_id, xp_gained, level_before, level_after}], loot nullable {item_id, item_code, name}, materials [{code, name, rarity, quantity}] when present |

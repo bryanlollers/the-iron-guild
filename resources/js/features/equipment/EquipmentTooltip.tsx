@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { attributeOrder } from '../combat/combatProfile'
-import type { EquipmentTooltipItem } from './inventoryApi'
+import type { EquipmentTooltipItem } from './equipmentTypes'
 import { rarityLabel } from './equipmentLabels'
 import { tooltipPanelClass } from '../../shared/components/Tooltip'
 

@@ -1,5 +1,5 @@
 import { request } from '../../shared/api/api'
-import type { EquipmentTooltipItem } from '../inventory/inventoryApi'
+import type { EquipmentTooltipItem } from '../equipment/equipmentTypes'
 
 export type RaidPressure = 'cleric_stun' | 'magic_immunity' | 'physical_immunity' | 'damage_resistance'
 

@@ -4,14 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Guild } from '../guild/guildTypes'
 import { workshopApi, type WorkshopBoard, type WorkshopJob, type WorkshopRequest } from './workshopApi'
-import { equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from '../inventory/EquipmentTooltip'
+import { equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from '../equipment/EquipmentTooltip'
 import type { ClassCode } from '../combat/combatProfile'
 import { buttonClass, fieldClass, GuildModal, linkClass, panelClass, ReadState } from '../../shared/components/guildUi'
 import { ClassFilter } from '../combat/ClassFilter'
 import { formatCountdown } from '../../shared/utils/formatLabels'
 import { GuildPage } from '../../shared/layouts/GuildPage'
 import { messageFor } from '../../shared/api/api'
-import { rarities, rarityLabel, slots } from '../inventory/equipmentLabels'
+import { rarities, rarityLabel, slots } from '../equipment/equipmentLabels'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { SigilExchange } from './SigilExchange'
 import { Tooltip } from '../../shared/components/Tooltip'
@@ -53,7 +53,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
     (signal: AbortSignal) => workshopApi.board(level, readyOnly && !processing, signal),
     [guild.hall.level, level, processing, readyOnly, researchDue],
   )
-  const { data, error, retry } = useGuildRead(load)
+  const { data, error, retry } = useGuildRead(load, { keepDataOnRetry: true })
   const deadline = Math.min(
     ...(data?.jobs ?? []).filter((job) => !job.completed_at).map((job) => Date.parse(job.due_at)),
   )
@@ -73,10 +73,10 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
   async function start(input: WorkshopRequest) {
     setBusy(true)
     setErrorText('')
-    const storageKey = 'workshop:' + guild.id + ':' + JSON.stringify(input)
-    const key = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
-    sessionStorage.setItem(storageKey, key)
     try {
+      const storageKey = 'workshop:' + guild.id + ':' + JSON.stringify(input)
+      const key = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
+      sessionStorage.setItem(storageKey, key)
       await workshopApi.start(input, key)
       sessionStorage.removeItem(storageKey)
       retry()
@@ -162,6 +162,7 @@ export function WorkshopScreen({ guild, onGuildChanged }: { guild: Guild; onGuil
         <ReadState error={error} retry={retry} />
       ) : (
         <>
+          {error && <ReadState error={error} retry={retry} />}
           {processing ? (
             <ProcessMaterials
               board={data}

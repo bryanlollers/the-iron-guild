@@ -216,13 +216,7 @@ class Guild extends Model
 
     public function pendingExpeditions(): HasMany
     {
-        return $this->expeditions()->where('status', Expedition::PENDING)->orderBy('due_at')->orderBy('id');
-    }
-
-    public function updateNextExpedition(): void
-    {
-        $this->active_expedition_id = $this->pendingExpeditions()->value('id');
-        $this->save();
+        return $this->expeditions()->pending()->orderBy('due_at')->orderBy('id');
     }
 
     public function activities(): HasMany

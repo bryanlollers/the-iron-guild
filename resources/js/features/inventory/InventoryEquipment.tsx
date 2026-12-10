@@ -1,24 +1,25 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from './EquipmentTooltip'
+import { equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from '../equipment/EquipmentTooltip'
 import { inventoryApi, type Item } from './inventoryApi'
-import { rarityLabel, slots } from './equipmentLabels'
+import { rarityLabel, slots } from '../equipment/equipmentLabels'
 import type { ClassCode } from '../combat/combatProfile'
-import { messageFor } from '../../shared/api/api'
 import { buttonClass, linkClass, panelClass, ReadState } from '../../shared/components/guildUi'
-import { useGuildRead } from '../../shared/hooks/useGuildRead'
+import { useGuildPagination } from '../../shared/hooks/useGuildPagination'
 
 export function InventoryEquipment({
   slot,
   rarity,
   classCode,
   location,
+  revision,
   onSalvageRequested,
 }: {
   slot: string
   rarity: string
   classCode: ClassCode | 'all'
   location: 'stash' | 'equipped' | 'all'
+  revision: number
   onSalvageRequested: (item: Item) => void
 }) {
   const filtered = [slot, rarity, classCode, location].some((value) => value !== 'all')
@@ -37,37 +38,15 @@ export function InventoryEquipment({
       ),
     [slot, rarity, classCode, location],
   )
-  const loadInitialPage = useCallback((signal: AbortSignal) => loadPage(undefined, signal), [loadPage])
-
-  const { data, error, retry } = useGuildRead(loadInitialPage)
-  const [added, setAdded] = useState<Item[]>([])
-  const [next, setNext] = useState<string | null>()
-  const [loading, setLoading] = useState(false)
-  const [pageError, setPageError] = useState('')
-  const cursor = next === undefined ? data?.meta.next_cursor : next
-
-  async function more() {
-    if (!cursor) return
-    setLoading(true)
-    setPageError('')
-    try {
-      const page = await loadPage(cursor)
-      setAdded((items) => [...items, ...page.data])
-      setNext(page.meta.next_cursor)
-    } catch (failure) {
-      setPageError(messageFor(failure))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { data, error, loading, loadingMore, hasMore, loadMore, retry } = useGuildPagination(loadPage, String(revision))
 
   return (
     <>
       {!data ? (
         <ReadState error={error} retry={retry} />
-      ) : data.data.length ? (
+      ) : data.length ? (
         <ul aria-label="Equipment inventory" className="grid gap-3 sm:grid-cols-2">
-          {[...data.data, ...added].map((item) => {
+          {data.map((item) => {
             const bonuses = equipmentBonusLabels(item)
             return (
               <li key={item.id} className={panelClass + ' flex flex-col gap-1.5'}>
@@ -109,7 +88,12 @@ export function InventoryEquipment({
                     )}
                   </p>
                   {!item.equipped_adventurer_id && (
-                    <button type="button" className={linkClass} onClick={() => onSalvageRequested(item)}>
+                    <button
+                      type="button"
+                      className={linkClass}
+                      disabled={loading}
+                      onClick={() => onSalvageRequested(item)}
+                    >
                       Salvage<span className="sr-only"> {equipmentDisplayName(item.name)}</span>
                     </button>
                   )}
@@ -129,14 +113,10 @@ export function InventoryEquipment({
           .
         </p>
       )}
-      {pageError && (
-        <p role="alert" className="text-red-300">
-          {pageError}
-        </p>
-      )}
-      {cursor && (
-        <button className={buttonClass} disabled={loading} onClick={() => void more()}>
-          Load More Equipment
+      {data && error && <ReadState error={error} retry={retry} />}
+      {hasMore && (
+        <button className={buttonClass} disabled={loading || loadingMore || Boolean(error)} onClick={loadMore}>
+          {loadingMore ? 'Loading…' : loading ? 'Refreshing…' : 'Load More Equipment'}
         </button>
       )}
     </>

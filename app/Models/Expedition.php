@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Game\Combat\CombatResult;
+use App\Game\Combat\CombatSimulator;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -29,9 +30,19 @@ class Expedition extends Model
         ];
     }
 
+    public function scopeCurrentRuleset(Builder $query): Builder
+    {
+        return $query->whereIn('ruleset_version', CombatSimulator::CURRENT_RULESETS);
+    }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->currentRuleset()->where('status', self::PENDING);
+    }
+
     public function scopeVictorious(Builder $query): Builder
     {
-        return $query->where('status', self::COMPLETED)->where('outcome', CombatResult::VICTORY);
+        return $query->currentRuleset()->where('status', self::COMPLETED)->where('outcome', CombatResult::VICTORY);
     }
 
     /** @return list<string> item codes granted by this expedition's rewards */

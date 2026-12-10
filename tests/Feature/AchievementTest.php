@@ -6,14 +6,51 @@ use App\Game\Guild\GuildHall;
 use App\Game\WorldCatalog;
 use App\Models\Expedition;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Concerns\RecordsQuestOutcomes;
 use Tests\TestCase;
 
 class AchievementTest extends TestCase
 {
     use RecordsQuestOutcomes, RefreshDatabase;
+
+    public function test_workshop_achievements_evaluate_history_once_and_skip_it_after_awards(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $guild = $user->guild()->create(['name' => 'Wardens']);
+        $jobs = array_map(static fn (string $kind): array => ['material_code' => "forge-1-$kind"], ['ingot', 'plank', 'leather', 'cloth']);
+        $jobs[] = ['item' => ['rarity' => 'legendary']];
+        foreach ($jobs as $output) {
+            $job = $guild->workshopJobs()->make([
+                'kind' => isset($output['item']) ? 'forge' : 'process',
+                'request_key' => (string) Str::uuid(),
+                'request_hash' => hash('sha256', json_encode($output, JSON_THROW_ON_ERROR)),
+                'output' => $output,
+                'due_at' => now('UTC'),
+            ]);
+            $job->completed_at = now('UTC');
+            $job->save();
+        }
+
+        $historyReads = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$historyReads): void {
+            if (str_starts_with($query->sql, 'select ') && str_contains($query->sql, 'crafting_jobs')) {
+                $historyReads++;
+            }
+        });
+        $this->actingAs($user);
+        foreach ([1, 0] as $expectedReads) {
+            $historyReads = 0;
+            $board = collect($this->getJson('/api/v1/guild/achievements')->assertOk()->json('data.achievements'))->keyBy('code');
+            $this->assertSame(now('UTC')->toISOString(), $board['refined']['earned_at']);
+            $this->assertSame(now('UTC')->toISOString(), $board['masterwork']['earned_at']);
+            $this->assertSame($expectedReads, $historyReads);
+        }
+    }
 
     public function test_ten_strong_awards_are_renamed_to_eight_strong(): void
     {

@@ -15,14 +15,11 @@ final class CombatSimulator
 
     public const SIEGE_VERSION = 14;
 
-    private const ROUND_LIMIT = 20;
+    public const CURRENT_RULESETS = [self::REPLAY_VERSION, self::MARKED_STRIKE_VERSION, self::SIEGE_VERSION];
 
-    public static function modelName(int $version): string
-    {
-        // Saved journals still report the model that produced their events.
-        return in_array($version, [8, 9, 10, 11, self::REPLAY_VERSION, self::MARKED_STRIKE_VERSION, self::SIEGE_VERSION], true)
-            ? 'turn-based' : 'timeline';
-    }
+    public const MODEL_NAME = 'turn-based';
+
+    private const ROUND_LIMIT = 20;
 
     /**
      * @param  list<Combatant>  $allies  In party slot order.

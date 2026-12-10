@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import { messageFor } from '../../shared/api/api'
 import { buttonClass, GuildModal, panelClass, ReadState } from '../../shared/components/guildUi'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
-import { equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from '../inventory/EquipmentTooltip'
-import { rarityLabel, slots } from '../inventory/equipmentLabels'
+import { equipmentBonusLabels, equipmentClassLabel, equipmentDisplayName } from '../equipment/EquipmentTooltip'
+import { rarityLabel, slots } from '../equipment/equipmentLabels'
 import { workshopApi } from './workshopApi'
 
 export function SigilExchange({ guildId, onExchanged }: { guildId: string; onExchanged: () => void }) {

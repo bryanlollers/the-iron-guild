@@ -5,7 +5,8 @@ import type { ClassCode } from '../combat/combatProfile'
 import type { ToastMessage } from '../notifications/GuildNotifications'
 import { buttonClass, fieldClass, GuildModal, panelClass, ReadState } from '../../shared/components/guildUi'
 import { ClassFilter } from '../combat/ClassFilter'
-import { rarities, rarityLabel, slots, salvagePayoutLabel } from './equipmentLabels'
+import { rarities, rarityLabel, slots } from '../equipment/equipmentLabels'
+import { salvagePayoutLabel } from './equipmentLabels'
 import { useGuildRead } from '../../shared/hooks/useGuildRead'
 import { AutoEquipControls } from './AutoEquipControls'
 import { InventoryEquipment } from './InventoryEquipment'
@@ -118,7 +119,8 @@ export function InventoryContents({ showToast }: { showToast: (message: ToastMes
         </label>
       </div>
       <InventoryEquipment
-        key={[slot, rarity, classCode, location, revision].join(':')}
+        key={[slot, rarity, classCode, location].join(':')}
+        revision={revision}
         slot={slot}
         rarity={rarity}
         classCode={classCode}

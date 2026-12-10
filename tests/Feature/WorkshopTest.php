@@ -182,6 +182,8 @@ final class WorkshopTest extends TestCase
         $lastPayload = [...$payload, 'quantity' => 2];
         $last = $this->start($lastPayload, $key)->assertCreated()
             ->assertJsonPath('data.due_at', now('UTC')->addMinutes(20)->toISOString())->json('data.id');
+        $this->getJson('/api/v1/workshop/jobs/active')->assertOk()->assertJsonPath('data.id', $active)
+            ->assertJsonMissingPath('data.recipes');
         $this->start($lastPayload, $key)->assertOk()->assertJsonPath('data.id', $last);
         $this->start($payload)->assertConflict()->assertJsonPath('code', 'workshop_queue_full');
         $this->getJson('/api/v1/workshop')->assertJsonPath('data.waiting_limit', 2)
@@ -207,6 +209,7 @@ final class WorkshopTest extends TestCase
         $this->travel(30)->minutes();
         $this->artisan('workshop:complete-jobs')->assertSuccessful();
         $this->artisan('workshop:complete-jobs')->assertSuccessful();
+        $this->getJson('/api/v1/workshop/jobs/active')->assertOk()->assertExactJson(['data' => null]);
         $this->getJson('/api/v1/workshop')->assertJsonPath('data.stock.forge-iron-ingot', 2)
             ->assertJsonPath('data.jobs.0.id', $first)->assertJsonPath('data.jobs.0.status', 'completed');
         $this->assertDatabaseHas('guild_notifications', ['guild_id' => $guild->id, 'title' => 'Workshop Jobs Complete']);

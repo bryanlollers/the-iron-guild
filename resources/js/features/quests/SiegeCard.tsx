@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { EquipmentTooltip } from '../inventory/EquipmentTooltip'
+import { EquipmentTooltip } from '../equipment/EquipmentTooltip'
 import { buttonClass, panelClass } from '../../shared/components/guildUi'
 import { raidPhaseLabel } from '../combat/raidPhaseLabel'
 import type { LineupStructure } from '../parties/partyApi'

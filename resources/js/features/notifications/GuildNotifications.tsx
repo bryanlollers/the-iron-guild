@@ -18,7 +18,7 @@ interface GuildNotice extends ToastMessage {
   read: boolean
 }
 
-type ToastItem = GuildNotice | (ToastMessage & { id: string })
+type ToastItem = (GuildNotice & { guildId: string }) | (ToastMessage & { id: string })
 
 interface NoticeBoard {
   items: GuildNotice[]
@@ -29,22 +29,18 @@ interface NoticeBoard {
 
 const emptyBoard: NoticeBoard = { items: [], unread: {}, through_id: '0', through_at: '' }
 
-function newToastItems(guildId: string, items: GuildNotice[]) {
+function updateShownToasts(guildId: string, update: (shown: Set<string>) => void) {
   const key = 'iron-guild:seen-toasts:' + guildId
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
     const shown = new Set<string>(
       Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [],
     )
-    const fresh = items.filter((item) => !item.read && !shown.has(item.id))
-    for (const item of items) {
-      if (item.read) shown.delete(item.id)
-      else shown.add(item.id)
-    }
+    update(shown)
     localStorage.setItem(key, JSON.stringify([...shown]))
-    return fresh
+    return shown
   } catch {
-    return items.filter((item) => !item.read)
+    return new Set<string>()
   }
 }
 
@@ -65,10 +61,15 @@ export function useGuildNotifications(guildId: string | undefined, onNew: () => 
       })
       if (controller.signal.aborted) return
       const fresh = result.items.filter((item) => !item.read && !seen.current.has(item.id))
-      const toastItems = newToastItems(guildId, result.items).filter((item) => !seen.current.has(item.id))
+      const shown = updateShownToasts(guildId, (ids) => {
+        for (const item of result.items) {
+          if (item.read) ids.delete(item.id)
+        }
+      })
+      const toastItems = fresh.filter((item) => !shown.has(item.id))
       result.items.forEach(({ id }) => seen.current.add(id))
       setBoard(result)
-      if (toastItems.length) setToasts((previous) => [...toastItems, ...previous].slice(0, 3))
+      if (toastItems.length) setToasts((previous) => [...previous, ...toastItems.map((item) => ({ ...item, guildId }))])
       if (fresh.length) onNew()
     } catch {
       // Keep the last successful notification state until the next poll.
@@ -93,7 +94,7 @@ export function useGuildNotifications(guildId: string | undefined, onNew: () => 
   const dismissToast = useCallback((id: string) => setToasts((items) => items.filter((item) => item.id !== id)), [])
   const showToast = useCallback((message: ToastMessage) => {
     const item = { ...message, id: 'local:' + crypto.randomUUID() }
-    setToasts((items) => [item, ...items].slice(0, 3))
+    setToasts((items) => [...items, item])
   }, [])
 
   async function markRead(item: GuildNotice) {
@@ -145,7 +146,7 @@ export function NotificationToasts({
 }) {
   return (
     <div className="guild-toasts" aria-live="polite" aria-label="New guild notifications">
-      {toasts.map((item) => (
+      {toasts.slice(0, 3).map((item) => (
         <NotificationToast key={item.id} item={item} dismiss={dismiss} markRead={markRead} />
       ))}
     </div>
@@ -162,9 +163,12 @@ function NotificationToast({
   markRead: (item: GuildNotice) => Promise<void>
 }) {
   useEffect(() => {
+    if ('guildId' in item) {
+      updateShownToasts(item.guildId, (shown) => shown.add(item.id))
+    }
     const timer = window.setTimeout(() => dismiss(item.id), 9000)
     return () => window.clearTimeout(timer)
-  }, [item.id, dismiss])
+  }, [item, dismiss])
 
   return (
     <div className="guild-toast">

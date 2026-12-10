@@ -19,7 +19,7 @@ final class ReadExpeditionRecord
      */
     public function journal(Guild $guild, string $id): array
     {
-        $expedition = $guild->expeditions()->with('journal')->findOrFail($id);
+        $expedition = $guild->expeditions()->currentRuleset()->with('journal')->findOrFail($id);
         if ($expedition->status === Expedition::PENDING) {
             throw new GuildConflict('journal_pending', 'The journal will be available after settlement.');
         }
@@ -33,7 +33,7 @@ final class ReadExpeditionRecord
     /** A replay exists only for completed expeditions whose journal recorded one. */
     public function replay(Guild $guild, string $id): array
     {
-        $expedition = $guild->expeditions()->with('journal')->findOrFail($id);
+        $expedition = $guild->expeditions()->currentRuleset()->with('journal')->findOrFail($id);
         $replay = $expedition->journal?->replay;
         if ($expedition->status !== Expedition::COMPLETED || $replay === null) {
             throw (new ModelNotFoundException)->setModel(Expedition::class, [$id]);
