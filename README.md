@@ -2,7 +2,7 @@
 
 A single-player guild-management RPG. Register a guild, recruit adventurers from four classes, upgrade the Guild Hall, research improvements, and send saved parties on 180 repeatable quests, ten dungeon raids (Normal and Hard), and the endgame Siege of the Iron Crown. Expeditions resolve on the server and produce combat journals and replays you can watch. Rewards include equipment, materials, and gold, and the Workshop turns materials into gear.
 
-**Version:** 0.3.10
+**Version:** 0.3.11
 
 > "The Iron Guild" is a working title. The project claims no trademark rights in the name, and any similarity to an existing title, brand, or trademark is coincidental.
 
